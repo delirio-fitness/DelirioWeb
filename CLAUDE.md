@@ -67,7 +67,9 @@ layer; the contract's `retired-claims` and `prices` rules fail a design that wri
 
 **App captures and scripted conversations are claims too.** A capture on the page must not show injury
 or pain talk, rescheduling, streaks, or anything else the product does not do, and no caption may call
-fixture data or a sample camera image "real". A scripted line or conversation is marked as an example
+fixture data or a sample camera image "real". The chat captures are preview renders of sample
+conversations: a page shows one as what the chat looks like and says beside it that the conversation is
+a sample. A scripted line or conversation is marked as an example
 where it appears: `thread` tags every exchange "Example", and `sticker` says under every beat that its
 speech bubbles are example lines written for the page. The redesign's first draft broke all of these and no test catches them, so look at
 every capture at full size before using it.
