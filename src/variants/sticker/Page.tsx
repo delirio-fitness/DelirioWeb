@@ -37,16 +37,13 @@ import {
 import { AppStoreLink, headerCtaVisibility, usePastHeroCta } from '../../landing';
 import { bubbles, labels } from './copy';
 import { figures, heads } from './figures';
-import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useInView, useScrolledPast, useStickerReveal } from './parts';
+import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useAskOnScreen, useStickerReveal } from './parts';
 import './sticker.css';
 
 type Ground = 'violet' | 'cream';
 
 /** Sticker `sizes`: phones are told 160px so even a 3x screen takes the 1000px file (about 2.4x at its drawn size). */
 const FIGURE_SIZES = '(max-width: 899px) 160px, 320px';
-
-/** The fixed header's bottom edge, in CSS px from the top of the viewport. */
-const HEADER_CLEARANCE = 74;
 
 /**
  * One beat of the store's story: a capability's headline, a stage that shows
@@ -100,17 +97,16 @@ export default function StickerPage() {
   const root = useRef<HTMLDivElement>(null);
   const heroCta = useRef<HTMLDivElement>(null);
   const closingAsk = useRef<HTMLDivElement>(null);
+  const headerBar = useRef<HTMLDivElement>(null);
   useStickerReveal(root);
 
-  // One download ask on screen at a time. The header's appears the moment the
-  // hero's slides under the header (where the browser can tell us; otherwise
-  // after 0.6 of a viewport, which is where the hero's has gone at every
-  // width), and steps aside again while the closing section's is in view.
+  // One download ask on screen at a time: the header's shows exactly while
+  // neither the hero's nor the closing section's has any part on screen below
+  // the header bar. Without layout to measure (jsdom), it falls back to 0.6 of
+  // a viewport scrolled, which is where the hero's has gone at every width.
   const pastHeroFraction = usePastHeroCta(0.6);
-  const heroCtaUnderHeader = useScrolledPast(heroCta, HEADER_CLEARANCE);
-  // Half the closing button clear of the header counts as on screen.
-  const closingInView = useInView(closingAsk, `-${HEADER_CLEARANCE}px 0px 0px 0px`, false, 0.5);
-  const showHeaderCta = (heroCtaUnderHeader ?? pastHeroFraction) && !closingInView;
+  const askOnScreen = useAskOnScreen(headerBar, heroCta, closingAsk);
+  const showHeaderCta = askOnScreen === null ? pastHeroFraction : !askOnScreen;
 
   const contact = getCapability('contact');
   const imessage = channel('imessage');
@@ -124,7 +120,7 @@ export default function StickerPage() {
       <a className="sticker-skip" href="#main-content">{calls.skipToContent}</a>
 
       <header className="sticker-header">
-        <div className="sticker-header-bar">
+        <div className="sticker-header-bar" ref={headerBar}>
           <Link className="sticker-wordmark" to="/" aria-label={labels.home}><span className="sticker-mark" aria-hidden="true" /></Link>
           <nav className="sticker-header-nav" aria-label={labels.headerNav}>
             {primaryNav.map((id) => <a key={id} href={`#${id}`}>{sections[id].label}</a>)}

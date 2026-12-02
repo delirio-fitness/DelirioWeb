@@ -182,24 +182,57 @@ export function useInView(ref: RefObject<HTMLElement>, rootMargin = '0px', once 
 }
 
 /**
- * Whether `ref` has scrolled up past a line `offset` px below the top of the
- * viewport (under a fixed header, say). `null` where IntersectionObserver does
- * not exist, so a caller can fall back to something coarser.
+ * Whether any part of an in-page download ask (`hero`, `closing`: wrappers
+ * around one store link each) is on screen: below the fixed header `bar`'s
+ * bottom edge and above the bottom of the viewport. The header's own link
+ * shows exactly when this is false, so the page shows one download ask at
+ * every scroll position, never two and never none.
+ *
+ * Measured from the links' boxes on every scroll and resize frame, and when the
+ * page changes height (an FAQ answer opening moves the closing ask), against
+ * the bar's real edge, which differs between phone and wider layouts. Starts
+ * `true`, so the header's link is hidden in the prerender and first paint.
+ * `null` where there is no layout to measure (the bar has no size, as under
+ * jsdom), so a caller can fall back to something coarser.
  */
-export function useScrolledPast(ref: RefObject<HTMLElement>, offset: number): boolean | null {
-  const supported = typeof IntersectionObserver !== 'undefined';
-  const [past, setPast] = useState(false);
+export function useAskOnScreen(
+  bar: RefObject<HTMLElement>,
+  hero: RefObject<HTMLElement>,
+  closing: RefObject<HTMLElement>,
+): boolean | null {
+  const [onScreen, setOnScreen] = useState<boolean | null>(true);
   useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setPast(!entry.isIntersecting && entry.boundingClientRect.top < offset),
-      { rootMargin: `-${offset}px 0px 0px 0px` },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref, offset]);
-  return supported ? past : null;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const edge = bar.current?.getBoundingClientRect();
+      if (!edge || edge.height === 0) {
+        setOnScreen(null);
+        return;
+      }
+      const showing = (wrapper: HTMLElement | null) => {
+        const link = wrapper?.querySelector('[data-cta]') ?? wrapper;
+        const box = link?.getBoundingClientRect();
+        return !!box && box.height > 0 && box.bottom > edge.bottom && box.top < window.innerHeight;
+      };
+      setOnScreen(showing(hero.current) || showing(closing.current));
+    };
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(requestUpdate);
+    resize?.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+      resize?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [bar, hero, closing]);
+  return onScreen;
 }
 
 /**
