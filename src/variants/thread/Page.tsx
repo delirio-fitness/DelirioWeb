@@ -26,9 +26,7 @@ import {
 import {
   captureCallReed,
   captureExerciseHistoryIris,
-  captureIMessageIris,
-  capturePlanOverviewIris,
-  captureRestReed,
+  captureProgramFullBodyIris,
   captureWorkoutSetReedCamera,
   irisThumbsUp,
   reedArmsFolded,
@@ -287,28 +285,18 @@ function Week() {
           capability="plan"
           anchor={chapters.plan.anchor}
           coach="iris"
-          aside={<Capture capture={capturePlanOverviewIris} caption={chapters.plan.captureCaption} />}
+          aside={<Capture capture={captureProgramFullBodyIris} caption={chapters.plan.captureCaption} />}
         >
           <ChapterThread exchange={chapters.plan.exchange} />
         </Chapter>
       </div>
 
+      {/* Monday and Tuesday's workouts: the coach heard, not read. */}
       <div className="thread-band">
         <div className="thread-wrap">
           <Chapter capability="voice" anchor={chapters.voice.anchor} coach="iris" aside={<Loop caption={chapters.voice.captureCaption} />}>
             <ChapterThread exchange={chapters.voice.exchange} />
           </Chapter>
-        </div>
-      </div>
-
-      <div className="thread-wrap">
-        <Chapter anchor={chapters.missed.anchor} coach="reed">
-          <ChapterThread exchange={chapters.missed.exchange} />
-        </Chapter>
-      </div>
-
-      <div className="thread-band">
-        <div className="thread-wrap">
           <Chapter
             capability="form"
             anchor={chapters.form.anchor}
@@ -317,12 +305,7 @@ function Week() {
           >
             <ChapterThread exchange={chapters.form.exchange} />
           </Chapter>
-          <Chapter
-            capability="logging"
-            anchor={chapters.logging.anchor}
-            coach="reed"
-            aside={<Capture capture={captureRestReed} caption={chapters.logging.captureCaption} />}
-          >
+          <Chapter capability="logging" anchor={chapters.logging.anchor} coach="reed">
             <ChapterThread exchange={chapters.logging.exchange} />
           </Chapter>
         </div>
@@ -336,6 +319,10 @@ function Week() {
           aside={<Capture capture={captureExerciseHistoryIris} caption={chapters.tracking.captureCaption} />}
         >
           <ChapterThread exchange={chapters.tracking.exchange} mood="happy" />
+        </Chapter>
+
+        <Chapter anchor={chapters.missed.anchor} coach="reed">
+          <ChapterThread exchange={chapters.missed.exchange} />
         </Chapter>
 
         <Chapter
@@ -357,10 +344,7 @@ function Week() {
             )}
             <p className="thread-statement-note">{contact.condition}</p>
           </div>
-          <div className="thread-chapter-aside">
-            <Capture capture={captureIMessageIris} caption={chapters.contact.imessageCaption} kind={chapters.contact.imessageKind} />
-          </div>
-          <div className="thread-channels thread-chapter-after">
+          <div className="thread-channels thread-chapter-aside">
             <h4>{chapters.contact.channelsHeading}</h4>
             <ul className="thread-channel-list">
               {coachChannels.map((channel) => (
@@ -391,7 +375,7 @@ function Pricing() {
           <p className="thread-free-after">{freeWeek.afterwards}</p>
         </div>
 
-        <h3 className="thread-plans-title">{copy.pricing.plansHeading}</h3>
+        <h3 className="thread-plans-title">{pricing.planName}</h3>
         <p className="thread-section-lead">{pricing.summary}</p>
         <div className="thread-plans-row">
           <ul className="thread-plans">

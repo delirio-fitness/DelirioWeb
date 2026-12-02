@@ -403,6 +403,20 @@
   color: var(--thread-ink);
 }
 
+/* Every exchange is marked as an example where it starts, for a visitor who jumps in mid-page. */
+.thread-page .thread-divider-example {
+  align-self: center;
+  margin-right: 0.25em;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
 .thread-page .thread-lines {
   list-style: none;
   padding: 0;
@@ -763,13 +777,11 @@
   --thread-chapter-mark: #39b6ff;
 }
 
-/* The iMessage capture and the channel list close the week. */
+/* iMessage, in words, and the channel list close the week. */
 
 .thread-page .thread-imessage {
   padding-bottom: 88px;
 }
-
-
 
 .thread-page .thread-channels {
   padding-top: 8px;
@@ -1619,6 +1631,16 @@
 
   .thread-page .thread-imessage {
     padding-top: 24px;
+  }
+
+  /* Beside the iMessage statement, the channel list takes the capture column. */
+  .thread-page .thread-imessage .thread-channels {
+    position: static;
+    padding-top: 0;
+  }
+
+  .thread-page .thread-imessage .thread-channel-list {
+    grid-template-columns: 1fr;
   }
 
   .thread-page .thread-free {

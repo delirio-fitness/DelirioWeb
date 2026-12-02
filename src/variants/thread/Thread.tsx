@@ -120,6 +120,7 @@ export function Thread({
     <div className={`thread-exchange thread-exchange-${exchange.medium} thread-exchange-${exchange.coach} ${className}`}>
       {part === 'before' && (
         <p className="thread-divider">
+          <span className="thread-divider-example">{copy.week.exampleTag}</span>
           <span className="thread-divider-when">{exchange.when},</span>
           <span className="thread-divider-where">{exchange.where}</span>
         </p>

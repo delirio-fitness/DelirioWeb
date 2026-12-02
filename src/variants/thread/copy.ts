@@ -6,12 +6,24 @@
  * scripted example conversation. The conversation illustrates the content
  * layer's statements and never goes beyond them:
  *
- * - coaches change the plan only in the chat, never on a call or mid-workout;
+ * - coaches change the plan (and reminders) only in the chat, never on a call
+ *   or mid-workout; setup happens in the app's screens, not in a conversation;
+ * - the plan is a cycle, not a calendar: a missed session waits, nothing is
+ *   moved, and the coach follows up only because a reminder was set;
  * - nobody texts from Messages in the scripted thread (iMessage is a Delirio
- *   Plus feature, shown only through the real capture);
- * - a call simply comes in, with no reason given for it;
+ *   Plus feature, described in words only);
+ * - the one call is the visitor calling the coach; the page never says when the
+ *   coach calls;
+ * - form feedback comes from short clips, a few seconds behind, so no line has
+ *   the coach confirming a rep the moment it is asked about;
  * - no coach states a price, claims credentials or a personal experience, or
  *   says anything medical; no promised results.
+ *
+ * The week is one consistent story told against the captures beside it: the
+ * plan is two full-body workouts and a rest day on repeat (the Program capture),
+ * trained Monday (A: split squats, the loop), Tuesday (B: back squats, the
+ * camera capture), Thursday (A again: bench, the history capture, dated a
+ * Thursday) and missed on Friday. Bench is only ever 102.5 lb.
  */
 import type { CoachId } from '../../content';
 
@@ -50,7 +62,7 @@ export const copy = {
       when: 'Monday, 7:30 am',
       where: 'in the app chat',
       before: [
-        { from: 'iris', text: 'Morning! Lower body today, about thirty minutes. Whenever suits you.' },
+        { from: 'iris', text: 'Morning! Full Body A today, under half an hour. Whenever suits you.' },
         { from: 'you', text: 'After work, around six?' },
         { from: 'iris', text: 'Six it is. I’ll be ready when you are.' },
       ],
@@ -69,11 +81,13 @@ export const copy = {
 
   week: {
     heading: 'A week with your coach.',
-    intro: 'Here is how a week goes, from the plan arriving to the phone ringing.',
+    intro: 'Here is how a week can go, from a change to your plan to a call with your coach.',
     note: 'An illustration written for this page, not real messages. You train with one coach; here you hear from both, Iris and Reed.',
     youName: 'You',
+    /** On every exchange's divider, so a visitor who lands mid-page still knows. */
+    exampleTag: 'Example',
     spokenTag: 'said out loud',
-    callingLabel: (name: string) => `${name} is calling`,
+    callingLabel: (name: string) => `Calling ${name}`,
     /** Prefix for each exchange's accessible name. */
     exchangeLabel: (coachName: string, where: string, when: string) =>
       `Illustration: example exchange with ${coachName}, ${where}, ${when}`,
@@ -94,15 +108,15 @@ export const copy = {
         when: 'Sunday, 8:10 pm',
         where: 'in the app chat',
         before: [
-          { from: 'you', text: 'Three days a week, about half an hour. I haven’t trained properly in years.' },
-          { from: 'iris', text: 'Then we start where you are. Your plan is ready: three days, around thirty minutes each.' },
+          { from: 'iris', text: 'That’s setup done. Your plan is two full-body workouts and a rest day, on repeat.' },
+          { from: 'you', text: 'The pulldown machine at my gym is always taken. Can we swap it?' },
         ],
         after: [
-          { from: 'you', text: 'Could the first week be a little gentler?' },
-          { from: 'iris', text: 'Of course. I’ve eased the first week off. Ask me here whenever something needs to change.' },
+          { from: 'iris', text: 'Done. One-arm dumbbell rows instead, same sets and reps.' },
+          { from: 'iris', text: 'Ask me here whenever something needs to change.' },
         ],
       } satisfies Exchange,
-      captureCaption: 'The plan, as it arrives in the app.',
+      captureCaption: 'Full Body A in the Program tab, before the swap.',
     },
     voice: {
       anchor: 'thread-voice',
@@ -112,7 +126,7 @@ export const copy = {
         when: 'Monday, 6:04 pm',
         where: 'out loud, mid-workout',
         before: [
-          { from: 'iris', text: 'Bulgarian split squats. Eleven reps. Set up when you’re ready.' },
+          { from: 'iris', text: 'Bulgarian split squats, three sets. Set up when you’re ready.' },
           { from: 'iris', text: 'Stay tall. Drive through the front foot.' },
           { from: 'you', text: 'Can I rest a little longer after this one?' },
           { from: 'iris', text: 'Take your time. Tell me when you’re set.' },
@@ -126,34 +140,32 @@ export const copy = {
       exchange: {
         coach: 'reed',
         medium: 'voice',
-        when: 'Wednesday, 6:22 pm',
+        when: 'Tuesday, 6:22 pm',
         where: 'out loud, camera on',
         before: [
           { from: 'reed', text: 'Good depth. Keep your chest up coming out of the bottom.' },
-          { from: 'you', text: 'Like that?' },
-          { from: 'reed', text: 'That’s it. Two more just like it.' },
+          { from: 'reed', text: 'Better over those last few. Chest is staying up. Keep it there.' },
         ],
         after: [],
       } satisfies Exchange,
-      captureCaption: 'A squat set with the camera on.',
+      captureCaption: 'A back squat set with the camera on. The camera view shows a sample image.',
     },
     logging: {
       anchor: 'thread-logging',
       exchange: {
         coach: 'reed',
         medium: 'voice',
-        when: 'Wednesday, 6:31 pm',
+        when: 'Tuesday, 6:31 pm',
         where: 'out loud, between sets',
         before: [
-          // Matches the capture beside it (captureRestReed): set one logged at
-          // 135 x 11, and set two's target 135 x 10.
-          { from: 'reed', text: 'Bench press, set one. What did you get?' },
-          { from: 'you', text: '135 for 11.' },
-          { from: 'reed', text: '135 for 11, logged. Rest, then 135 for 10.' },
+          // The same back squat as the form chapter's capture (set 1 of 3, 10
+          // reps), with the content layer's own example numbers.
+          { from: 'reed', text: 'Back squat, set one. What did you get?' },
+          { from: 'you', text: '135 for 10.' },
+          { from: 'reed', text: '135 for 10, logged. Rest, then set two.' },
         ],
         after: [],
       } satisfies Exchange,
-      captureCaption: 'The rest timer, with the next set’s target.',
     },
     tracking: {
       anchor: 'thread-tracking',
@@ -176,14 +188,16 @@ export const copy = {
       exchange: {
         coach: 'reed',
         medium: 'chat',
-        when: 'Tuesday, 8:15 pm',
+        when: 'Friday, 8:15 pm',
         where: 'by notification, then in the app chat',
         before: [
-          { from: 'reed', text: 'No session tonight. Want to do it tomorrow instead?' },
-          { from: 'you', text: 'Work ran late. Honestly, I might skip this week.' },
-          { from: 'reed', text: 'I’d rather we keep one. Same session, tomorrow at six?' },
-          { from: 'you', text: 'Okay. Tomorrow at six.' },
-          { from: 'reed', text: 'Good. It’s moved. Nothing’s lost.' },
+          { from: 'reed', text: 'Six o’clock came and went. Full Body B is still there when you’re ready.' },
+          { from: 'you', text: 'Work ran late. Honestly, I might skip it this week.' },
+          { from: 'reed', text: 'I’d rather you didn’t. Tomorrow morning?' },
+          { from: 'you', text: 'Not this weekend. Monday.' },
+          { from: 'reed', text: 'Monday, then. It’ll be waiting. Want a reminder at six?' },
+          { from: 'you', text: 'Yes please.' },
+          { from: 'reed', text: 'Done. Six on Monday.' },
         ],
         after: [],
       } satisfies Exchange,
@@ -194,24 +208,22 @@ export const copy = {
         coach: 'reed',
         medium: 'call',
         when: 'Saturday, 12:40 pm',
-        where: 'a call in the app',
+        where: 'you call Reed, in the app',
         before: [
+          // The call screen's own line.
           { from: 'reed', text: 'Hey, good to hear you. How did Thursday’s session feel?' },
-          { from: 'you', text: 'Harder than I expected. In a good way.' },
-          { from: 'reed', text: 'That’s the right kind of hard. Talk soon.' },
+          { from: 'you', text: 'Good. Bench felt easier.' },
+          { from: 'reed', text: 'That’s what we want. Enjoy the weekend.' },
         ],
         after: [],
       } satisfies Exchange,
       callCaption: 'A call with Reed in the app.',
       imessageHeading: 'Texting on iMessage, with Delirio Plus.',
-      imessageKind: 'A real screenshot',
-      imessageCaption: 'An iMessage thread with Iris, captured on an iPhone.',
       channelsHeading: 'Every way your coach keeps in touch.',
     },
   },
 
   pricing: {
-    plansHeading: 'After your free week',
     includesHeading: 'Delirio Plus includes',
     perUnit: (unit: string) => `a ${unit}`,
   },
