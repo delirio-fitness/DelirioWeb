@@ -17,33 +17,33 @@ describe('landing variant assignment', () => {
 
   it('defaults an untagged visit to the shipped design', () => {
     expect(resolveLandingVariant()).toBe(DEFAULT_LANDING_VARIANT);
-    expect(DEFAULT_LANDING_VARIANT).toBe('classic');
+    expect(DEFAULT_LANDING_VARIANT).toBe('sticker');
   });
 
   it.each(['classic', 'sticker', 'screen', 'thread'] as const)('assigns the design named by ?v=%s', (variant) => {
     expect(resolveLandingVariant(`?v=${variant}`)).toBe(variant);
   });
 
-  // These pin `sticker`, an opt-in design, on purpose: `classic` is the
-  // default, so a test that asked for it and got it would pass just as happily
-  // with the URL and the store both ignored.
+  // These pin `screen` and `thread`, opt-in designs, on purpose: `sticker` is
+  // the default, so a test that asked for it and got it would pass just as
+  // happily with the URL and the store both ignored.
   it('reads the design from the live URL when no search is passed', () => {
-    window.history.replaceState({}, '', '/?v=sticker');
-    expect(resolveLandingVariant()).toBe('sticker');
+    window.history.replaceState({}, '', '/?v=screen');
+    expect(resolveLandingVariant()).toBe('screen');
   });
 
   it('keeps the assigned design after navigating away from the tagged URL', () => {
-    resolveLandingVariant('?v=sticker');
-    expect(resolveLandingVariant('')).toBe('sticker');
+    resolveLandingVariant('?v=screen');
+    expect(resolveLandingVariant('')).toBe('screen');
   });
 
   it('lets a later tagged URL move the visitor to a new design', () => {
     resolveLandingVariant('?v=thread');
-    expect(resolveLandingVariant('?v=sticker')).toBe('sticker');
-    expect(resolveLandingVariant('')).toBe('sticker');
+    expect(resolveLandingVariant('?v=screen')).toBe('screen');
+    expect(resolveLandingVariant('')).toBe('screen');
   });
 
-  it.each(['?v=nonsense', '?v=', '?variant=sticker', '?v=Sticker', '?v=STICKER'])('falls back to the default for %s', (search) => {
+  it.each(['?v=nonsense', '?v=', '?variant=screen', '?v=Screen', '?v=SCREEN'])('falls back to the default for %s', (search) => {
     expect(resolveLandingVariant(search)).toBe(DEFAULT_LANDING_VARIANT);
   });
 
@@ -71,7 +71,7 @@ describe('landing variant assignment', () => {
       throw new Error('denied');
     });
 
-    expect(resolveLandingVariant('?v=sticker')).toBe('sticker');
+    expect(resolveLandingVariant('?v=thread')).toBe('thread');
     expect(resolveLandingVariant('')).toBe(DEFAULT_LANDING_VARIANT);
 
     getItem.mockRestore();
@@ -138,7 +138,7 @@ describe('landing pending head script', () => {
 
   it('shows the prerendered page anyway if the app never boots', () => {
     jest.useFakeTimers();
-    window.history.replaceState({}, '', '/?v=sticker');
+    window.history.replaceState({}, '', '/?v=thread');
     new Function(script)();
     expect(pending()).toBe(true);
     jest.advanceTimersByTime(6000);

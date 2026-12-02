@@ -6,7 +6,7 @@ import { DEFAULT_LANDING_VARIANT, type LandingVariant } from '../config/experime
 // what the build prerenders. This import must name the design
 // `DEFAULT_LANDING_VARIANT` (src/config/experiment.ts) names; `registry.test.tsx`
 // fails until it does.
-import DefaultLandingPage from './classic/Page';
+import DefaultLandingPage from './sticker/Page';
 
 /**
  * Every design, loaded on demand. Vite splits each into its own chunk (JS and

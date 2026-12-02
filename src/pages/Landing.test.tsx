@@ -25,32 +25,31 @@ describe('landing switch', () => {
   });
 
   const root = () => document.querySelector('[data-landing-variant]');
+  // A design is recognised by its root class (`<id>-page`, which the contract
+  // requires), never by its wording: the designs' copy is theirs to change.
+  const designRoot = (variant: string) => document.querySelector(`.${variant}-page`);
+  const designOnScreen = (variant: string) => waitFor(() => expect(designRoot(variant)).toBeInTheDocument());
 
   it('gives an untagged visit the default design, rendered at once', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
 
     // Synchronously: the default is eager, which is what lets the build prerender it.
     expect(root()).toHaveAttribute('data-landing-variant', DEFAULT_LANDING_VARIANT);
-    expect(document.querySelector('.d3-page')).toBeInTheDocument();
+    expect(designRoot(DEFAULT_LANDING_VARIANT)).toBeInTheDocument();
     expect(window.delirioLandingVariant).toBe(DEFAULT_LANDING_VARIANT);
   });
 
-  // A design is recognised by its root class (`<id>-page`, which the contract
-  // requires), never by its wording: the designs' copy is theirs to change.
-  const designRoot = (variant: string) => document.querySelector(`.${variant}-page`);
-  const designOnScreen = (variant: string) => waitFor(() => expect(designRoot(variant)).toBeInTheDocument());
-
-  it.each(['sticker', 'screen', 'thread'] as const)('renders the %s design for ?v=%s, without showing the default first', async (variant) => {
+  it.each(['screen', 'thread'] as const)('renders the %s design for ?v=%s, without showing the default first', async (variant) => {
     window.history.replaceState({}, '', `/?v=${variant}`);
     render(<MemoryRouter><Landing /></MemoryRouter>);
 
     // Lazily loaded: before it arrives the page is blank, never the default.
     expect(root()).toHaveAttribute('data-landing-variant', variant);
-    expect(document.querySelector('.d3-page')).not.toBeInTheDocument();
+    expect(designRoot(DEFAULT_LANDING_VARIANT)).not.toBeInTheDocument();
 
     await designOnScreen(variant);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(document.querySelector('.d3-page')).not.toBeInTheDocument();
+    expect(designRoot(DEFAULT_LANDING_VARIANT)).not.toBeInTheDocument();
     expect(window.delirioLandingVariant).toBe(variant);
   });
 
@@ -59,7 +58,7 @@ describe('landing switch', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
 
     expect(root()).toHaveAttribute('data-landing-variant', DEFAULT_LANDING_VARIANT);
-    expect(document.querySelector('.d3-page')).toBeInTheDocument();
+    expect(designRoot(DEFAULT_LANDING_VARIANT)).toBeInTheDocument();
   });
 
   it('keeps the design for the rest of the tab after the query string is gone', async () => {
@@ -85,7 +84,7 @@ describe('landing switch', () => {
 
   it('lifts the prerender’s pending flag once the app has taken over', () => {
     document.documentElement.setAttribute(LANDING_PENDING_ATTRIBUTE, '');
-    window.history.replaceState({}, '', '/?v=sticker');
+    window.history.replaceState({}, '', '/?v=thread');
     render(<MemoryRouter><Landing /></MemoryRouter>);
 
     expect(document.documentElement).not.toHaveAttribute(LANDING_PENDING_ATTRIBUTE);

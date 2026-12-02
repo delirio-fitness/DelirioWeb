@@ -4,10 +4,10 @@ Each directory here is one complete design of the landing page `/`, selected by 
 
 | id | What it is |
 |---|---|
-| `classic` | The page that has shipped since the app returned to the App Store. **The default**, and what the build prerenders. Being deleted once a redesign replaces it. |
-| `sticker` | Violet-and-cream, matching the App Store page's sticker look. Placeholder for now. |
-| `screen` | Dark like the app, led by real app screens. Placeholder for now. |
-| `thread` | The product told through the coach texting and calling you. Placeholder for now. |
+| `sticker` | Violet-and-cream, matching the App Store page's sticker look. **The default**, and what the build prerenders into `/`. |
+| `screen` | Dark like the app, led by real app screens, annotated with numbered pins. Opt-in. |
+| `thread` | The product told as a week of messages and calls with a coach. Opt-in. |
+| `classic` | The page that shipped before the redesign. Opt-in, and being deleted. |
 
 The ids are fixed in `src/config/experiment.ts`; `registry.ts` maps them to pages. A visitor keeps the
 design they arrived on for the rest of the tab, and any id not in that list (including the retired
@@ -102,16 +102,16 @@ in the document without interaction (use `<details>`, not click-to-mount); SMS, 
 estimation, "free trial" or switching coaches; an image without alt text or an explicit decorative
 marking; any `jest-axe` violation; a root element without `<id>-page`. Add your own tests beside it.
 
-The placeholders in `sticker`, `screen` and `thread` are the smallest pages that pass it.
-
 ## Previewing
 
-`npm run dev`, then `http://localhost:3000/?v=sticker` (or `screen`, `thread`, `classic`). The choice
-sticks for the tab; `?v=classic` goes back. In a production build only the default is prerendered;
+`npm run dev`, then `http://localhost:3000/?v=screen` (or `thread`, `classic`). The choice
+sticks for the tab; `?v=sticker` goes back to the default. In a production build only the default is prerendered;
 another design appears after a brief blank while its chunk loads.
 
 ## Changing the default
 
 `DEFAULT_LANDING_VARIANT` in `src/config/experiment.ts`, plus the eager import in `registry.ts`, which
 must name the same design (`registry.test.tsx` fails until it does). Nothing else: the prerender, the
-head script and `npm run test:seo` follow the constant.
+head script and `npm run test:seo` follow the constant. The tests that prove a `?v=` was read pin an
+opt-in design rather than the default (asking for the default and getting it proves nothing), so they
+name designs explicitly; when the default moves, move them off it.

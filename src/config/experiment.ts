@@ -3,11 +3,11 @@
  *
  * Each cell is a complete page under `src/variants/<id>/`, picked by `?v=<id>`:
  *
- * - `classic` — the page that has shipped since the app returned to the App
- *   Store. **This is what an untagged visit gets**, and what the build
- *   prerenders. It is slated for deletion once a new design takes its place.
- * - `sticker`, `screen`, `thread` — three redesigns, opt-in until one of them
- *   becomes the default.
+ * - `sticker` — violet and cream, the App Store page's look. **This is what an
+ *   untagged visit gets**, and what the build prerenders into `/`.
+ * - `screen`, `thread` — the other two redesigns, opt-in.
+ * - `classic` — the page that shipped before the redesign, opt-in now and
+ *   slated for deletion.
  *
  * The cells used to be letters (`a`, `b`, before that `c`) choosing between two
  * heroes on the same page. **Nothing ever ran on them** — no ad pointed here and
@@ -37,7 +37,7 @@ export type LandingVariant = (typeof LANDING_VARIANTS)[number];
  * imports this design eagerly and the rest lazily; `registry.test.tsx` fails
  * until that import names the same design.
  */
-export const DEFAULT_LANDING_VARIANT: LandingVariant = 'classic';
+export const DEFAULT_LANDING_VARIANT: LandingVariant = 'sticker';
 
 export const LANDING_VARIANT_QUERY_PARAM = 'v';
 
