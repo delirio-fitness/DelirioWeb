@@ -586,6 +586,34 @@
   margin-top: 36px;
 }
 
+/* Below the two-column layout, each plate reads headline, then the capture,
+   then the detail: the screen makes the case before the paragraph does. */
+@media (max-width: 899px) {
+  .screen-page .screen-plate {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen-page .screen-plate-copy {
+    display: contents;
+  }
+
+  .screen-page .screen-plate .screen-stage {
+    order: 3;
+    margin-top: 28px;
+  }
+
+  .screen-page .screen-plate .screen-plate-text {
+    order: 4;
+    margin-top: 32px;
+    max-width: 34em;
+  }
+
+  .screen-page .screen-plate .screen-fine {
+    order: 5;
+  }
+}
+
 /* between workouts */
 
 .screen-page .screen-contact {
