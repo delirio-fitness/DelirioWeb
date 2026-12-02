@@ -55,7 +55,6 @@
   "heroTextV3": {
     "kicker": "",
     "heading": {
-      "accessibleText": "Your energy shifts. Your coach adapts so you can get fit, stay fit, and keep going.",
       "lines": [
         { "text": "YOUR ENERGY SHIFTS." },
         { "text": "YOUR COACH ADAPTS." },
@@ -66,7 +65,6 @@
         }
       ]
     },
-    "support": "Delirio adjusts your plan when energy, time, or motivation changes, so rebuilding fitness feels clear instead of overwhelming.",
     "invitation": "SEE HOW DELIRIO CAN HELP YOU",
     "cta": {
       "label": "DOWNLOAD THE APP",
@@ -77,25 +75,16 @@
       "label": "DOWNLOAD THE APP",
       "href": "/app"
     },
-    "capabilities": "ADAPTIVE PLANS / LIVE GUIDANCE / CHECK-INS / CONTINUITY",
     "coachingSignal": {
-      "ariaLabel": "Context updated. Next step ready.",
-      "eyebrow": "CONTEXT UPDATED",
-      "message": "NEXT SESSION READY"
+      "ariaLabel": "Plan updated. Next workout ready.",
+      "eyebrow": "PLAN UPDATED",
+      "message": "NEXT WORKOUT READY"
     }
   },
   "heroTextFocus": {
-    "capabilities": "ADAPTIVE PLANS / LIVE GUIDANCE / CHECK-INS / CONTINUITY",
     "heading": {
-      "accessibleText": "Get fit and stay fit without the planning.",
       "lines": ["GET FIT AND STAY FIT", "WITHOUT THE PLANNING"]
-    },
-    "support": "Your coach builds the plan, guides the session, and adapts when your week changes.",
-    "cta": {
-      "label": "DOWNLOAD THE APP",
-      "href": "/app"
-    },
-    "reassurance": "On iPhone. Your coach is ready when you are."
+    }
   },
   "heroTextV4": {
     "kicker": "STRUCTURE FOR THE WEEK YOU ACTUALLY HAVE",

@@ -9,8 +9,9 @@ module.exports = {
   coverageProvider: 'v8',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
-    '^.*\\/config\\/product$': '<rootDir>/src/test/productMock.cjs',
-    '^.*\\/config\\/runtime$': '<rootDir>/src/test/runtimeMock.cjs',
+    // `./runtime` is config/product's own import of it; every other importer
+    // reaches it as `.../config/runtime`.
+    '^(?:.*\\/config|\\.)\\/runtime$': '<rootDir>/src/test/runtimeMock.cjs',
     '\\.(css|less|scss|sass)$': '<rootDir>/src/test/styleMock.cjs',
     '\\.(png|jpe?g|gif|webp|svg|mp4|m4v)$': '<rootDir>/src/test/fileMock.cjs',
   },

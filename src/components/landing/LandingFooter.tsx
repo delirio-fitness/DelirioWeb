@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AppStoreBadge } from './AppStoreBadge';
 import { Logo } from '../logo';
+import { footerNav, legalNav, positioning, requirements, type NavLink } from '../../content';
 
 /**
  * `sectionPrefix` is `/` on the legal pages, where a bare `#pricing` would go
@@ -12,12 +13,12 @@ export function LandingFooter({ sectionPrefix = '/' }: { sectionPrefix?: '' | '/
     <footer className="d3-footer">
       <div className="d3-footer-feature">
         <div className="d3-footer-copy">
-          <h2>YOUR COACH.<br />READY WHEN YOU ARE.</h2>
-          <p>Download Delirio on iPhone to plan, train, and follow up wherever your week takes you.</p>
+          <h2>{positioning.headlines.readyWhenYouAre.toUpperCase()}</h2>
+          <p>{positioning.statement} {positioning.closingLine}</p>
         </div>
         <div className="d3-app-card">
           <div className="d3-app-copy">
-            <small>iPhone</small>
+            <small>{requirements.summary}</small>
             <b>DOWNLOAD NOW ON THE APP STORE</b>
           </div>
           <div className="d3-app-download">
@@ -29,16 +30,15 @@ export function LandingFooter({ sectionPrefix = '/' }: { sectionPrefix?: '' | '/
         </div>
       </div>
       <div className="d3-footer-links">
-        <FooterColumn sectionPrefix={sectionPrefix} title="Product" links={[['Plans', '#pricing'], ['Exercises', '#how-it-works'], ['Live coaching', '#coaches']]} />
-        <FooterColumn sectionPrefix={sectionPrefix} title="Coaches" links={[['Iris', '#coaches'], ['Reed', '#coaches'], ['Voice / Chat / SMS', '#coaches']]} />
-        <FooterColumn sectionPrefix={sectionPrefix} title="Info" links={[['About', '#product'], ['FAQ', '#faq'], ['Contact', 'mailto:contact@delirio.fit']]} />
-        <FooterColumn sectionPrefix={sectionPrefix} title="Follow" links={[['Instagram', 'https://www.instagram.com/delirio.fitness/'], ['Iris', 'https://www.instagram.com/iris.from.delirio/'], ['Reed', 'https://www.instagram.com/reed.from.delirio.fit/'], ['TikTok', 'https://www.tiktok.com/@delirio__official']]} />
+        {footerNav.map(({ title, links }) => (
+          <FooterColumn key={title} sectionPrefix={sectionPrefix} title={title} links={links} />
+        ))}
       </div>
-      <div className="d3-footer-bottom"><span>© 2026 DELIRIO</span><div><Link to="/support">Support</Link><Link to="/privacy-policy">Privacy</Link><Link to="/terms-of-service">Terms</Link><Link to="/data-deletion">Data deletion</Link></div></div>
+      <div className="d3-footer-bottom"><span>© 2026 DELIRIO</span><div>{legalNav.map(({ label, href }) => <Link key={href} to={href}>{label}</Link>)}</div></div>
     </footer>
   );
 }
 
-function FooterColumn({ sectionPrefix, title, links }: { sectionPrefix: '' | '/'; title: string; links: readonly (readonly [string, string])[] }) {
-  return <div><h3>{title}</h3>{links.map(([label, href]) => <a key={label} href={href.startsWith('#') ? `${sectionPrefix}${href}` : href}>{label}</a>)}</div>;
+function FooterColumn({ sectionPrefix, title, links }: { sectionPrefix: '' | '/'; title: string; links: readonly NavLink[] }) {
+  return <div><h3>{title}</h3>{links.map(({ label, href }) => <a key={label} href={href.startsWith('#') ? `${sectionPrefix}${href}` : href}>{label}</a>)}</div>;
 }

@@ -12,38 +12,53 @@ import { AppStoreLink } from './AppStoreLink';
 import { PhoneScreenshotFrame } from './PhoneScreenshotFrame';
 import { CoachCapabilityCollage } from './CoachCapabilityCollage';
 import { Logo } from '../logo';
+import { calls, coachContact, coachIntro, freeWeek, getCapability, positioning } from '../../content';
 
+const plan = getCapability('plan');
+const voice = getCapability('voice');
+const form = getCapability('form');
+
+/**
+ * The five chapters. Headlines and body copy come from `src/content`; the
+ * chapter labels, imagery and alt text belong to this carousel.
+ */
 const sequence = [
   {
-    number: '01', label: 'MEET YOUR COACH', detail: 'IRIS AND REED', capture: 'IRIS + REED + LIVE COACHING', image: midSetVoiceCoaching,
+    number: '01', label: 'MEET YOUR COACH', detail: 'IRIS AND REED', image: midSetVoiceCoaching,
+    imageAlt: 'Delirio workout screen during a rest, with a tip from Reed',
     v2Photo: { shape: 'square', src: keepGoingGenerated, alt: 'A woman checking in with her coach during a strength workout at home' },
-    heading: ['AI COACHES THAT', 'LISTEN, RESPOND,', 'AND REMEMBER.'],
-    body: 'Iris and Reed coach in different styles. Your coach responds to what you share, guides the next step, and remembers the context across your training.',
+    heading: positioning.statement,
+    body: `${positioning.summary} ${coachIntro.pair}`,
     coachCollage: true,
   },
   {
-    number: '02', label: 'PLAN', detail: 'COACH BUILDS THE WEEK', capture: 'YOUR TRAINING PLAN', image: workoutPlan,
-    heading: ['A PLAN BUILT FOR', 'THE WEEK YOU HAVE.'],
-    body: 'Your coach builds around the time, energy, experience, and equipment you have now—not an ideal week you have to keep chasing.',
+    number: '02', label: 'PLAN', detail: 'BUILT AROUND YOU', image: workoutPlan,
+    imageAlt: 'A Delirio training plan in the app',
+    heading: plan.headline,
+    body: plan.description,
     downloadCta: true,
   },
   {
-    number: '03', label: 'START', detail: 'ENTER THE WORKOUT', capture: 'EXERCISES + SESSION START', image: clickStart,
+    number: '03', label: 'TRAIN', detail: 'COACHED BY VOICE', image: clickStart,
+    imageAlt: 'The day’s exercises in Delirio, ready to start',
     v2Photo: { shape: 'square', src: startGenerated, alt: 'A woman starting a strength workout at home' },
-    heading: ['LESS DECIDING.', 'MORE STARTING.'],
-    body: 'See what is planned and why, then start when you are ready—without another round of figuring out what to do.',
+    heading: voice.headline,
+    body: voice.description,
   },
   {
-    number: '04', label: 'SEE THE REP', detail: 'COACH THE MOVEMENT', capture: 'LIVE REPS + REST', image: inSession,
+    number: '04', label: 'FORM', detail: 'CHECKS ON CAMERA', image: inSession,
+    imageAlt: 'A Delirio workout screen during a goblet squat, with the camera view in the corner',
     v2Photo: { shape: 'portrait', src: repGenerated, alt: 'A man performing a controlled goblet squat while following coaching at home' },
-    heading: ['SEE WHAT THE', 'COACH NOTICED.'],
-    body: 'Delirio tracks supported movement details, reps, and rest, then shows what changed and what to carry into your next set.',
+    heading: form.headline,
+    body: form.description,
   },
   {
-    number: '05', label: 'PICK IT UP', detail: 'RETURN WITH CONTEXT', capture: 'IMESSAGE COACHING THREAD', image: coachIMessageThread, secondaryImage: postWorkoutText,
-    heading: ['A MISSED WORKOUT.', 'NOT AN ABANDONED PLAN.'],
-    body: 'Miss a workout without losing the plan. Return to saved context, pick up where you left off, and continue in the same coaching thread.',
-    channelNote: 'You can now message your coach in Delirio or iMessage',
+    number: '05', label: 'PICK IT UP', detail: 'YOUR COACH FOLLOWS UP', image: coachIMessageThread, secondaryImage: postWorkoutText,
+    imageAlt: 'An iMessage conversation with Iris, for Delirio Plus members',
+    secondaryImageAlt: 'A conversation with Iris in the Delirio app chat',
+    heading: positioning.continuity.headline,
+    body: positioning.continuity.description,
+    channelNote: { title: coachContact.headline, body: coachContact.messagingShort },
   },
 ] as const;
 
@@ -107,6 +122,7 @@ export function PlanToLiveGuidance() {
   const activeStage = sequence[activeIndex];
   const activePhoto = 'v2Photo' in activeStage ? activeStage.v2Photo : undefined;
   const secondaryImage = 'secondaryImage' in activeStage ? activeStage.secondaryImage : undefined;
+  const secondaryImageAlt = 'secondaryImageAlt' in activeStage ? activeStage.secondaryImageAlt : undefined;
   const channelNote = 'channelNote' in activeStage ? activeStage.channelNote : undefined;
   const coachCollage = 'coachCollage' in activeStage && activeStage.coachCollage;
   const backgroundImage = activePhoto?.src ?? activeStage.image;
@@ -142,13 +158,13 @@ export function PlanToLiveGuidance() {
         <div className="d3-plan-live-editorial">
           <div className="d3-sequence-content" key={activeIndex} aria-live="polite">
             <h2 id="plan-live-title">
-              {activeStage.heading.map((line) => <span key={line}>{line}</span>)}
+              <span>{activeStage.heading.toUpperCase()}</span>
             </h2>
             <p className="d3-plan-live-body">{activeStage.body}</p>
             {'downloadCta' in activeStage && activeStage.downloadCta && (
               <div className="d3-plan-live-quiz">
-                <AppStoreLink>DOWNLOAD THE APP</AppStoreLink>
-                <small>See how Delirio can help you.</small>
+                <AppStoreLink>{calls.download.toUpperCase()}</AppStoreLink>
+                <small>{freeWeek.headline}</small>
               </div>
             )}
           </div>
@@ -160,7 +176,7 @@ export function PlanToLiveGuidance() {
               <CoachCapabilityCollage />
             ) : secondaryImage ? (
               <>
-                <aside className="d3-plan-live-channel-note" aria-label="Delirio new feature notification">
+                <aside className="d3-plan-live-channel-note" aria-label="How to message your coach">
                   <span className="d3-plan-live-notification-icon" aria-hidden="true">
                     <Logo color="black" width="18" height="25" />
                   </span>
@@ -169,16 +185,16 @@ export function PlanToLiveGuidance() {
                       <strong>Delirio</strong>
                       <time>NOW</time>
                     </span>
-                    <b>New feature</b>
-                    <span>{channelNote}</span>
+                    <b>{channelNote?.title}</b>
+                    <span>{channelNote?.body}</span>
                   </span>
                 </aside>
                 <div className="d3-plan-live-channel-phones">
                   <div className="d3-plan-live-channel-phone is-app">
-                    <PhoneScreenshotFrame src={secondaryImage} alt="Delirio in-app conversation with Iris" />
+                    <PhoneScreenshotFrame src={secondaryImage} alt={secondaryImageAlt ?? ''} />
                   </div>
                   <div className="d3-plan-live-channel-phone is-imessage">
-                    <PhoneScreenshotFrame src={activeStage.image} alt="iMessage conversation with Iris" />
+                    <PhoneScreenshotFrame src={activeStage.image} alt={activeStage.imageAlt} />
                   </div>
                 </div>
               </>
@@ -186,17 +202,11 @@ export function PlanToLiveGuidance() {
               <div className="d3-plan-live-photo-scene">
                 <img className="d3-plan-live-photo" src={activePhoto.src} alt={activePhoto.alt} />
                 <div className="d3-plan-live-screen-overlay">
-                  <PhoneScreenshotFrame
-                    src={activeStage.image}
-                    alt={`${activeStage.label}: ${activeStage.capture} app screen`}
-                  />
+                  <PhoneScreenshotFrame src={activeStage.image} alt={activeStage.imageAlt} />
                 </div>
               </div>
             ) : (
-              <PhoneScreenshotFrame
-                src={activeStage.image}
-                alt={`${activeStage.label}: ${activeStage.capture}`}
-              />
+              <PhoneScreenshotFrame src={activeStage.image} alt={activeStage.imageAlt} />
             )}
           </div>
         </div>
