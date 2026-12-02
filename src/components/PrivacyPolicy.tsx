@@ -5,7 +5,7 @@ export default function PrivacyPolicy() {
     <LandingLegalShell>
       <>
         <h1>Privacy Policy</h1>
-        <p className="legal-updated">Last updated: November 25, 2026</p>
+        <p className="legal-updated">Last updated: December 1, 2026</p>
         <p>
           Delirio (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) provides an AI-powered fitness coaching
           mobile application. This Privacy Policy explains what information we collect, how we use and share it, and the
@@ -446,8 +446,8 @@ export default function PrivacyPolicy() {
           link you arrived from, which version of the page you saw, your IP address, and your browser&rsquo;s user-agent
           string. That is the complete list. <strong>We do not send Meta your email address in any form</strong>, hashed
           or otherwise &mdash; the website never asks you for one. We also do not send Meta the page you were on, its
-          title, or where you came from. Only the home page is reported this way &mdash; visiting this policy, or any
-          other page here, sends nothing.
+          title, or where you came from. Arriving is reported only for the home page &mdash; visiting this policy, or any
+          other page here, sends nothing unless you choose an App Store link from it.
         </p>
         <p>
           <strong>Analytics on this website.</strong> We use Microsoft Clarity to understand how people use delirio.fit

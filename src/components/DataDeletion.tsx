@@ -29,14 +29,15 @@ export default function DataDeletion() {
         <h2 id="this-website">This website</h2>
         <p>
           <strong>The website collects nothing from you.</strong> delirio.fit has no form, no email box, and no
-          questionnaire — it describes the app and links to the App Store, so nothing new is recorded about you here.
+          questionnaire — it describes the app and links to the App Store.
           If you joined the waitlist while it existed, we may still hold the record it created; email the address above
           and we will delete it, answers and email address together.
         </p>
         <p>
-          What the website still reports to our advertising measurement — and how to ask us to stop — is described in
-          the <a href="/privacy-policy">Privacy Policy</a> under{" "}
-          <a href="/privacy-policy#advertising-attribution-and-tracking">Advertising, Attribution, and Tracking</a>.
+          What the website does record — that a page was viewed, that a download link was chosen, and how people move
+          around the page — is described in the <a href="/privacy-policy">Privacy Policy</a> under{" "}
+          <a href="/privacy-policy#advertising-attribution-and-tracking">Advertising, Attribution, and Tracking</a>,
+          along with what it reports to our advertising measurement and how to ask us to stop.
         </p>
       </>
     </LandingLegalShell>
