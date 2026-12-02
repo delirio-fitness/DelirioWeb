@@ -25,8 +25,19 @@ export function LandingLegalShell({
   // top — unless the URL names a section (/privacy-policy#data-retention), in
   // which case go there. The page is prerendered and then rendered again on the
   // client, which would otherwise lose the browser's own jump to the anchor.
+  //
+  // A hash that is not valid percent-encoding (`#%`) makes `decodeURIComponent`
+  // throw. Uncaught in an effect, that unmounts the whole page, so a malformed
+  // fragment is treated like an unknown one: start at the top.
   useEffect(() => {
-    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    let target: HTMLElement | null = null;
+    if (hash) {
+      try {
+        target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      } catch {
+        target = null;
+      }
+    }
     if (target) {
       target.scrollIntoView();
     } else {

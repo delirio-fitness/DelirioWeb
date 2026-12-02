@@ -57,3 +57,19 @@ describe.each(pages)('legal page %s', (path, Page) => {
     expect(classes.filter((name) => !name.startsWith('legal-'))).toEqual([]);
   });
 });
+
+describe('legal shell fragment handling', () => {
+  // `/privacy-policy#%` used to throw a URIError inside the scroll effect and
+  // blank the page. A malformed fragment is an unknown one: render, start at top.
+  it('renders the page when the fragment is not valid percent-encoding', () => {
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    render(
+      <MemoryRouter initialEntries={['/privacy-policy#%']}>
+        <PrivacyPolicy />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
+  });
+});
