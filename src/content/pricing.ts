@@ -79,7 +79,7 @@ export const pricing = {
   standardRate: `The standard rate is ${monthly.standardPrice} a ${monthly.unit} or ${annual.standardPrice} a ${annual.unit}.`,
   /** What the founding rate is, without a deadline. Mirrors the Terms. */
   foundingRateNote:
-    'The founding rate is not a discount that runs out. It renews at the same price for as long as your subscription stays active.',
+    'Once you subscribe at the founding rate, your subscription renews at that same price for as long as it stays active. It does not step up to the standard rate.',
 
   /** What Delirio Plus includes, in the app paywall's own words. */
   includes: [
