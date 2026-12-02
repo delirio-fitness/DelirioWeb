@@ -2,8 +2,10 @@
  * Every string the sticker design authors itself, in one place for review.
  *
  * Product claims, prices and facts are NOT here: they come from `src/content`.
- * What is here is small: labels, alt text for compositions, and illustrative
- * lines in the coaches' voices for speech bubbles. Those lines illustrate a
+ * What is here is small: labels and illustrative lines in the coaches' voices
+ * for speech bubbles. (Every image's alt text is the kit's own; the page needs
+ * no composition alt of its own, since each sticker and capture is a separate
+ * image with its own description.) Those lines illustrate a
  * moment; they never claim a result, a price, a credential, or a personal
  * experience, and they say nothing medical or about nutrition or medication.
  */
