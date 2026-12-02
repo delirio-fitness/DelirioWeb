@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_LANDING_VARIANT, LANDING_VARIANTS } from '../config/experiment';
-import { DefaultLandingPage, landingPageFor } from './registry';
+import { DefaultLandingPage, landingPageFor, preloadLandingPage } from './registry';
 
 const REACT_LAZY = Symbol.for('react.lazy');
 const designDirectories = readdirSync(__dirname).filter((name) => statSync(join(__dirname, name)).isDirectory());
@@ -25,6 +25,21 @@ describe('landing design registry', () => {
       expect({ variant, lazy: (landingPageFor(variant) as unknown as { $$typeof: symbol }).$$typeof === REACT_LAZY })
         .toEqual({ variant, lazy: true });
     }
+  });
+
+  /**
+   * `main.tsx` and the build's prerender fetch a design before rendering it, so
+   * the first render has the component itself rather than a lazy one that
+   * shows nothing until its chunk arrives.
+   */
+  it('hands back the component itself once a design is preloaded', async () => {
+    const variant = LANDING_VARIANTS.find((id) => id !== DEFAULT_LANDING_VARIANT)!;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const designModule = require(`./${variant}/Page`) as { default: unknown };
+    await preloadLandingPage(variant);
+    expect(landingPageFor(variant)).toBe(designModule.default);
+    await preloadLandingPage(DEFAULT_LANDING_VARIANT);
+    expect(landingPageFor(DEFAULT_LANDING_VARIANT)).toBe(DefaultLandingPage);
   });
 
   it('has a directory for every design, and no directory that is not a design', () => {

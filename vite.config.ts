@@ -59,6 +59,10 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'esnext',
       outDir: 'build',
+      // `build/.vite/manifest.json`: which JS and CSS each landing design's
+      // chunk needs, so scripts/prerender.mjs can link them from that design's
+      // own document. The prerender deletes it afterwards; it is never published.
+      manifest: true,
       rollupOptions: {
         output: {
           // Each lazily loaded landing design (src/variants/<id>/Page.tsx) is

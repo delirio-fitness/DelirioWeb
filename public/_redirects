@@ -6,8 +6,9 @@
 # them locally. This file is demonstrably honoured in production, so it is the
 # single source of truth until the netlify.toml issue is resolved.
 #
-# Order matters: Netlify applies the first matching rule, so the SPA catch-all
-# MUST stay last or it swallows everything below it.
+# Order matters: Netlify applies the first matching rule. There is no SPA
+# catch-all (see the end of this file); if one is ever added it MUST stay last,
+# or it swallows everything below it.
 
 # Branded acquisition link. Anything handed out off-site (bio links, ads, QR
 # codes) should use https://delirio.fit/app, or https://delirio.fit/app/<token>
@@ -23,6 +24,27 @@
 # see the PROVIDER_TOKEN comment in app.html.
 /app/*      /app.html    200
 /app        /app.html    200
+
+# Landing designs (src/variants). The build prerenders each design into its own
+# document, build/landing/<id>.html, and these serve it for /?v=<id>, so a visit
+# sent to a design gets that design's markup and images instead of the default
+# page's. The address bar keeps /?v=<id>, and every document's canonical URL is
+# https://delirio.fit/.
+#
+# - `v=<id>` is a literal value: an unknown or misspelt ?v= matches none of
+#   these and gets `/`, the default design, like a bare visit.
+# - Other parameters (fbclid, utm_*) do not stop a match, and the whole query
+#   string is passed through, so attribution is read as usual.
+# - `200!` is required: `/` exists as a file (index.html), which would
+#   otherwise shadow the rewrite.
+# - One line per id in src/config/experiment.ts LANDING_VARIANTS, the default
+#   included, so moving the default changes nothing here. `npm run test:seo`
+#   fails if a design has no line or a line has no document.
+# - If a rule ever fails to apply, the page is still right: `/` hides itself
+#   and the app renders the assigned design, as it does under `vite preview`.
+/  v=sticker  /landing/sticker.html  200!
+/  v=screen   /landing/screen.html   200!
+/  v=thread   /landing/thread.html   200!
 
 # Legacy legal paths.
 /terms      /terms-of-service     301!

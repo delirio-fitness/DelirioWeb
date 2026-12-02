@@ -102,9 +102,22 @@ marking; any `jest-axe` violation; a root element without `<id>-page`. Add your 
 
 ## Previewing
 
-`npm run dev`, then `http://localhost:3000/?v=screen` (or `thread`). The choice
-sticks for the tab; `?v=sticker` goes back to the default. In a production build only the default is prerendered;
-another design appears after a brief blank while its chunk loads.
+`npm run dev`, then `http://localhost:3000/?v=screen` (or `thread`). The choice sticks for the tab;
+`?v=sticker` goes back to the default.
+
+## How a design is served
+
+The build prerenders the default into `/` (`build/index.html`) and every design, the default included,
+into a document of its own, `build/landing/<id>.html`, with `/`'s SEO head and canonical URL
+(`scripts/prerender.mjs`). On Netlify, `public/_redirects` serves that document for `/?v=<id>`, so a
+visit sent to a design paints that design's markup and fetches its images, not the default's. Its CSS
+is linked and its chunk modulepreloaded from the document's head, and `main.tsx` waits for the chunk
+before the first render, so the prerendered page stays up until React replaces it with the same page.
+
+Anywhere the rewrite does not run (`npm run dev`, `vite preview`, or a rule that does not apply), `/`
+is served for every `?v=`; its head script sees the visit is assigned another design and hides the
+page until the app has rendered the right one. The same happens on `/` for a tab that remembers a
+design. `npm run test:seo` checks every document and that `_redirects` has one line per design.
 
 ## Changing the default
 

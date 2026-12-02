@@ -6,6 +6,7 @@ import {
   landingPendingHeadMarkup,
   publishLandingVariant,
   resolveLandingVariant,
+  type LandingVariant,
 } from './experiment';
 
 describe('landing variant assignment', () => {
@@ -91,13 +92,15 @@ describe('landing variant assignment', () => {
 });
 
 /**
- * The prerendered `/` is always the default design. The inline head script
- * hides it for a visit bound for another design, so it never flashes first. It
- * re-implements `resolveLandingVariant` in plain JavaScript, so it is run here
- * against the real thing.
+ * Every prerendered landing document holds one design: `/` the default, and
+ * `/landing/<id>.html` (served for `/?v=<id>`) its own. The inline head script
+ * hides a document for a visit assigned another design, so the wrong one never
+ * flashes first. It re-implements `resolveLandingVariant` in plain JavaScript,
+ * so it is run here against the real thing, for every document.
  */
 describe('landing pending head script', () => {
-  const script = /<script>([\s\S]*)<\/script>/.exec(landingPendingHeadMarkup())?.[1] ?? '';
+  const scriptFor = (documentVariant?: LandingVariant) =>
+    /<script>([\s\S]*)<\/script>/.exec(landingPendingHeadMarkup(documentVariant))?.[1] ?? '';
   const pending = () => document.documentElement.hasAttribute(LANDING_PENDING_ATTRIBUTE);
 
   beforeEach(() => {
@@ -109,10 +112,14 @@ describe('landing pending head script', () => {
 
   it('hides the root while the flag is set', () => {
     expect(landingPendingHeadMarkup()).toContain(`<style>html[${LANDING_PENDING_ATTRIBUTE}] #root{visibility:hidden}</style>`);
-    expect(script.length).toBeGreaterThan(0);
+    expect(scriptFor().length).toBeGreaterThan(0);
   });
 
-  it.each([
+  it('treats the document as the default design unless told otherwise', () => {
+    expect(landingPendingHeadMarkup()).toBe(landingPendingHeadMarkup(DEFAULT_LANDING_VARIANT));
+  });
+
+  const visits: [string, string | null][] = [
     ['', null],
     ['?v=classic', null],
     ['?v=sticker', null],
@@ -124,23 +131,27 @@ describe('landing pending head script', () => {
     ['?v=classic', 'thread'],
     ['?v=thread', 'screen'],
     ['?v=nonsense', 'screen'],
+    ['?v=screen&fbclid=abc', null],
     ['', 'b'],
-  ])('agrees with resolveLandingVariant for search %p and stored %p', (search, stored) => {
+  ];
+  const cases = LANDING_VARIANTS.flatMap((documentVariant) => visits.map(([search, stored]) => [documentVariant, search, stored] as const));
+
+  it.each(cases)('in the %s document, agrees with resolveLandingVariant for search %p and stored %p', (documentVariant, search, stored) => {
     if (stored) window.sessionStorage.setItem('delirio:landing-variant', stored);
     window.history.replaceState({}, '', `/${search}`);
 
-    new Function(script)();
+    new Function(scriptFor(documentVariant))();
     const hidden = pending();
     // The script must not record anything itself.
     expect(window.sessionStorage.getItem('delirio:landing-variant')).toBe(stored);
 
-    expect(hidden).toBe(resolveLandingVariant(search) !== DEFAULT_LANDING_VARIANT);
+    expect(hidden).toBe(resolveLandingVariant(search) !== documentVariant);
   });
 
   it('shows the prerendered page anyway if the app never boots', () => {
     jest.useFakeTimers();
     window.history.replaceState({}, '', '/?v=thread');
-    new Function(script)();
+    new Function(scriptFor())();
     expect(pending()).toBe(true);
     jest.advanceTimersByTime(6000);
     expect(pending()).toBe(false);

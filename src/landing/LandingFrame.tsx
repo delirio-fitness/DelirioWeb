@@ -46,11 +46,11 @@ class FallbackOnError extends Component<{ fallback?: ReactNode; children: ReactN
  *   box and the design's own root lays out as if it were the page's.
  * - Reports the page view and lands on `#section` once the design is in the DOM.
  * - Waits for a lazily loaded design with nothing on screen (`fallback={null}`):
- *   a brief blank is acceptable for an opt-in comparison cell, showing the
- *   default page first is not.
- * - Clears the prerendered page's pending flag (see `landingPendingHeadMarkup`)
- *   on its first commit, which is when React has replaced the prerendered
- *   default markup.
+ *   a brief blank is acceptable, showing another design first is not. In
+ *   production `main.tsx` preloads the design, so this is rarely reached.
+ * - Clears the prerendered document's pending flag (see
+ *   `landingPendingHeadMarkup`) on its first commit, which is when React has
+ *   replaced the prerendered markup.
  */
 export function LandingFrame({
   variant,
