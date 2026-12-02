@@ -42,16 +42,20 @@ function headFor(seo) {
 }
 
 const template = await readFile(resolve(clientBuild, 'index.html'), 'utf8');
-const { renderRoute } = await import(pathToFileURL(resolve(serverBuild, 'entry-server.js')).href);
+const { renderRoute, landingPendingHeadMarkup } = await import(pathToFileURL(resolve(serverBuild, 'entry-server.js')).href);
 
 for (const route of routes) {
   const { appHtml, seo } = renderRoute(route);
+  // `/` is prerendered as the default landing design. A visit assigned another
+  // design (`?v=`) must not see it flash first, so its head carries a blocking
+  // script that hides the root until the app has rendered the right one.
+  const landingHead = route === '/' ? `\n      ${landingPendingHeadMarkup()}` : '';
   const withoutDefaultSeo = template
     .replace(/<title>[\s\S]*?<\/title>\s*/g, '')
     .replace(/<meta\s+(?:name|property)="(?:description|robots|twitter:[^"]+|og:[^"]+)"[^>]*>\s*/g, '')
     .replace(/<link\s+rel="canonical"[^>]*>\s*/g, '');
   const document = withoutDefaultSeo
-    .replace('</head>', `      ${headFor(seo)}\n    </head>`)
+    .replace('</head>', `      ${headFor(seo)}${landingHead}\n    </head>`)
     .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   const destination = route === '/' ? resolve(clientBuild, 'index.html') : resolve(clientBuild, route.slice(1), 'index.html');
   await mkdir(resolve(destination, '..'), { recursive: true });

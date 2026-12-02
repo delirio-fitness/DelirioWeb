@@ -26,6 +26,11 @@ function localFirebaseConfig() {
   }));
 }
 
+/** `sticker` for `…/src/variants/sticker/Page.tsx`, the entry of a landing design. */
+function designOf(file: string | null | undefined): string | undefined {
+  return /(?:^|[\\/])src[\\/]variants[\\/]([^\\/]+)[\\/]Page\.tsx$/.exec(file ?? '')?.[1];
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const productionConfig = {
@@ -54,6 +59,23 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'esnext',
       outDir: 'build',
+      rollupOptions: {
+        output: {
+          // Each lazily loaded landing design (src/variants/<id>/Page.tsx) is
+          // its own chunk; name it after the design so the build output says
+          // which is which (`landing-sticker-<hash>.js`).
+          chunkFileNames: (chunk) => {
+            const design = designOf(chunk.facadeModuleId);
+            return design ? `assets/landing-${design}-[hash].js` : 'assets/[name]-[hash].js';
+          },
+          assetFileNames: (asset) => {
+            const design = designOf(asset.originalFileNames?.[0]);
+            return design && asset.names?.some((name) => name.endsWith('.css'))
+              ? `assets/landing-${design}-[hash][extname]`
+              : 'assets/[name]-[hash][extname]';
+          },
+        },
+      },
     },
     server: {
       host: '0.0.0.0',
