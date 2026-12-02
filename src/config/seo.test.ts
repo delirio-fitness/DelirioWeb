@@ -14,7 +14,7 @@ describe('SEO route definitions', () => {
     expect(getSeoDefinition('/').canonicalPath).toBe('/');
     expect(getSeoDefinition('/ai-fitness-coach/').canonicalPath).toBe('/');
     expect(getSeoDefinition('/terms-of-service').robots).toBe('noindex,follow');
-    expect(absoluteUrl(getSeoDefinition('/').imagePath)).toBe('https://delirio.fit/logo.png');
+    expect(absoluteUrl(getSeoDefinition('/').imagePath)).toBe('https://delirio.fit/og-image.png');
   });
 
   it('describes the home page with the current positioning', () => {
