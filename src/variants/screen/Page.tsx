@@ -3,12 +3,10 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   captureCallReed,
-  captureChatIrisReschedule,
   captureExerciseHistoryIris,
-  captureIMessageIris,
   captureProgramPushReed,
-  captureRestIris,
-  captureWorkoutCallIris,
+  captureRestReed,
+  captureWorkoutSetIris,
   captureWorkoutSetReedCamera,
   irisHeadListening,
   reedHeadListening,
@@ -59,7 +57,10 @@ interface Plate {
 
 /**
  * Five capabilities, each beside the capture that shows it. The sixth, the coach
- * keeping in touch, has a section of its own with three captures.
+ * keeping in touch, has a section of its own: the call capture, and the other
+ * channels in words.
+ *
+ * No pin points at a weight: the Iris captures' 142.5 lb is seeded test data.
  */
 const PLATES: readonly Plate[] = [
   {
@@ -73,11 +74,11 @@ const PLATES: readonly Plate[] = [
   },
   {
     id: 'voice',
-    capture: captureWorkoutCallIris,
+    capture: captureWorkoutSetIris,
     pins: [
-      { x: 72, y: 16, label: copy.plates.voice.call, coach: 'iris' },
-      { x: 97.5, y: 55.7, label: copy.plates.voice.transcript },
-      { x: 97.5, y: 92, label: copy.plates.voice.reply },
+      { x: 97.5, y: 11, label: copy.plates.voice.controls },
+      { x: 96, y: 72.7, label: copy.plates.voice.coach, coach: 'iris' },
+      { x: 72, y: 88.6, label: copy.plates.voice.timer },
     ],
   },
   {
@@ -91,7 +92,7 @@ const PLATES: readonly Plate[] = [
   },
   {
     id: 'logging',
-    capture: captureRestIris,
+    capture: captureRestReed,
     pins: [
       { x: 98, y: 21, label: copy.plates.logging.next },
       { x: 97.5, y: 33.4, label: copy.plates.logging.log },
@@ -109,11 +110,8 @@ const PLATES: readonly Plate[] = [
   },
 ];
 
-const CHANNEL_CAPTURES: readonly { id: CoachChannelId; capture: AppCapture; caption: string }[] = [
-  { id: 'chat', capture: captureChatIrisReschedule, caption: copy.contact.chatCaption },
-  { id: 'calls', capture: captureCallReed, caption: copy.contact.callCaption },
-  { id: 'imessage', capture: captureIMessageIris, caption: copy.contact.imessageCaption },
-];
+/** The channels shown in words beside the call: no current capture shows them honestly. */
+const TEXT_CHANNELS: readonly CoachChannelId[] = ['chat', 'notifications', 'imessage'];
 
 const COACH_HEADS: Record<CoachId, CoachHead> = {
   iris: irisHeadListening,
@@ -262,34 +260,30 @@ export default function ScreenPage() {
             <p className="screen-section-lede">{coachContact.summary}</p>
           </header>
 
-          <div
-            className="screen-channels"
-            role="region"
-            aria-label={copy.contact.scrollerLabel}
-            tabIndex={0}
-          >
-            {CHANNEL_CAPTURES.map(({ id, capture, caption }) => {
-              const item = channel(id);
-              return (
-                <article
-                  key={id}
-                  className="screen-channel"
-                  data-plus={item.availability === 'plus' ? 'true' : undefined}
-                >
-                  <Device capture={capture} sizes="(max-width: 899px) 72vw, 300px" />
-                  <p className="screen-channel-caption">{caption}</p>
-                  <h3 className="screen-channel-name">{item.name}</h3>
-                  <p className="screen-channel-text">{item.description}</p>
-                  <p className="screen-channel-note">{item.availabilityNote}</p>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="screen-channel-plain">
-            <h3 className="screen-channel-name">{channel('notifications').name}</h3>
-            <p className="screen-channel-text">{channel('notifications').description}</p>
-            <p className="screen-channel-note">{channel('notifications').availabilityNote}</p>
+          <div className="screen-channels">
+            <article className="screen-channel screen-channel-feature">
+              <Device capture={captureCallReed} sizes="(max-width: 899px) 72vw, 300px" />
+              <p className="screen-channel-caption">{copy.contact.callCaption}</p>
+              <h3 className="screen-channel-name">{channel('calls').name}</h3>
+              <p className="screen-channel-text">{channel('calls').description}</p>
+              <p className="screen-channel-note">{channel('calls').availabilityNote}</p>
+            </article>
+            <ul className="screen-channel-list" aria-label={copy.contact.moreLabel}>
+              {TEXT_CHANNELS.map((id) => {
+                const item = channel(id);
+                return (
+                  <li
+                    key={id}
+                    className="screen-channel screen-channel-plain"
+                    data-plus={item.availability === 'plus' ? 'true' : undefined}
+                  >
+                    <h3 className="screen-channel-name">{item.name}</h3>
+                    <p className="screen-channel-text">{item.description}</p>
+                    <p className="screen-channel-note">{item.availabilityNote}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
           <p className="screen-fine screen-contact-fine">
             {coachContact.freeWeekNote} {coachContact.control}
@@ -367,9 +361,8 @@ export default function ScreenPage() {
           <p className="screen-week-after">{freeWeek.afterwards}</p>
 
           <div className="screen-plus">
-            <h3 className="screen-subheading">{copy.pricing.plansTitle}</h3>
+            <h3 className="screen-subheading">{pricing.planName}</h3>
             <p className="screen-plus-rate">
-              <span>{pricing.planName}</span>
               <span className="screen-chip">{pricing.rateName}</span>
             </p>
             <div className="screen-plans">

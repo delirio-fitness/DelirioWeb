@@ -5,9 +5,10 @@ import { copy } from './copy';
 import { Device, type Pin } from './Device';
 import { usePrefersReducedMotion } from './hooks';
 
+// Nothing points at the weight: the take's 142.5 lb is seeded test data.
 const PINS: readonly Pin[] = [
+  { x: 97.5, y: 14.7, label: copy.hero.pins.progress },
   { x: 96, y: 72.7, label: copy.hero.pins.coach, coach: 'iris' },
-  { x: 97.5, y: 82.5, label: copy.hero.pins.numbers },
   { x: 97.5, y: 94.6, label: copy.hero.pins.exercise },
 ];
 

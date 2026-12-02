@@ -20,8 +20,8 @@ export const copy = {
     caption:
       'Recorded in the app: a Bulgarian split squat set with Iris coaching. Shown without sound.',
     pins: {
+      progress: 'How far through the workout you are',
       coach: 'Iris, coaching the set',
-      numbers: 'Reps, set timer and weight',
       exercise: 'The exercise, set 1 of 3',
     },
   },
@@ -38,7 +38,8 @@ export const copy = {
   },
 
   how: {
-    intro: 'Every screen on this page is a capture of the app, shown as it is.',
+    /** True of every screen on the page: all are the app's own, and the preview renders carry sample data. */
+    intro: 'Every screen on this page is from the app. Some show sample data, including the camera view.',
     pinsLabel: 'What the numbers point to',
   },
 
@@ -50,9 +51,9 @@ export const copy = {
       exercises: 'Each exercise with its sets, reps and rest',
     },
     voice: {
-      call: 'A workout call with Iris',
-      transcript: 'What Iris has said on the call, written out',
-      reply: 'Type to Iris without leaving the call',
+      controls: 'In-call chat, microphone and camera, at the top',
+      coach: 'Iris, talking you through the set',
+      timer: 'The set timer',
     },
     form: {
       cameraOn: 'The camera, switched on',
@@ -72,14 +73,12 @@ export const copy = {
   },
 
   contact: {
-    chatCaption: 'The chat with Iris.',
-    callCaption: 'A call with Reed.',
-    imessageCaption: 'In Apple’s Messages app, not in Delirio.',
-    scrollerLabel: 'Three ways your coach keeps in touch, as captured',
+    callCaption: 'A call with Reed, in the app.',
+    /** Names the list of channels shown as text beside the call. */
+    moreLabel: 'More ways to keep in touch',
   },
 
   pricing: {
-    plansTitle: 'After the free week',
     includesTitle: 'What Delirio Plus includes',
     requirementsTitle: 'What you need',
     /** Wraps the content layer's "about $2.50 a month" into a sentence. */
