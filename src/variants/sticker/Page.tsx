@@ -33,10 +33,10 @@ import {
   type CapabilityId,
   type CoachChannelId,
 } from '../../content';
-import { AppStoreLink, headerCtaVisibility, usePastHeroCta } from '../../landing';
+import { AppStoreLink, headerCtaVisibility, useAskOnScreen, usePastHeroCta } from '../../landing';
 import { bubbles, labels } from './copy';
 import { figures, heads } from './figures';
-import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useAskOnScreen, useStickerReveal } from './parts';
+import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useStickerReveal } from './parts';
 import './sticker.css';
 
 type Ground = 'violet' | 'cream';

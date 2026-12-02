@@ -5,8 +5,10 @@
  * - `AppStoreLink` — the only way to the App Store. Sets the `/app` href (and
  *   `/app/<campaign>` once attribution is read), `data-cta="store"`, and reports
  *   `store_click` once per visit.
- * - `usePastHeroCta` + `headerCtaVisibility` — the header download link's
- *   hide-until-the-hero's-is-gone state, and the three props that hide it.
+ * - `useAskOnScreen` (with `usePastHeroCta` as its fallback where there is no
+ *   layout) + `headerCtaVisibility` — whether an in-page download ask is on
+ *   screen, so the header's shows only when none is, and the three props that
+ *   hide it.
  *
  * The page view and the `#section` jump are not here for designs to call:
  * `LandingFrame` does both for every design. The hooks are exported for tests.
@@ -15,6 +17,6 @@
  * since it pulls in Testing Library and axe.
  */
 export { AppStoreLink } from '../components/landing/AppStoreLink';
-export { headerCtaVisibility, usePastHeroCta, type HeaderCtaVisibility } from './headerCta';
+export { headerCtaVisibility, useAskOnScreen, usePastHeroCta, type HeaderCtaVisibility } from './headerCta';
 export { useLandingPageView } from './useLandingPageView';
 export { useSectionHashJump } from './useSectionHashJump';

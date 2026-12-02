@@ -39,7 +39,7 @@ import {
   type CoachChannelId,
   type CoachId,
 } from '../../content';
-import { AppStoreLink, headerCtaVisibility, usePastHeroCta } from '../../landing';
+import { AppStoreLink, headerCtaVisibility, useAskOnScreen, usePastHeroCta } from '../../landing';
 import { copy } from './copy';
 import { Device, type Pin } from './Device';
 import { HeroLoop } from './HeroLoop';
@@ -127,9 +127,13 @@ export default function ScreenPage() {
   const headerRef = useRef<HTMLElement>(null);
   const heroCtaRef = useRef<HTMLDivElement>(null);
   const closingCtaRef = useRef<HTMLDivElement>(null);
+  // One download ask on screen at a time: the header's shows exactly while
+  // neither the hero's nor the closing one has any part on screen below the
+  // header. Without layout to measure (jsdom), fall back to scroll depth.
   const pastHeroCta = usePastHeroCta(useHeroCtaFraction(heroCtaRef, headerRef));
-  // One download ask on screen at a time: the header's steps aside for the closing one too.
   const closingInView = useInView(closingCtaRef);
+  const askOnScreen = useAskOnScreen(headerRef, heroCtaRef, closingCtaRef);
+  const showHeaderCta = askOnScreen === null ? pastHeroCta && !closingInView : !askOnScreen;
 
   return (
     <div className="screen-page">
@@ -156,7 +160,7 @@ export default function ScreenPage() {
           </nav>
           <AppStoreLink
             className="screen-header-cta"
-            {...headerCtaVisibility(pastHeroCta && !closingInView)}
+            {...headerCtaVisibility(showHeaderCta)}
           >
             {calls.downloadShort}
           </AppStoreLink>

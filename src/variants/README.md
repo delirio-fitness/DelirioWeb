@@ -61,22 +61,29 @@ them itself:
 ## Shared behaviour (`src/landing`)
 
 ```ts
-import { AppStoreLink, usePastHeroCta, headerCtaVisibility } from '../../landing';
+import { AppStoreLink, useAskOnScreen, usePastHeroCta, headerCtaVisibility } from '../../landing';
 
 AppStoreLink(props: { children; className?; label?; tabIndex?; style?; 'aria-hidden'? }): JSX.Element
+useAskOnScreen(bar, hero, closing): boolean | null  // any part of an in-page ask below the header bar; null without layout
 usePastHeroCta(fraction = 0.5): boolean    // scrolled past fraction × viewport height
 headerCtaVisibility(visible: boolean): { 'aria-hidden'?: true; tabIndex?: -1; style?: { visibility: 'hidden' } }
 ```
 
-The header's download link must stay hidden until the hero's own has scrolled away, so the page never
-shows two download asks and never none:
+The header's download link shows exactly while no in-page download ask (the hero's, the closing
+section's) has any part on screen below the header, so the page never shows two download asks and
+never none. `useAskOnScreen` measures that; where it returns `null` (no layout, as in jsdom), fall back
+to `usePastHeroCta`:
 
 ```tsx
-const pastHeroCta = usePastHeroCta(); // pass a larger fraction if your hero button sits lower
-<AppStoreLink className="sticker-header-cta" {...headerCtaVisibility(pastHeroCta)}>Download</AppStoreLink>
+const pastHeroCta = usePastHeroCta(0.6); // the fallback: pass where your hero's button has gone
+const askOnScreen = useAskOnScreen(headerBarRef, heroAskRef, closingAskRef); // wrappers around one AppStoreLink each
+const showHeaderCta = askOnScreen === null ? pastHeroCta : !askOnScreen;
+<AppStoreLink className="sticker-header-cta" {...headerCtaVisibility(showHeaderCta)}>Download</AppStoreLink>
 ```
 
 Keep it mounted; style the hidden state with `.sticker-page .sticker-header-cta[aria-hidden='true']`.
+Fade it with `opacity` only: a transition on `visibility` keeps the link visible for the length of the
+fade, beside the in-page ask that replaced it.
 
 ## The contract
 

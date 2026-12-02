@@ -207,7 +207,9 @@
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  /* Opacity only: a transition on visibility would keep the link visible for
+     the length of the fade, beside the in-page ask that replaced it. */
+  transition: opacity 0.2s ease;
 }
 
 .screen-page .screen-header-cta[aria-hidden='true'] {

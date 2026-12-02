@@ -33,7 +33,7 @@ import {
   srcSet,
   type CoachArt,
 } from '../../assets/kit';
-import { AppStoreLink, headerCtaVisibility, usePastHeroCta } from '../../landing';
+import { AppStoreLink, headerCtaVisibility, useAskOnScreen, usePastHeroCta } from '../../landing';
 import { Capture, Loop } from './Capture';
 import { copy } from './copy';
 import { Head, Thread, type Mood } from './Thread';
@@ -144,11 +144,25 @@ function useOnScreen(target: RefObject<HTMLElement>): boolean {
   return onScreen;
 }
 
-function Header({ heroCtaFraction, closingAsk }: { heroCtaFraction: number; closingAsk: RefObject<HTMLDivElement> }) {
+function Header({
+  heroCtaFraction,
+  heroAsk,
+  closingAsk,
+}: {
+  heroCtaFraction: number;
+  heroAsk: RefObject<HTMLDivElement>;
+  closingAsk: RefObject<HTMLDivElement>;
+}) {
+  const bar = useRef<HTMLElement>(null);
+  // One download ask on screen at a time: the header's shows exactly while
+  // neither the hero's nor the closing one has any part on screen below the
+  // header. Without layout to measure (jsdom), fall back to scroll depth.
   const closingOnScreen = useOnScreen(closingAsk);
-  const pastHeroCta = usePastHeroCta(heroCtaFraction) && !closingOnScreen;
+  const fallback = usePastHeroCta(heroCtaFraction) && !closingOnScreen;
+  const askOnScreen = useAskOnScreen(bar, heroAsk, closingAsk);
+  const pastHeroCta = askOnScreen === null ? fallback : !askOnScreen;
   return (
-    <header className="thread-header">
+    <header className="thread-header" ref={bar}>
       <div className="thread-header-inner">
         <Link className="thread-wordmark" to="/" aria-label={copy.homeLabel}>
           <span className="thread-mark" aria-hidden="true" />
@@ -531,7 +545,7 @@ export default function ThreadPage() {
   return (
     <div className="thread-page">
       <a className="thread-skip" href="#main-content">{calls.skipToContent}</a>
-      <Header heroCtaFraction={heroCtaFraction} closingAsk={closingAsk} />
+      <Header heroCtaFraction={heroCtaFraction} heroAsk={heroAsk} closingAsk={closingAsk} />
       <main id="main-content">
         <Hero ask={heroAsk} />
         <Product />
