@@ -125,7 +125,7 @@ export default function StickerPage() {
 
       <header className="sticker-header">
         <div className="sticker-header-bar">
-          <Link className="sticker-wordmark" to="/" aria-label={labels.home}>{brand.name}</Link>
+          <Link className="sticker-wordmark" to="/" aria-label={labels.home}><span className="sticker-mark" aria-hidden="true" /></Link>
           <nav className="sticker-header-nav" aria-label={labels.headerNav}>
             {primaryNav.map((id) => <a key={id} href={`#${id}`}>{sections[id].label}</a>)}
           </nav>
@@ -451,7 +451,7 @@ export default function StickerPage() {
       <footer className="sticker-footer">
         <div className="sticker-footer-inner">
           <div className="sticker-footer-brand">
-            <p className="sticker-wordmark sticker-wordmark--footer">{brand.name}</p>
+            <p className="sticker-wordmark sticker-wordmark--footer"><span className="sticker-mark" role="img" aria-label={brand.name} /></p>
             <p>{positioning.statement} {positioning.availability}</p>
             <p><a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a></p>
           </div>

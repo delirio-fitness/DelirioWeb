@@ -138,6 +138,36 @@
   padding: 12px 0;
 }
 
+.screen-page .screen-header .screen-wordmark {
+  align-items: center;
+  display: inline-flex;
+  min-height: 44px;
+}
+
+/* The brand's own DELIRIO wordmark (the D monogram doing double duty as the
+   first letter), from the asset catalog: src/assets/brand, 960x190, pinned in
+   .delirio-assets.lock. A mask, so it takes the colour of the text around it;
+   the display face stays for everything else. */
+.screen-page .screen-mark {
+  aspect-ratio: 960 / 190;
+  background-color: currentColor;
+  display: block;
+  height: 17px;
+  -webkit-mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+  mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+}
+
+.screen-page .screen-footer-mark .screen-mark {
+  height: 20px;
+}
+
+@media (forced-colors: active) {
+  .screen-page .screen-mark {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
 .screen-page .screen-nav {
   display: flex;
   align-items: center;

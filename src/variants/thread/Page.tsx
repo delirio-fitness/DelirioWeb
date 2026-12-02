@@ -153,7 +153,7 @@ function Header({ heroCtaFraction, closingAsk }: { heroCtaFraction: number; clos
     <header className="thread-header">
       <div className="thread-header-inner">
         <Link className="thread-wordmark" to="/" aria-label={copy.homeLabel}>
-          {copy.wordmark}
+          <span className="thread-mark" aria-hidden="true" />
         </Link>
         <nav className="thread-nav" aria-label={copy.primaryNavLabel}>
           {primaryNav.map((id) => (
@@ -504,7 +504,7 @@ function Footer() {
     <footer className="thread-footer">
       <div className="thread-wrap thread-footer-inner">
         <div className="thread-footer-brand">
-          <p className="thread-wordmark">{copy.wordmark}</p>
+          <p className="thread-wordmark"><span className="thread-mark" role="img" aria-label={brand.name} /></p>
           <p>{positioning.statement} {positioning.closingLine}</p>
         </div>
         <nav aria-label={copy.footer.sectionsLabel}>

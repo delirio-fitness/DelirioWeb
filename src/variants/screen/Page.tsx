@@ -141,8 +141,8 @@ export default function ScreenPage() {
 
       <header className="screen-header" ref={headerRef}>
         <div className="screen-header-inner">
-          <Link to="/" className="screen-wordmark">
-            {brand.name}
+          <Link to="/" className="screen-wordmark" aria-label={brand.name}>
+            <span className="screen-mark" aria-hidden="true" />
           </Link>
           <nav className="screen-nav" aria-label={copy.nav.primaryLabel}>
             {primaryNav.map((id) => (
@@ -478,7 +478,9 @@ export default function ScreenPage() {
 
       <footer className="screen-footer">
         <div className="screen-footer-inner">
-          <p className="screen-wordmark screen-footer-mark">{brand.name}</p>
+          <p className="screen-wordmark screen-footer-mark">
+            <span className="screen-mark" role="img" aria-label={brand.name} />
+          </p>
           <nav aria-label={copy.nav.footerLabel} className="screen-footer-nav">
             {legalNav.map(({ label, href }) => (
               <Link key={href} to={href}>

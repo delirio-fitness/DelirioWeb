@@ -215,8 +215,34 @@
 
 .sticker-page .sticker-header .sticker-wordmark {
   align-items: center;
+  color: var(--sticker-violet);
   display: inline-flex;
   min-height: 44px;
+}
+
+/* The brand's own DELIRIO wordmark (the D monogram doing double duty as the
+   first letter), from the asset catalog: src/assets/brand, 960x190, pinned in
+   .delirio-assets.lock. A mask, so it takes the colour of the text around it;
+   the display face stays for everything else. */
+.sticker-page .sticker-mark {
+  aspect-ratio: 960 / 190;
+  background-color: currentColor;
+  display: block;
+  height: 21px;
+  -webkit-mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+  mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+}
+
+.sticker-page .sticker-wordmark--footer .sticker-mark {
+  height: 34px;
+  margin-bottom: 10px;
+}
+
+@media (forced-colors: active) {
+  .sticker-page .sticker-mark {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
 }
 
 .sticker-page .sticker-header-nav {

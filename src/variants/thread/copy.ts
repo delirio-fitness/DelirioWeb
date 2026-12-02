@@ -39,7 +39,6 @@ export interface Exchange {
 }
 
 export const copy = {
-  wordmark: 'Delirio',
   homeLabel: 'Delirio, back to the top',
   primaryNavLabel: 'Sections',
 

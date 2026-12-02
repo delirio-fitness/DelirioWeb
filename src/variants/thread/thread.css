@@ -235,6 +235,30 @@
   color: var(--thread-ink);
 }
 
+/* The brand's own DELIRIO wordmark (the D monogram doing double duty as the
+   first letter), from the asset catalog: src/assets/brand, 960x190, pinned in
+   .delirio-assets.lock. A mask, so it takes the colour of the text around it;
+   the display face stays for everything else. */
+.thread-page .thread-mark {
+  aspect-ratio: 960 / 190;
+  background-color: currentColor;
+  display: block;
+  height: 19px;
+  -webkit-mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+  mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+}
+
+.thread-page .thread-footer .thread-mark {
+  height: 22px;
+}
+
+@media (forced-colors: active) {
+  .thread-page .thread-mark {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
 .thread-page .thread-nav {
   display: none;
 }
