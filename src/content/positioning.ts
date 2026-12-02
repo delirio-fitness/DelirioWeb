@@ -52,7 +52,7 @@ export const positioning = {
   situations: [
     {
       title: 'Energy and strength change.',
-      description: 'Tell your coach how you feel today, and your coach changes the plan to match.',
+      description: 'Tell your coach in the chat how you feel today, and your coach changes the plan to match.',
     },
     {
       title: 'Motivation drops.',
