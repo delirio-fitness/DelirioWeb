@@ -1,113 +1,509 @@
+import { ChevronDown, Plus } from 'lucide-react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  captureCallReed,
+  captureChatIrisReschedule,
+  captureExerciseHistoryIris,
+  captureIMessageIris,
+  captureProgramPushReed,
+  captureRestIris,
+  captureWorkoutCallIris,
+  captureWorkoutSetReedCamera,
+  irisHeadListening,
+  reedHeadListening,
+  srcSet,
+  type AppCapture,
+  type CoachHead,
+} from '../../assets/kit';
+import {
+  brand,
   calls,
   capabilities,
+  coachChannels,
+  coachContact,
   coachIntro,
   coachOrder,
   coaches,
   faqCategories,
+  faqContact,
   faqIntro,
+  footerNav,
   freeWeek,
+  getCapability,
   legalNav,
   positioning,
   pricing,
   primaryNav,
+  requirements,
   sections,
+  type CapabilityId,
+  type CoachChannelId,
+  type CoachId,
 } from '../../content';
 import { AppStoreLink, headerCtaVisibility, usePastHeroCta } from '../../landing';
+import { copy } from './copy';
+import { Device, type Pin } from './Device';
+import { HeroLoop } from './HeroLoop';
+import { useHeroCtaFraction, useInView } from './hooks';
 import './screen.css';
 
+/** Phone-width devices fill most of the column; from 900px they are a fixed 340px. */
+const DEVICE_SIZES = '(max-width: 899px) 80vw, 340px';
+
+interface Plate {
+  id: Exclude<CapabilityId, 'contact'>;
+  capture: AppCapture;
+  pins: readonly Pin[];
+}
+
 /**
- * PLACEHOLDER for the `screen` design (dark like the app, led by real app
- * screens). Replace this file wholesale.
- *
- * It is deliberately plain, and deliberately complete: it is the smallest page
- * that passes the landing contract (`Page.test.tsx`), so it doubles as a
- * worked example of what the contract asks for — skip link first, one `h1`,
- * the five section anchors, a header download link that hides until the
- * hero's is gone, prices from `src/content`, and every FAQ answer in the
- * document.
+ * Five capabilities, each beside the capture that shows it. The sixth, the coach
+ * keeping in touch, has a section of its own with three captures.
  */
+const PLATES: readonly Plate[] = [
+  {
+    id: 'plan',
+    capture: captureProgramPushReed,
+    pins: [
+      { x: 98.5, y: 12, label: copy.plates.plan.days },
+      { x: 98, y: 19.7, label: copy.plates.plan.edit },
+      { x: 97.5, y: 45, label: copy.plates.plan.exercises },
+    ],
+  },
+  {
+    id: 'voice',
+    capture: captureWorkoutCallIris,
+    pins: [
+      { x: 72, y: 16, label: copy.plates.voice.call, coach: 'iris' },
+      { x: 97.5, y: 55.7, label: copy.plates.voice.transcript },
+      { x: 97.5, y: 92, label: copy.plates.voice.reply },
+    ],
+  },
+  {
+    id: 'form',
+    capture: captureWorkoutSetReedCamera,
+    pins: [
+      { x: 79.5, y: 14, label: copy.plates.form.cameraOn },
+      { x: 98, y: 26, label: copy.plates.form.cameraView },
+      { x: 96.5, y: 72.4, label: copy.plates.form.coach, coach: 'reed' },
+    ],
+  },
+  {
+    id: 'logging',
+    capture: captureRestIris,
+    pins: [
+      { x: 98, y: 21, label: copy.plates.logging.next },
+      { x: 97.5, y: 33.4, label: copy.plates.logging.log },
+      { x: 80, y: 83, label: copy.plates.logging.rest },
+    ],
+  },
+  {
+    id: 'tracking',
+    capture: captureExerciseHistoryIris,
+    pins: [
+      { x: 97.5, y: 24, label: copy.plates.tracking.lastNext },
+      { x: 82, y: 33.5, label: copy.plates.tracking.unlock },
+      { x: 93, y: 83, label: copy.plates.tracking.chart },
+    ],
+  },
+];
+
+const CHANNEL_CAPTURES: readonly { id: CoachChannelId; capture: AppCapture; caption: string }[] = [
+  { id: 'chat', capture: captureChatIrisReschedule, caption: copy.contact.chatCaption },
+  { id: 'calls', capture: captureCallReed, caption: copy.contact.callCaption },
+  { id: 'imessage', capture: captureIMessageIris, caption: copy.contact.imessageCaption },
+];
+
+const COACH_HEADS: Record<CoachId, CoachHead> = {
+  iris: irisHeadListening,
+  reed: reedHeadListening,
+};
+
+const plateAnchor = (id: CapabilityId) => (id === 'contact' ? 'screen-contact' : `screen-${id}`);
+const channel = (id: CoachChannelId) => coachChannels.find((item) => item.id === id)!;
+const followGroup = footerNav.find((group) => group.title === 'Follow');
+const [contactPromptLead, contactPromptTail = ''] = faqContact.prompt.split(faqContact.email);
+
 export default function ScreenPage() {
-  const pastHeroCta = usePastHeroCta();
+  const headerRef = useRef<HTMLElement>(null);
+  const heroCtaRef = useRef<HTMLDivElement>(null);
+  const closingCtaRef = useRef<HTMLDivElement>(null);
+  const pastHeroCta = usePastHeroCta(useHeroCtaFraction(heroCtaRef, headerRef));
+  // One download ask on screen at a time: the header's steps aside for the closing one too.
+  const closingInView = useInView(closingCtaRef);
 
   return (
     <div className="screen-page">
-      <a className="screen-skip" href="#main-content">{calls.skipToContent}</a>
+      <a className="screen-skip" href="#main-content">
+        {calls.skipToContent}
+      </a>
 
-      <header className="screen-header">
-        <Link to="/">Delirio</Link>
-        <nav aria-label="Primary navigation">
-          {primaryNav.map((id) => <a key={id} href={`#${id}`}>{sections[id].label}</a>)}
-        </nav>
-        <AppStoreLink className="screen-header-cta" {...headerCtaVisibility(pastHeroCta)}>
-          {calls.downloadShort}
-        </AppStoreLink>
+      <header className="screen-header" ref={headerRef}>
+        <div className="screen-header-inner">
+          <Link to="/" className="screen-wordmark">
+            {brand.name}
+          </Link>
+          <nav className="screen-nav" aria-label={copy.nav.primaryLabel}>
+            {primaryNav.map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={id === 'pricing' ? undefined : 'screen-nav-wide'}
+              >
+                {sections[id].label}
+              </a>
+            ))}
+            <a href="#faq">{sections.faq.label}</a>
+          </nav>
+          <AppStoreLink
+            className="screen-header-cta"
+            {...headerCtaVisibility(pastHeroCta && !closingInView)}
+          >
+            {calls.downloadShort}
+          </AppStoreLink>
+        </div>
       </header>
 
       <main id="main-content">
         <section className="screen-hero" aria-labelledby="screen-hero-title">
-          <h1 id="screen-hero-title">Screen design (placeholder)</h1>
-          <p>{positioning.statement} {positioning.summary}</p>
-          <AppStoreLink className="screen-cta">{calls.download}</AppStoreLink>
-          <p>{positioning.availability} {freeWeek.headline} {freeWeek.terms}</p>
+          <div className="screen-hero-copy">
+            <h1 id="screen-hero-title" className="screen-display">
+              {positioning.statement}
+            </h1>
+            <p className="screen-lede">{positioning.summary}</p>
+            <div className="screen-hero-ask" ref={heroCtaRef}>
+              <AppStoreLink className="screen-cta">{calls.download}</AppStoreLink>
+              <p className="screen-ask-note">
+                {positioning.availability} {freeWeek.terms}
+              </p>
+            </div>
+          </div>
+          <HeroLoop />
         </section>
 
-        <section id="product" aria-labelledby="screen-product-title">
-          <h2 id="screen-product-title">{positioning.situationsTitle}</h2>
-          <ul>
-            {positioning.situations.map(({ title, description }) => <li key={title}>{title} {description}</li>)}
+        <section
+          id="product"
+          className="screen-section screen-index"
+          aria-labelledby="screen-product-title"
+        >
+          <h2 id="screen-product-title" className="screen-index-title">
+            {copy.product.title}
+          </h2>
+          <ul className="screen-index-list">
+            {capabilities.map(({ id, label, headline }) => (
+              <li key={id}>
+                <a href={`#${plateAnchor(id)}`}>
+                  <span className="screen-index-label">{label}</span>
+                  <span className="screen-index-headline">{headline}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    size={18}
+                    strokeWidth={2}
+                    className="screen-index-icon"
+                  />
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
 
-        <section id="how-it-works" aria-labelledby="screen-how-title">
-          <h2 id="screen-how-title">{sections['how-it-works'].label}</h2>
-          <ul>
-            {capabilities.map(({ id, headline, description }) => <li key={id}>{headline} {description}</li>)}
-          </ul>
+        <section
+          id="how-it-works"
+          className="screen-section screen-how"
+          aria-labelledby="screen-how-title"
+        >
+          <header className="screen-section-head">
+            <h2 id="screen-how-title" className="screen-heading">
+              {sections['how-it-works'].label}
+            </h2>
+            <p className="screen-section-lede">{copy.how.intro}</p>
+          </header>
+
+          {PLATES.map(({ id, capture, pins }, index) => {
+            const capability = getCapability(id);
+            return (
+              <article
+                key={id}
+                id={plateAnchor(id)}
+                className="screen-plate"
+                data-flip={index % 2 === 1 ? 'true' : undefined}
+                aria-labelledby={`screen-plate-${id}`}
+              >
+                <div className="screen-plate-copy">
+                  <p className="screen-plate-label">{capability.label}</p>
+                  <h3 id={`screen-plate-${id}`} className="screen-subheading">
+                    {capability.headline}
+                  </h3>
+                  <p className="screen-plate-text">{capability.description}</p>
+                  {capability.condition && <p className="screen-fine">{capability.condition}</p>}
+                </div>
+                <Device
+                  capture={capture}
+                  pins={pins}
+                  sizes={DEVICE_SIZES}
+                  keyLabel={copy.how.pinsLabel}
+                />
+              </article>
+            );
+          })}
         </section>
 
-        <section id="coaches" aria-labelledby="screen-coaches-title">
-          <h2 id="screen-coaches-title">{coachIntro.headline}</h2>
-          <p>{coachIntro.description}</p>
-          <ul>
-            {coachOrder.map((id) => <li key={id}>{coaches[id].name}: {coaches[id].description}</li>)}
-          </ul>
-        </section>
+        <section
+          id="screen-contact"
+          className="screen-section screen-contact"
+          aria-labelledby="screen-contact-title"
+        >
+          <header className="screen-section-head">
+            <p className="screen-plate-label">{getCapability('contact').label}</p>
+            <h2 id="screen-contact-title" className="screen-heading">
+              {coachContact.headline}
+            </h2>
+            <p className="screen-section-lede">{coachContact.summary}</p>
+          </header>
 
-        <section id="pricing" aria-labelledby="screen-pricing-title">
-          <h2 id="screen-pricing-title">{freeWeek.headline}</h2>
-          <p>{freeWeek.terms} {freeWeek.details.join(' ')}</p>
-          <ul>
-            {pricing.planOrder.map((period) => {
-              const plan = pricing.plans[period];
-              return <li key={period}>{pricing.planName}, {plan.name}: {plan.priceSentence}. {plan.standardRateSentence}</li>;
+          <div
+            className="screen-channels"
+            role="region"
+            aria-label={copy.contact.scrollerLabel}
+            tabIndex={0}
+          >
+            {CHANNEL_CAPTURES.map(({ id, capture, caption }) => {
+              const item = channel(id);
+              return (
+                <article
+                  key={id}
+                  className="screen-channel"
+                  data-plus={item.availability === 'plus' ? 'true' : undefined}
+                >
+                  <Device capture={capture} sizes="(max-width: 899px) 72vw, 300px" />
+                  <p className="screen-channel-caption">{caption}</p>
+                  <h3 className="screen-channel-name">{item.name}</h3>
+                  <p className="screen-channel-text">{item.description}</p>
+                  <p className="screen-channel-note">{item.availabilityNote}</p>
+                </article>
+              );
             })}
-          </ul>
-          <p>{pricing.currency} {pricing.purchase} {pricing.cancellation}</p>
+          </div>
+
+          <div className="screen-channel-plain">
+            <h3 className="screen-channel-name">{channel('notifications').name}</h3>
+            <p className="screen-channel-text">{channel('notifications').description}</p>
+            <p className="screen-channel-note">{channel('notifications').availabilityNote}</p>
+          </div>
+          <p className="screen-fine screen-contact-fine">
+            {coachContact.freeWeekNote} {coachContact.control}
+          </p>
         </section>
 
-        <section id="faq" aria-labelledby="screen-faq-title">
-          <h2 id="screen-faq-title">{faqIntro.headline}</h2>
-          {faqCategories.map(({ id, label, items }) => (
-            <div key={id}>
-              <h3>{label}</h3>
-              {items.map((item) => (
-                <details key={item.id}>
-                  <summary>{item.question}</summary>
-                  <p>{item.answer}</p>
-                  {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
-                </details>
+        <section
+          id="coaches"
+          className="screen-section screen-coaches"
+          aria-labelledby="screen-coaches-title"
+        >
+          <header className="screen-section-head">
+            <h2 id="screen-coaches-title" className="screen-heading">
+              {coachIntro.headline}
+            </h2>
+            <p className="screen-section-lede">{coachIntro.description}</p>
+          </header>
+          <div className="screen-coach-grid">
+            {coachOrder.map((id) => {
+              const coach = coaches[id];
+              const head = COACH_HEADS[id];
+              return (
+                <article
+                  key={id}
+                  className="screen-coach"
+                  data-coach={id}
+                  aria-labelledby={`screen-coach-${id}`}
+                >
+                  <div className="screen-coach-ring">
+                    <img
+                      src={head.lg.src}
+                      srcSet={srcSet(head)}
+                      sizes="(max-width: 899px) 112px, 144px"
+                      width={head.lg.width}
+                      height={head.lg.height}
+                      alt={head.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <h3 id={`screen-coach-${id}`} className="screen-coach-name">
+                    {coach.name}
+                  </h3>
+                  <p className="screen-coach-tagline">{coach.tagline}</p>
+                  <p className="screen-coach-text">{coach.description}</p>
+                  <blockquote className="screen-coach-quote">
+                    <p>“{coach.quote}”</p>
+                  </blockquote>
+                </article>
+              );
+            })}
+          </div>
+          <p className="screen-fine screen-coach-fine">
+            {coachIntro.choosing} {coachIntro.aiNote}
+          </p>
+        </section>
+
+        <section
+          id="pricing"
+          className="screen-section screen-pricing"
+          aria-labelledby="screen-pricing-title"
+        >
+          <header className="screen-section-head">
+            <p className="screen-plate-label">{freeWeek.name}</p>
+            <h2 id="screen-pricing-title" className="screen-heading">
+              {freeWeek.headline}
+            </h2>
+            <p className="screen-section-lede screen-terms">{freeWeek.terms}</p>
+          </header>
+          <ul className="screen-week">
+            {freeWeek.details.map((detail) => (
+              <li key={detail}>{detail}</li>
+            ))}
+          </ul>
+          <p className="screen-week-after">{freeWeek.afterwards}</p>
+
+          <div className="screen-plus">
+            <h3 className="screen-subheading">{copy.pricing.plansTitle}</h3>
+            <p className="screen-plus-rate">
+              <span>{pricing.planName}</span>
+              <span className="screen-chip">{pricing.rateName}</span>
+            </p>
+            <div className="screen-plans">
+              {pricing.planOrder.map((period) => {
+                const plan = pricing.plans[period];
+                return (
+                  <div key={period} className="screen-plan">
+                    <h4 className="screen-plan-name">{plan.name}</h4>
+                    <p className="screen-plan-price">
+                      <span className="screen-numerals">{plan.price}</span>
+                      <span className="screen-plan-unit">
+                        {plan.priceSentence.slice(plan.price.length)}
+                      </span>
+                    </p>
+                    <p className="screen-plan-billing">
+                      {plan.billing}
+                      {plan.approxMonthly
+                        ? ` ${copy.pricing.approxMonthly(plan.approxMonthly)}`
+                        : ''}
+                    </p>
+                    <p className="screen-plan-standard">{plan.standardRateSentence}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="screen-fine">{pricing.foundingRateNote}</p>
+
+            <h4 className="screen-includes-title">{copy.pricing.includesTitle}</h4>
+            <ul className="screen-includes">
+              {pricing.includes.map((item) => (
+                <li key={item}>{item}</li>
               ))}
+            </ul>
+            <div className="screen-smallprint">
+              <p>{pricing.purchase}</p>
+              <p>{pricing.cancellation}</p>
+              <p>{pricing.currency}</p>
+            </div>
+          </div>
+
+          <div className="screen-needs">
+            <h3 className="screen-subheading">{copy.pricing.requirementsTitle}</h3>
+            <ul className="screen-needs-list">
+              {requirements.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p className="screen-fine">{requirements.notes.join(' ')}</p>
+          </div>
+        </section>
+
+        <section id="faq" className="screen-section screen-faq" aria-labelledby="screen-faq-title">
+          <header className="screen-section-head">
+            <h2 id="screen-faq-title" className="screen-heading">
+              {faqIntro.headline}
+            </h2>
+            <p className="screen-section-lede">{faqIntro.description}</p>
+          </header>
+          {faqCategories.map(({ id, label, items }) => (
+            <div key={id} className="screen-faq-group">
+              <h3 className="screen-faq-category">{label}</h3>
+              <div className="screen-faq-items">
+                {items.map((item) => (
+                  <details key={item.id} className="screen-faq-item">
+                    <summary>
+                      <span>{item.question}</span>
+                      <Plus
+                        aria-hidden="true"
+                        size={20}
+                        strokeWidth={2}
+                        className="screen-faq-icon"
+                      />
+                    </summary>
+                    <div className="screen-faq-answer">
+                      <p>{item.answer}</p>
+                      {item.link && (
+                        <p>
+                          <Link to={item.link.href}>{item.link.label}</Link>
+                        </p>
+                      )}
+                    </div>
+                  </details>
+                ))}
+              </div>
             </div>
           ))}
+          <p className="screen-faq-contact">
+            {contactPromptLead}
+            <a href={`mailto:${faqContact.email}`}>{faqContact.email}</a>
+            {contactPromptTail}
+          </p>
+        </section>
+
+        <section className="screen-section screen-closing" aria-labelledby="screen-closing-title">
+          <h2 id="screen-closing-title" className="screen-display screen-closing-title">
+            {positioning.headlines.readyWhenYouAre}
+          </h2>
+          <div className="screen-closing-ask" ref={closingCtaRef}>
+            <AppStoreLink className="screen-cta">{calls.download}</AppStoreLink>
+            <p className="screen-ask-note">
+              {freeWeek.terms} {requirements.summary}
+            </p>
+          </div>
         </section>
       </main>
 
       <footer className="screen-footer">
-        <nav aria-label="Site">
-          {legalNav.map(({ label, href }) => <Link key={href} to={href}>{label}</Link>)}
-        </nav>
+        <div className="screen-footer-inner">
+          <p className="screen-wordmark screen-footer-mark">{brand.name}</p>
+          <nav aria-label={copy.nav.footerLabel} className="screen-footer-nav">
+            {legalNav.map(({ label, href }) => (
+              <Link key={href} to={href}>
+                {label}
+              </Link>
+            ))}
+            <a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a>
+          </nav>
+          {followGroup && (
+            <nav
+              aria-label={copy.nav.followLabel}
+              className="screen-footer-nav screen-footer-follow"
+            >
+              <span className="screen-footer-group" aria-hidden="true">
+                {followGroup.title}
+              </span>
+              {followGroup.links.map(({ label, href }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              ))}
+            </nav>
+          )}
+          <p className="screen-footer-line">{positioning.closingLine}</p>
+        </div>
       </footer>
     </div>
   );
