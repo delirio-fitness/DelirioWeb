@@ -1,135 +1,48 @@
-# Microsoft Clarity Module
+# Microsoft Clarity module
 
-Barebones Microsoft Clarity integration for DelirioWeb.
+Loads Microsoft Clarity (session replay and heatmaps) on delirio.fit. Clarity needs no API key or
+subscription, only a public project ID, and this site's ID is already set.
 
-## ⚠️ CRITICAL: NO API KEY OR SUBSCRIPTION REQUIRED
+## What the code does
 
-**Microsoft Clarity is completely free forever.**
+- `src/main.tsx` calls `initClarity()` once, before React renders, on every page.
+- `initClarity()` resolves a project ID, injects `https://www.clarity.ms/tag/<id>` into `<head>`, and
+  installs a queueing `window.clarity` stub so calls made before the script arrives are not lost. It
+  only runs in a browser and is idempotent for the same ID.
+- The project ID is resolved in this order:
+  1. an ID passed to `initClarity('…')` (`main.tsx` passes none);
+  2. `VITE_CLARITY_PROJECT_ID`, read directly from `import.meta.env` in `clarity.ts`;
+  3. `CLARITY_PROJECT_ID` in `config.ts`, which is committed and set to the live project
+     (`xzksvntg8c`).
 
-- No subscription
-- No paid plan
-- No secret API key
+  `CLAUDE.md` records `VITE_CLARITY_PROJECT_ID` as unset in the Netlify build, so production uses the
+  committed ID.
+- **It loads under `npm run dev` too**, with the same committed project ID, so local sessions are
+  recorded in the production Clarity project unless `VITE_CLARITY_PROJECT_ID` points elsewhere.
+  (Google Analytics, initialised beside it in `main.tsx`, also loads in dev whenever the gitignored
+  local Firebase config supplies a `measurementId`; see `CLAUDE.md`.)
+- Because the ID is committed, unsetting an environment variable does **not** turn Clarity off. That
+  takes a code change and a deploy.
 
-It only needs a **free public Project ID** (a short string like `a1b2c3d4e5`).
+Nothing in the module itself sends events. `src/services/organicMeasurement.ts` calls
+`window.clarity` directly: it sets one coarse `acquisition_channel` tag per session (and
+`organic_search_engine` for organic-search visits), and fires `organic_search_app_store_handoff` once
+per visit when an organic-search visitor chooses an App Store link. It never sends Clarity the URL,
+campaign values or referrer.
 
-You get this ID for free when you create a project at: https://clarity.microsoft.com
-
----
-
-## The Only Place You Need to Paste the ID
-
-There are **two supported locations**. Pick one:
-
-### 1. Easiest for quick start (single obvious file)
-
-Edit this file:
-
-**`src/modules/clarity/config.ts`**
-
-Look for this section near the top:
-
-```ts
-// ←─────────────────────────────────────────────────────────────────────────────
-// PASTE YOUR CLARITY PROJECT ID ON THE NEXT LINE
-// ←─────────────────────────────────────────────────────────────────────────────
-export const CLARITY_PROJECT_ID = '';
-```
-
-Replace the empty string with your Project ID:
+## Exports
 
 ```ts
-export const CLARITY_PROJECT_ID = 'a1b2c3d4e5';   // ← your real ID here
+import { initClarity, isClarityInitialized, getClarityProjectId, getClarity } from '@/modules/clarity';
 ```
 
-### 2. Recommended for real projects (environment variable)
+`index.ts` also re-exports `CLARITY_PROJECT_ID` and `HAS_CLARITY_PROJECT_ID` from `config.ts`.
 
-Create `.env.local` (or `.env`) in the project root and add:
+## Privacy
 
-```bash
-VITE_CLARITY_PROJECT_ID=a1b2c3d4e5
-```
-
-You can also set this variable in Netlify / Vercel / your hosting dashboard for production.
-
-**Priority order (what wins):**
-1. Value passed in code: `initClarity('your-id')`
-2. `VITE_CLARITY_PROJECT_ID` environment variable
-3. The constant in `src/modules/clarity/config.ts`
-
----
-
-## Quick Setup (One-Time)
-
-1. Go to https://clarity.microsoft.com and sign in (free).
-2. Create a new project for your website.
-3. Copy the **Project ID**.
-4. Paste it in **one** of the two places above.
-5. Restart `npm run dev`.
-
-The module is already wired into `src/main.tsx` — no other code changes needed.
-
-## How It Works
-
-- `initClarity()` is called once early during app bootstrap (before React render).
-- It injects the official Clarity tracking script: `https://www.clarity.ms/tag/<PROJECT_ID>`
-- The integration is idempotent — calling it multiple times is safe.
-- No script runs if no `VITE_CLARITY_PROJECT_ID` is configured (graceful in dev).
-
-## Usage in Code
-
-```ts
-import { initClarity, getClarity, isClarityInitialized } from '@/modules/clarity';
-
-// Already called automatically in main.tsx.
-// You normally don't need to call it again.
-
-// Optional: send a custom event or tag
-const clarity = getClarity();
-if (clarity) {
-  clarity('event', 'store_click');
-  clarity('set', 'user_segment', 'download');
-}
-```
-
-## Environment Variables
-
-| Variable                    | Required | Description                          |
-|-----------------------------|----------|--------------------------------------|
-| `VITE_CLARITY_PROJECT_ID`   | No*      | Your Clarity project ID              |
-
-\* Without it the module silently skips initialization. This is intentional for local development and preview deploys where you may not want to track.
-
-## Data Retention (Free Tier)
-
-- Standard session recordings: **30 days**
-- Labeled/favorited sessions: up to **9 months**
-- Heatmaps & aggregated data: **9 months**
-
-## Privacy Notes
-
-- You are responsible for consent banners in regions that require them (EEA, UK, Switzerland).
-- Clarity respects masking settings you configure in the dashboard.
-- Review the official terms before going live: https://clarity.microsoft.com/terms
-
-## Disabling / Removing
-
-1. Remove the `VITE_CLARITY_PROJECT_ID` line from your environment.
-2. (Optional) Delete the entire `src/modules/clarity/` folder and the import in `main.tsx`.
-
-## Testing Locally
-
-```bash
-npm run dev
-```
-
-Open the site. In the browser console you should see:
-
-- Nothing (if no env var set) — normal during dev.
-- The Clarity script tag in `<head>` once the env var is set.
-- In the Clarity dashboard you will start seeing sessions after a few minutes.
-
-## Production
-
-The same `VITE_CLARITY_PROJECT_ID` must be present at build time on Netlify (or wherever you deploy).
-
-Recommended: set it as an environment variable in your hosting dashboard (Netlify → Site settings → Environment variables) so it is not committed to the repo.
+Clarity is third-party code with full DOM access, so the site's rules about it live in `CLAUDE.md`
+("Microsoft Clarity runs here"). In short: the site has no form, text box or choice control, so there
+is nothing a visitor typed or chose for replay to capture; anything added that asks a question needs
+`data-clarity-mask="True"` on its subtree root and a test pinning it; and the privacy policy's
+"Analytics on this website" paragraph describes this recording and must stay true. Recording
+retention and masking settings are configured in the Clarity dashboard, under Microsoft's terms.

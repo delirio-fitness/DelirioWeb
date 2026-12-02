@@ -1,46 +1,15 @@
 /**
- * Microsoft Clarity integration — barebones, self-contained module.
+ * Microsoft Clarity integration.
  *
- * ╔══════════════════════════════════════════════════════════════════════════╗
- * ║  IMPORTANT: CLARITY DOES NOT REQUIRE AN API KEY OR SUBSCRIPTION          ║
- * ║                                                                          ║
- * ║  • Microsoft Clarity is 100% FREE forever (no paid tiers).               ║
- * ║  • It does NOT use a secret API key.                                     ║
- * ║  • It uses a PUBLIC "Project ID" (example: "abc123xyz").                 ║
- * ║  • You get the Project ID for free after creating a project at:          ║
- * ║      https://clarity.microsoft.com                                       ║
- * ║                                                                          ║
- * ║  The only thing you ever need to paste is the Project ID below.          ║
- * ╚══════════════════════════════════════════════════════════════════════════╝
+ * Loads the official tracking script, https://www.clarity.ms/tag/<project id>,
+ * once per project ID (calling it again is safe), and only in a browser.
  *
- * Official tracking script: https://www.clarity.ms/tag/<YOUR_PROJECT_ID>
- *
- * This module:
- * - Loads the official Clarity tracking script once.
- * - Is safe to call multiple times (idempotent).
- * - Only runs in the browser.
- * - Falls back to VITE_CLARITY_PROJECT_ID when no ID is passed.
- *
- * ─────────────────────────────────────────────────────────────────────────────
- * WHERE TO PUT YOUR PROJECT ID (THE ONLY PLACE YOU NEED TO EDIT)
- * ─────────────────────────────────────────────────────────────────────────────
- * Option A (recommended for local dev):
- *   1. Copy .env.example → .env.local
- *   2. Set: VITE_CLARITY_PROJECT_ID=your-project-id-here
- *
- * Option B (production / Netlify / hosting):
- *   Add the variable in your hosting provider's environment settings:
- *     VITE_CLARITY_PROJECT_ID=your-project-id-here
- *
- * Do NOT put it in source code. Do NOT commit real IDs to git.
- * ─────────────────────────────────────────────────────────────────────────────
- *
- * Usage:
- *   import { initClarity } from '@/modules/clarity';
- *   initClarity(); // uses env var (this is what main.tsx does)
- *
- *   // or pass explicitly (useful for tests or different projects)
- *   initClarity('your-project-id-here');
+ * The project ID is the first of: an ID passed to `initClarity`, the
+ * `VITE_CLARITY_PROJECT_ID` build variable (read from `import.meta.env` here,
+ * not through `config/runtime`), or `CLARITY_PROJECT_ID`, which is committed in
+ * `config.ts` and set to the live project. `main.tsx` calls `initClarity()`
+ * with no argument, so with no override the committed ID is used in
+ * production and under `npm run dev` alike. See `README.md` beside this file.
  */
 
 const CLARITY_SCRIPT_ORIGIN = 'https://www.clarity.ms';
@@ -70,7 +39,7 @@ function getProjectId(explicitId?: string): string | null {
   // Priority (highest first):
   // 1. Value passed directly to initClarity('your-id')
   // 2. VITE_CLARITY_PROJECT_ID from .env / .env.local / hosting platform
-  // 3. The constant in src/modules/clarity/config.ts  ← the most obvious place
+  // 3. The committed constant in src/modules/clarity/config.ts (the live ID)
   const fromEnv = (import.meta.env as Record<string, string | undefined>).VITE_CLARITY_PROJECT_ID;
   const candidate = (fromEnv && fromEnv.trim()) || EFFECTIVE_CLARITY_PROJECT_ID;
 
@@ -98,8 +67,8 @@ function injectScript(projectId: string): void {
 /**
  * Initialize Microsoft Clarity for this session.
  *
- * @param projectId - Optional. If omitted, falls back to VITE_CLARITY_PROJECT_ID.
- *                    Passing an empty string or falsy value disables initialization.
+ * @param projectId - Optional. If omitted, falls back to VITE_CLARITY_PROJECT_ID, then to the committed ID.
+ *                    An empty or blank string is treated as omitted; it does not disable Clarity.
  * @returns true when Clarity was initialized (or was already initialized for this ID)
  */
 export function initClarity(projectId?: string): boolean {
@@ -110,7 +79,7 @@ export function initClarity(projectId?: string): boolean {
   const resolvedId = getProjectId(projectId);
 
   if (!resolvedId) {
-    // No ID configured — this is expected during local dev until you set the env var
+    // No ID anywhere. Unreachable while config.ts commits one; kept for the case it is removed.
     if (import.meta.env.DEV) {
       // eslint-disable-next-line no-console
       console.info('[clarity] No project ID provided (VITE_CLARITY_PROJECT_ID). Skipping initialization.');
