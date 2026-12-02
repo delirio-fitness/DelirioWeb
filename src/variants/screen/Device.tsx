@@ -44,18 +44,19 @@ export function Device({
     <div className={`screen-stage ${className}`} data-pinned={pins.length > 0 ? 'true' : undefined}>
       <div className={`screen-device${capture?.theme === 'light' ? ' screen-device-light' : ''}`}>
         <div className="screen-device-screen">
-          {screen ?? (capture && (
-            <img
-              src={capture.lg.src}
-              srcSet={srcSet(capture)}
-              sizes={sizes}
-              width={capture.lg.width}
-              height={capture.lg.height}
-              alt={capture.alt}
-              loading={eager ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-          ))}
+          {screen ??
+            (capture && (
+              <img
+                src={capture.lg.src}
+                srcSet={srcSet(capture)}
+                sizes={sizes}
+                width={capture.lg.width}
+                height={capture.lg.height}
+                alt={capture.alt}
+                loading={eager ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            ))}
         </div>
         {pins.length > 0 && (
           <div className="screen-pins" aria-hidden="true">
@@ -81,7 +82,9 @@ export function Device({
               data-coach={pin.coach}
               style={{ '--screen-y': `${pin.y}%` } as CSSProperties}
             >
-              <span className="screen-key-number" aria-hidden="true">{index + 1}</span>
+              <span className="screen-key-number" aria-hidden="true">
+                {index + 1}
+              </span>
               <span className="screen-key-label">{pin.label}</span>
             </li>
           ))}

@@ -492,11 +492,13 @@
 
 /* -------------------------------------------------------------- the sections */
 
+/* Section spacing is margin, not padding, so a #section jump lands on the
+   heading rather than on the empty band above it. */
 .screen-page .screen-section {
   max-width: calc(var(--screen-max) + 2 * var(--screen-gutter));
-  margin: 0 auto;
-  padding: 112px var(--screen-gutter) 0;
-  scroll-margin-top: 0;
+  margin: 112px auto 0;
+  padding: 0 var(--screen-gutter);
+  scroll-margin-top: 24px;
 }
 
 .screen-page .screen-section-head {
@@ -506,7 +508,7 @@
 /* index of the six capabilities (#product) */
 
 .screen-page .screen-index {
-  padding-top: 88px;
+  margin-top: 88px;
 }
 
 .screen-page .screen-index-title {
@@ -564,8 +566,8 @@
 /* the capability plates (#how-it-works) */
 
 .screen-page .screen-plate {
-  padding-top: 96px;
-  scroll-margin-top: 0;
+  margin-top: 96px;
+  scroll-margin-top: 24px;
 }
 
 .screen-page .screen-plate-copy {
@@ -587,7 +589,7 @@
 /* between workouts */
 
 .screen-page .screen-contact {
-  padding-top: 144px;
+  margin-top: 144px;
 }
 
 .screen-page .screen-channels {
@@ -673,7 +675,7 @@
 /* the coaches: the one place colour is the subject */
 
 .screen-page .screen-coaches {
-  padding-top: 144px;
+  margin-top: 144px;
 }
 
 .screen-page .screen-coach-grid {
@@ -759,7 +761,7 @@
 /* the free week and the plans (#pricing) */
 
 .screen-page .screen-pricing {
-  padding-top: 144px;
+  margin-top: 144px;
 }
 
 .screen-page .screen-terms {
@@ -910,7 +912,7 @@
 /* the FAQ */
 
 .screen-page .screen-faq {
-  padding-top: 144px;
+  margin-top: 144px;
 }
 
 .screen-page .screen-faq-group {
@@ -997,7 +999,7 @@
 /* the closing ask */
 
 .screen-page .screen-closing {
-  padding-top: 160px;
+  margin-top: 160px;
   padding-bottom: 120px;
 }
 
@@ -1037,7 +1039,9 @@
 .screen-page .screen-footer-nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
+  min-width: 44px;
   font-size: 15px;
   color: var(--screen-muted);
   text-decoration: none;
@@ -1045,6 +1049,15 @@
 
 .screen-page .screen-footer-nav a:hover {
   color: var(--screen-text);
+}
+
+.screen-page .screen-footer-group {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--screen-soft);
 }
 
 .screen-page .screen-footer-line {
@@ -1076,6 +1089,58 @@
   }
 }
 
+@media (min-width: 680px) {
+  /* the hero's device, key and caption share one left edge */
+  .screen-page .screen-hero-figure {
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .screen-page .screen-hero-figure .screen-stage,
+  .screen-page .screen-hero-caption {
+    margin-left: 0;
+  }
+
+  .screen-page .screen-nav .screen-nav-wide {
+    display: inline-flex;
+  }
+
+  /* pins draw out to a key beside the device */
+  .screen-page .screen-stage[data-pinned='true'] {
+    margin-right: calc(var(--screen-key-w) + var(--screen-key-gap));
+  }
+
+  .screen-page .screen-pin::before {
+    right: calc(-1 * var(--screen-reach));
+  }
+
+  .screen-page .screen-pin-badge {
+    display: none;
+  }
+
+  .screen-page .screen-key {
+    position: absolute;
+    top: var(--screen-bezel);
+    bottom: var(--screen-bezel);
+    width: var(--screen-key-w);
+    margin: 0;
+    display: block;
+  }
+
+  .screen-page .screen-stage .screen-key {
+    left: calc(100% + var(--screen-key-gap));
+  }
+
+  .screen-page .screen-key li {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--screen-y);
+    transform: translateY(-50%);
+  }
+
+}
+
 @media (min-width: 900px) {
   .screen-page {
     --screen-gutter: 40px;
@@ -1085,10 +1150,6 @@
 
   .screen-page .screen-nav {
     gap: 8px;
-  }
-
-  .screen-page .screen-nav .screen-nav-wide {
-    display: inline-flex;
   }
 
   .screen-page .screen-display {
@@ -1128,47 +1189,9 @@
     margin: 0;
   }
 
-  .screen-page .screen-hero-caption {
-    margin-left: 0;
-  }
-
-  /* pins draw out to a key beside the device */
-  .screen-page .screen-stage[data-pinned='true'] {
-    margin-right: calc(var(--screen-key-w) + var(--screen-key-gap));
-  }
-
-  .screen-page .screen-pin::before {
-    right: calc(-1 * var(--screen-reach));
-  }
-
-  .screen-page .screen-pin-badge {
-    display: none;
-  }
-
-  .screen-page .screen-key {
-    position: absolute;
-    top: var(--screen-bezel);
-    bottom: var(--screen-bezel);
-    width: var(--screen-key-w);
-    margin: 0;
-    display: block;
-  }
-
-  .screen-page .screen-stage .screen-key {
-    left: calc(100% + var(--screen-key-gap));
-  }
-
-  .screen-page .screen-key li {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--screen-y);
-    transform: translateY(-50%);
-  }
-
   /* index: two rows of three */
-  .screen-page .screen-index {
-    padding-top: 120px;
+  .screen-page .screen-section.screen-index {
+    margin-top: 120px;
   }
 
   .screen-page .screen-index-list {
@@ -1185,7 +1208,7 @@
 
   /* plates: copy and device side by side, alternating */
   .screen-page .screen-section {
-    padding-top: 160px;
+    margin-top: 160px;
   }
 
   .screen-page .screen-plate {
@@ -1193,7 +1216,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 64px;
-    padding-top: 128px;
+    margin-top: 128px;
   }
 
   .screen-page .screen-plate[data-flip='true'] {
@@ -1283,7 +1306,7 @@
   }
 
   .screen-page .screen-closing {
-    padding-top: 200px;
+    margin-top: 200px;
     padding-bottom: 160px;
   }
 

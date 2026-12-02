@@ -94,7 +94,7 @@ const PLATES: readonly Plate[] = [
     capture: captureRestIris,
     pins: [
       { x: 98, y: 21, label: copy.plates.logging.next },
-      { x: 71, y: 38, label: copy.plates.logging.log },
+      { x: 97.5, y: 33.4, label: copy.plates.logging.log },
       { x: 80, y: 83, label: copy.plates.logging.rest },
     ],
   },
@@ -122,7 +122,7 @@ const COACH_HEADS: Record<CoachId, CoachHead> = {
 
 const plateAnchor = (id: CapabilityId) => (id === 'contact' ? 'screen-contact' : `screen-${id}`);
 const channel = (id: CoachChannelId) => coachChannels.find((item) => item.id === id)!;
-const followLinks = footerNav.find((group) => group.title === 'Follow')?.links ?? [];
+const followGroup = footerNav.find((group) => group.title === 'Follow');
 const [contactPromptLead, contactPromptTail = ''] = faqContact.prompt.split(faqContact.email);
 
 export default function ScreenPage() {
@@ -487,13 +487,21 @@ export default function ScreenPage() {
             ))}
             <a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a>
           </nav>
-          <nav aria-label={copy.nav.followLabel} className="screen-footer-nav screen-footer-follow">
-            {followLinks.map(({ label, href }) => (
-              <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-                {label}
-              </a>
-            ))}
-          </nav>
+          {followGroup && (
+            <nav
+              aria-label={copy.nav.followLabel}
+              className="screen-footer-nav screen-footer-follow"
+            >
+              <span className="screen-footer-group" aria-hidden="true">
+                {followGroup.title}
+              </span>
+              {followGroup.links.map(({ label, href }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              ))}
+            </nav>
+          )}
           <p className="screen-footer-line">{positioning.closingLine}</p>
         </div>
       </footer>

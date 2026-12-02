@@ -35,7 +35,8 @@ export function HeroLoop() {
     const video = videoRef.current;
     if (!video) return;
     if (!video.getAttribute('src')) {
-      const webm = typeof video.canPlayType === 'function' && video.canPlayType('video/webm; codecs="vp9"');
+      const webm =
+        typeof video.canPlayType === 'function' && video.canPlayType('video/webm; codecs="vp9"');
       video.setAttribute('src', webm ? loop.webm : loop.mp4);
     }
     try {
@@ -64,13 +65,23 @@ export function HeroLoop() {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => {
-      visible.current = entry.isIntersecting;
-      const video = videoRef.current;
-      if (!video) return;
-      if (!entry.isIntersecting && !video.paused) video.pause();
-      else if (entry.isIntersecting && video.getAttribute('src') && video.paused && !userPaused.current && !reduced) start();
-    }, { threshold: 0.15 });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = entry.isIntersecting;
+        const video = videoRef.current;
+        if (!video) return;
+        if (!entry.isIntersecting && !video.paused) video.pause();
+        else if (
+          entry.isIntersecting &&
+          video.getAttribute('src') &&
+          video.paused &&
+          !userPaused.current &&
+          !reduced
+        )
+          start();
+      },
+      { threshold: 0.15 },
+    );
     observer.observe(stage);
     return () => observer.disconnect();
   }, [reduced, start]);
@@ -93,7 +104,7 @@ export function HeroLoop() {
         className="screen-hero-device"
         pins={PINS}
         keyLabel={copy.how.pinsLabel}
-        screen={(
+        screen={
           <>
             <img
               className="screen-loop-poster"
@@ -120,7 +131,7 @@ export function HeroLoop() {
               onPause={() => setPlaying(false)}
             />
           </>
-        )}
+        }
       />
       <figcaption className="screen-hero-caption">
         <button
@@ -129,7 +140,11 @@ export function HeroLoop() {
           onClick={toggle}
           aria-label={playing ? copy.video.pauseLabel : copy.video.playLabel}
         >
-          {playing ? <Pause aria-hidden="true" size={16} strokeWidth={2.25} /> : <Play aria-hidden="true" size={16} strokeWidth={2.25} />}
+          {playing ? (
+            <Pause aria-hidden="true" size={16} strokeWidth={2.25} />
+          ) : (
+            <Play aria-hidden="true" size={16} strokeWidth={2.25} />
+          )}
           <span aria-hidden="true">{playing ? copy.video.pause : copy.video.play}</span>
         </button>
         <span>{copy.hero.caption}</span>

@@ -5,7 +5,8 @@ export function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false);
+      : false,
+  );
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -26,7 +27,9 @@ export function useInView(ref: RefObject<Element>, rootMargin = '0px'): boolean 
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin });
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin,
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, [ref, rootMargin]);
@@ -45,13 +48,16 @@ export function useHeroCtaFraction(cta: RefObject<Element>, header: RefObject<El
 
   useEffect(() => {
     const measure = () => {
-      const button = cta.current?.getBoundingClientRect();
+      // The ref is the wrapper AppStoreLink sits in (it takes no ref); measure the link itself.
+      const button = (cta.current?.querySelector('a') ?? cta.current)?.getBoundingClientRect();
       const bar = header.current?.getBoundingClientRect();
       if (!button || !button.height || !window.innerHeight) return;
       const leaves = button.bottom + window.scrollY - (bar?.height ?? 0);
       if (leaves > 0) setFraction(leaves / window.innerHeight);
     };
     measure();
+    // Headline fonts arriving can move the button; measure again once they have.
+    document.fonts?.ready.then(measure).catch(() => {});
     window.addEventListener('resize', measure, { passive: true });
     window.addEventListener('load', measure);
     return () => {

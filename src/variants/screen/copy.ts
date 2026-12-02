@@ -18,7 +18,8 @@ export const copy = {
 
   hero: {
     /** Under the hero phone. The loop is real but silent; say both. */
-    caption: 'Recorded in the app: a Bulgarian split squat set with Iris coaching. Shown without sound.',
+    caption:
+      'Recorded in the app: a Bulgarian split squat set with Iris coaching. Shown without sound.',
     pins: {
       coach: 'Iris, coaching the set',
       numbers: 'Reps, set timer and weight',
