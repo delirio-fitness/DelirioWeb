@@ -1,50 +1,1307 @@
-/* Placeholder styles for the `screen` design. Every selector starts with the
-   root class `.screen-page`, and every class and keyframe name with
-   `screen-` (enforced by src/variants/rules.test.ts). */
+/*
+ * The `screen` design: the app itself, undressed.
+ *
+ * Dark like the app (its own surface tokens), monochrome until a coach is on
+ * screen: Reed's blue and Iris's purple appear only where a coach is present.
+ * The one drawn thing is a phone body around each real capture, and numbered
+ * pins that point at what the capture shows.
+ *
+ * Type: the system stack (SF Pro on Apple devices) for text, Archivo Black for
+ * headlines (the app's poster face), and Inter Black for numerals (the app's
+ * workout timer face). Both are OFL, subset to what the page uses; licences
+ * beside them in ./fonts.
+ *
+ * Every selector starts with `.screen-page`; every class and keyframe name with
+ * `screen-` (src/variants/rules.test.ts).
+ */
+
+@font-face {
+  font-family: 'Screen Archivo';
+  src: url('./fonts/archivo-black-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Screen Timer';
+  src: url('./fonts/inter-black-numerals.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+0024, U+002C-002E, U+0030-003A;
+}
+
 .screen-page {
-  background: #fff;
-  color: #111;
-  font-family: system-ui, sans-serif;
+  --screen-ink: #0a0a09;
+  --screen-card: #171716;
+  --screen-raised: #262628;
+  --screen-text: #f2f2f2;
+  --screen-text-2: #c8c8cd;
+  --screen-muted: #a1a1a6;
+  --screen-soft: #97979d;
+  --screen-line: rgba(255, 255, 255, 0.1);
+  --screen-line-strong: rgba(255, 255, 255, 0.24);
+  --screen-reed: #009df3;
+  --screen-iris: #b92af8;
+  --screen-iris-text: #cf6bfb;
+
+  --screen-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --screen-display: 'Screen Archivo', 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
+  --screen-numeral: 'Screen Timer', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --screen-gutter: 20px;
+  --screen-max: 1160px;
+  --screen-header-h: 56px;
+
+  --screen-device-w: min(80vw, 320px);
+  --screen-key-w: 220px;
+  --screen-key-gap: 32px;
+
+  background: var(--screen-ink);
+  color: var(--screen-text);
+  font-family: var(--screen-sans);
+  font-size: 17px;
   line-height: 1.5;
-  margin: 0 auto;
-  max-width: 720px;
-  padding: 0 16px 48px;
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+.screen-page ::selection {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--screen-ink);
+}
+
+.screen-page a {
+  color: inherit;
+}
+
+.screen-page :focus-visible {
+  outline: 2px solid var(--screen-text);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ------------------------------------------------------------------ skip link */
+
 .screen-page .screen-skip {
-  left: 16px;
   position: absolute;
-  top: -100px;
+  left: 12px;
+  top: 8px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--screen-text);
+  color: var(--screen-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
 }
-.screen-page .screen-skip:focus {
-  top: 16px;
+
+.screen-page .screen-skip:focus,
+.screen-page .screen-skip:focus-visible {
+  transform: none;
 }
+
+/* --------------------------------------------------------------------- header */
+
 .screen-page .screen-header {
-  align-items: center;
-  background: #fff;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  padding: 12px 0;
   position: sticky;
   top: 0;
+  z-index: 30;
+  background: rgba(10, 10, 9, 0.86);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  backdrop-filter: saturate(1.4) blur(18px);
+  border-bottom: 1px solid var(--screen-line);
 }
-.screen-page .screen-header nav {
+
+.screen-page .screen-header-inner {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
+  height: var(--screen-header-h);
+  max-width: calc(var(--screen-max) + 2 * var(--screen-gutter));
+  margin: 0 auto;
+  padding: 0 var(--screen-gutter);
 }
-.screen-page .screen-header-cta,
-.screen-page .screen-cta {
-  border: 2px solid currentColor;
+
+.screen-page .screen-wordmark {
+  font-family: var(--screen-display);
+  font-weight: 400;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  padding: 12px 0;
+}
+
+.screen-page .screen-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.screen-page .screen-nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 8px;
+  color: var(--screen-muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
+
+.screen-page .screen-nav a:hover {
+  color: var(--screen-text);
+}
+
+.screen-page .screen-nav .screen-nav-wide {
+  display: none;
+}
+
+.screen-page .screen-header-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--screen-text);
+  color: var(--screen-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
 .screen-page .screen-header-cta[aria-hidden='true'] {
   opacity: 0;
 }
-.screen-page section {
-  scroll-margin-top: 72px;
+
+/* ---------------------------------------------------------------- type roles */
+
+.screen-page .screen-display {
+  font-family: var(--screen-display);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.screen-page .screen-heading {
+  font-family: var(--screen-display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.screen-page .screen-subheading {
+  font-family: var(--screen-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.screen-page .screen-lede {
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--screen-text-2);
+  text-wrap: pretty;
+  max-width: 30em;
+}
+
+.screen-page .screen-section-lede {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--screen-text-2);
+  text-wrap: pretty;
+  max-width: 34em;
+}
+
+.screen-page .screen-fine {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--screen-soft);
+  max-width: 40em;
+  text-wrap: pretty;
+}
+
+.screen-page .screen-plate-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--screen-soft);
+  margin-bottom: 10px;
+}
+
+.screen-page .screen-numerals {
+  font-family: var(--screen-numeral);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------------- the ask */
+
+.screen-page .screen-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  width: 100%;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: var(--screen-text);
+  color: var(--screen-ink);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.screen-page .screen-cta:hover {
+  background: #ffffff;
+}
+
+.screen-page .screen-cta:active {
+  transform: scale(0.98);
+}
+
+.screen-page .screen-ask-note {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--screen-muted);
+}
+
+/* ---------------------------------------------------------------------- hero */
+
+.screen-page .screen-hero {
+  max-width: calc(var(--screen-max) + 2 * var(--screen-gutter));
+  margin: 0 auto;
+  padding: 28px var(--screen-gutter) 0;
+}
+
+.screen-page .screen-hero-ask {
+  margin-top: 26px;
+}
+
+.screen-page .screen-hero-figure {
+  margin: 44px 0 0;
+}
+
+.screen-page .screen-hero-caption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: var(--screen-device-w);
+  margin: 18px auto 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--screen-soft);
+}
+
+.screen-page .screen-loop-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--screen-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--screen-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.screen-page .screen-loop-toggle:hover {
+  border-color: var(--screen-text);
+}
+
+.screen-page .screen-loop-poster,
+.screen-page .screen-loop-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screen-page .screen-loop-video {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.screen-page .screen-loop-video[data-playing='true'] {
+  opacity: 1;
+}
+
+/* -------------------------------------------------------------------- device */
+
+.screen-page .screen-stage {
+  --screen-bezel: calc(var(--screen-device-w) * 0.03);
+  --screen-reach: calc(var(--screen-bezel) + var(--screen-key-gap) - 6px);
+  position: relative;
+  width: var(--screen-device-w);
+  margin-inline: auto;
+}
+
+.screen-page .screen-device {
+  position: relative;
+  padding: var(--screen-bezel);
+  border-radius: calc(var(--screen-device-w) * 0.155);
+  background: #1b1b1c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 3px #0d0d0e,
+    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.screen-page .screen-device-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 400 / 870;
+  border-radius: calc(var(--screen-device-w) * 0.125);
+  background: #000;
+}
+
+.screen-page .screen-device-light .screen-device-screen {
+  background: #fff;
+}
+
+.screen-page .screen-device-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screen-page .screen-pins {
+  position: absolute;
+  inset: var(--screen-bezel);
+  pointer-events: none;
+}
+
+.screen-page .screen-pin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--screen-y);
+  height: 0;
+}
+
+.screen-page .screen-pin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--screen-x) * 1%);
+  right: calc(-1 * (var(--screen-bezel) + 6px));
+  height: 1px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35);
+}
+
+.screen-page .screen-pin-dot {
+  position: absolute;
+  top: 0;
+  left: calc(var(--screen-x) * 1%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--screen-text);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+
+.screen-page .screen-pin-badge,
+.screen-page .screen-key-number {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--screen-text);
+  background: var(--screen-ink);
+  color: var(--screen-text);
+  font-family: var(--screen-numeral);
+  font-weight: 900;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.screen-page .screen-pin-badge {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--screen-bezel) + 6px);
+  transform: translateY(-50%);
+}
+
+.screen-page .screen-pin[data-coach='iris'] .screen-pin-dot,
+.screen-page .screen-pin[data-coach='iris'] .screen-pin-badge,
+.screen-page .screen-key li[data-coach='iris'] .screen-key-number {
+  border-color: var(--screen-iris);
+  background: var(--screen-iris);
+}
+
+.screen-page .screen-pin[data-coach='reed'] .screen-pin-dot,
+.screen-page .screen-pin[data-coach='reed'] .screen-pin-badge,
+.screen-page .screen-key li[data-coach='reed'] .screen-key-number {
+  border-color: var(--screen-reed);
+  background: var(--screen-reed);
+  color: var(--screen-ink);
+}
+
+.screen-page .screen-key {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-page .screen-key li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-key-number {
+  flex: none;
+}
+
+/* -------------------------------------------------------------- the sections */
+
+.screen-page .screen-section {
+  max-width: calc(var(--screen-max) + 2 * var(--screen-gutter));
+  margin: 0 auto;
+  padding: 112px var(--screen-gutter) 0;
+  scroll-margin-top: 0;
+}
+
+.screen-page .screen-section-head {
+  max-width: 760px;
+}
+
+/* index of the six capabilities (#product) */
+
+.screen-page .screen-index {
+  padding-top: 88px;
+}
+
+.screen-page .screen-index-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--screen-soft);
+  margin-bottom: 14px;
+}
+
+.screen-page .screen-index-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--screen-line);
+}
+
+.screen-page .screen-index-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  align-items: center;
+  min-height: 64px;
+  padding: 14px 0;
+  border-top: 1px solid var(--screen-line);
+  text-decoration: none;
+}
+
+.screen-page .screen-index-label {
+  grid-column: 1;
+  font-size: 14px;
+  color: var(--screen-soft);
+}
+
+.screen-page .screen-index-headline {
+  grid-column: 1;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.screen-page .screen-index-icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--screen-soft);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.screen-page .screen-index-list a:hover .screen-index-icon {
+  color: var(--screen-text);
+  transform: translateY(2px);
+}
+
+/* the capability plates (#how-it-works) */
+
+.screen-page .screen-plate {
+  padding-top: 96px;
+  scroll-margin-top: 0;
+}
+
+.screen-page .screen-plate-copy {
+  max-width: 34em;
+}
+
+.screen-page .screen-plate-text {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--screen-text-2);
+  text-wrap: pretty;
+}
+
+.screen-page .screen-plate .screen-stage {
+  margin-top: 36px;
+}
+
+/* between workouts */
+
+.screen-page .screen-contact {
+  padding-top: 144px;
+}
+
+.screen-page .screen-channels {
+  --screen-device-w: min(70vw, 280px);
+  display: flex;
+  gap: 20px;
+  margin: 44px calc(-1 * var(--screen-gutter)) 0;
+  padding: 0 var(--screen-gutter) 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--screen-gutter);
+  scrollbar-width: none;
+}
+
+.screen-page .screen-channels::-webkit-scrollbar {
+  display: none;
+}
+
+.screen-page .screen-channels:focus-visible {
+  outline-offset: -2px;
+}
+
+.screen-page .screen-channel {
+  flex: 0 0 var(--screen-device-w);
+  scroll-snap-align: start;
+}
+
+.screen-page .screen-channel .screen-stage {
+  margin: 0;
+}
+
+.screen-page .screen-channel-caption {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--screen-soft);
+}
+
+.screen-page .screen-channel-name {
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.screen-page .screen-channel-text {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-channel-note {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--screen-muted);
+}
+
+.screen-page .screen-channel[data-plus='true'] .screen-channel-note {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--screen-line-strong);
+  border-radius: 999px;
+  color: var(--screen-text);
+}
+
+.screen-page .screen-channel-plain {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--screen-line);
+  max-width: 34em;
+}
+
+.screen-page .screen-channel-plain .screen-channel-name {
+  margin-top: 0;
+}
+
+.screen-page .screen-contact-fine {
+  margin-top: 28px;
+}
+
+/* the coaches: the one place colour is the subject */
+
+.screen-page .screen-coaches {
+  padding-top: 144px;
+}
+
+.screen-page .screen-coach-grid {
+  display: grid;
+  gap: 64px;
+  margin-top: 56px;
+}
+
+.screen-page .screen-coach[data-coach='iris'] {
+  --screen-coach: var(--screen-iris);
+  --screen-coach-text: var(--screen-iris-text);
+}
+
+.screen-page .screen-coach[data-coach='reed'] {
+  --screen-coach: var(--screen-reed);
+  --screen-coach-text: var(--screen-reed);
+}
+
+.screen-page .screen-coach-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  padding: 11px;
+}
+
+.screen-page .screen-coach-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--screen-coach) 0deg 5deg, transparent 5deg 10deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+}
+
+.screen-page .screen-coach-ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.screen-page .screen-coach-name {
+  margin-top: 24px;
+  font-family: var(--screen-display);
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--screen-coach);
+}
+
+.screen-page .screen-coach-tagline {
+  margin-top: 12px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.screen-page .screen-coach-text {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--screen-text-2);
+  max-width: 32em;
+}
+
+.screen-page .screen-coach-quote {
+  margin: 24px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--screen-coach);
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--screen-text);
+  max-width: 28em;
+}
+
+.screen-page .screen-coach-fine {
+  margin-top: 56px;
+}
+
+/* the free week and the plans (#pricing) */
+
+.screen-page .screen-pricing {
+  padding-top: 144px;
+}
+
+.screen-page .screen-terms {
+  color: var(--screen-text);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.screen-page .screen-week {
+  display: grid;
+  gap: 0;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-page .screen-week li {
+  padding: 16px 0;
+  border-top: 1px solid var(--screen-line);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-week-after {
+  padding-top: 16px;
+  border-top: 1px solid var(--screen-line);
+  font-size: 17px;
+  color: var(--screen-text);
+  max-width: 34em;
+}
+
+.screen-page .screen-plus {
+  margin-top: 96px;
+}
+
+.screen-page .screen-plus-rate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.screen-page .screen-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--screen-line-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-plans {
+  display: grid;
+  gap: 0;
+  margin-top: 24px;
+}
+
+.screen-page .screen-plan {
+  padding: 22px 0 28px;
+  border-top: 1px solid var(--screen-line-strong);
+}
+
+.screen-page .screen-plan-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--screen-muted);
+}
+
+.screen-page .screen-plan-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 6px;
+}
+
+.screen-page .screen-plan-price .screen-numerals {
+  font-size: 68px;
+  line-height: 1;
+}
+
+.screen-page .screen-plan-unit {
+  font-size: 19px;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-plan-billing,
+.screen-page .screen-plan-standard {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-plan-standard {
+  margin-top: 4px;
+  color: var(--screen-muted);
+}
+
+.screen-page .screen-includes-title {
+  margin-top: 48px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.screen-page .screen-includes,
+.screen-page .screen-needs-list {
+  display: grid;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-page .screen-includes li,
+.screen-page .screen-needs-list li {
+  position: relative;
+  padding: 12px 0;
+  border-top: 1px solid var(--screen-line);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-smallprint {
+  display: grid;
+  gap: 6px;
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--screen-soft);
+  max-width: 44em;
+}
+
+.screen-page .screen-needs {
+  margin-top: 96px;
+}
+
+.screen-page .screen-needs-list {
+  margin-top: 20px;
+}
+
+/* the FAQ */
+
+.screen-page .screen-faq {
+  padding-top: 144px;
+}
+
+.screen-page .screen-faq-group {
+  margin-top: 48px;
+}
+
+.screen-page .screen-faq-category {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--screen-soft);
+  margin-bottom: 8px;
+}
+
+.screen-page .screen-faq-item {
+  border-top: 1px solid var(--screen-line);
+}
+
+.screen-page .screen-faq-items {
+  min-width: 0;
+}
+
+.screen-page .screen-faq-item:last-child {
+  border-bottom: 1px solid var(--screen-line);
+}
+
+.screen-page .screen-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 14px 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.screen-page .screen-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.screen-page .screen-faq-icon {
+  flex: none;
+  color: var(--screen-soft);
+  transition: transform 0.2s ease;
+}
+
+.screen-page .screen-faq-item[open] .screen-faq-icon {
+  transform: rotate(45deg);
+  color: var(--screen-text);
+}
+
+.screen-page .screen-faq-answer {
+  padding: 0 0 22px;
+  max-width: 40em;
+}
+
+.screen-page .screen-faq-answer p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--screen-text-2);
+}
+
+.screen-page .screen-faq-answer p + p {
+  margin-top: 10px;
+}
+
+.screen-page .screen-faq-answer a,
+.screen-page .screen-faq-contact a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--screen-line-strong);
+}
+
+.screen-page .screen-faq-contact {
+  margin-top: 40px;
+  font-size: 16px;
+  color: var(--screen-text-2);
+}
+
+/* the closing ask */
+
+.screen-page .screen-closing {
+  padding-top: 160px;
+  padding-bottom: 120px;
+}
+
+.screen-page .screen-closing-title {
+  max-width: 12em;
+}
+
+.screen-page .screen-closing-ask {
+  margin-top: 32px;
+  max-width: 420px;
+}
+
+/* --------------------------------------------------------------------- footer */
+
+.screen-page .screen-footer {
+  border-top: 1px solid var(--screen-line);
+}
+
+.screen-page .screen-footer-inner {
+  display: grid;
+  gap: 20px;
+  max-width: calc(var(--screen-max) + 2 * var(--screen-gutter));
+  margin: 0 auto;
+  padding: 36px var(--screen-gutter) 56px;
+}
+
+.screen-page .screen-footer-mark {
+  padding: 0;
+}
+
+.screen-page .screen-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.screen-page .screen-footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--screen-muted);
+  text-decoration: none;
+}
+
+.screen-page .screen-footer-nav a:hover {
+  color: var(--screen-text);
+}
+
+.screen-page .screen-footer-line {
+  font-size: 14px;
+  color: var(--screen-soft);
+}
+
+/* ------------------------------------------------------------- wider screens */
+
+@media (min-width: 600px) {
+  .screen-page {
+    --screen-gutter: 32px;
+  }
+
+  .screen-page .screen-cta {
+    width: auto;
+  }
+
+  .screen-page .screen-display {
+    font-size: 52px;
+  }
+
+  .screen-page .screen-heading {
+    font-size: 44px;
+  }
+
+  .screen-page .screen-subheading {
+    font-size: 34px;
+  }
+}
+
+@media (min-width: 900px) {
+  .screen-page {
+    --screen-gutter: 40px;
+    --screen-header-h: 64px;
+    --screen-device-w: 340px;
+  }
+
+  .screen-page .screen-nav {
+    gap: 8px;
+  }
+
+  .screen-page .screen-nav .screen-nav-wide {
+    display: inline-flex;
+  }
+
+  .screen-page .screen-display {
+    font-size: 72px;
+    line-height: 0.98;
+  }
+
+  .screen-page .screen-heading {
+    font-size: 56px;
+  }
+
+  .screen-page .screen-subheading {
+    font-size: 40px;
+  }
+
+  .screen-page .screen-lede {
+    font-size: 21px;
+  }
+
+  .screen-page .screen-section-lede {
+    font-size: 20px;
+  }
+
+  /* hero: words left, the live set right */
+  .screen-page .screen-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 48px;
+    min-height: calc(100vh - var(--screen-header-h));
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .screen-page .screen-hero-figure {
+    --screen-device-w: clamp(280px, calc((100vh - 220px) * 0.46), 340px);
+    margin: 0;
+  }
+
+  .screen-page .screen-hero-caption {
+    margin-left: 0;
+  }
+
+  /* pins draw out to a key beside the device */
+  .screen-page .screen-stage[data-pinned='true'] {
+    margin-right: calc(var(--screen-key-w) + var(--screen-key-gap));
+  }
+
+  .screen-page .screen-pin::before {
+    right: calc(-1 * var(--screen-reach));
+  }
+
+  .screen-page .screen-pin-badge {
+    display: none;
+  }
+
+  .screen-page .screen-key {
+    position: absolute;
+    top: var(--screen-bezel);
+    bottom: var(--screen-bezel);
+    width: var(--screen-key-w);
+    margin: 0;
+    display: block;
+  }
+
+  .screen-page .screen-stage .screen-key {
+    left: calc(100% + var(--screen-key-gap));
+  }
+
+  .screen-page .screen-key li {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--screen-y);
+    transform: translateY(-50%);
+  }
+
+  /* index: two rows of three */
+  .screen-page .screen-index {
+    padding-top: 120px;
+  }
+
+  .screen-page .screen-index-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 40px;
+    border-bottom: 0;
+  }
+
+  .screen-page .screen-index-list a {
+    min-height: 92px;
+    padding: 20px 0 24px;
+  }
+
+  /* plates: copy and device side by side, alternating */
+  .screen-page .screen-section {
+    padding-top: 160px;
+  }
+
+  .screen-page .screen-plate {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 64px;
+    padding-top: 128px;
+  }
+
+  .screen-page .screen-plate[data-flip='true'] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .screen-page .screen-plate[data-flip='true'] .screen-plate-copy {
+    order: 2;
+  }
+
+  .screen-page .screen-plate .screen-stage {
+    margin-top: 0;
+  }
+
+  .screen-page .screen-plate-copy {
+    max-width: 30em;
+  }
+
+  .screen-page .screen-plate-text {
+    font-size: 19px;
+  }
+
+  /* channels: three across, no scrolling */
+  .screen-page .screen-channels {
+    --screen-device-w: 300px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+    margin: 56px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .screen-page .screen-channel .screen-stage {
+    margin: 0;
+  }
+
+  .screen-page .screen-coach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+  }
+
+  .screen-page .screen-coach-ring {
+    width: 144px;
+    height: 144px;
+    padding: 13px;
+  }
+
+  .screen-page .screen-coach-name {
+    font-size: 72px;
+  }
+
+  .screen-page .screen-week {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+
+  .screen-page .screen-week-after {
+    border-top: 0;
+    padding-top: 8px;
+  }
+
+  .screen-page .screen-plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+
+  .screen-page .screen-plan-price .screen-numerals {
+    font-size: 96px;
+  }
+
+  .screen-page .screen-includes,
+  .screen-page .screen-needs-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+
+  .screen-page .screen-faq-group {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 64px;
+  }
+
+  .screen-page .screen-faq-category {
+    padding-top: 18px;
+  }
+
+  .screen-page .screen-closing {
+    padding-top: 200px;
+    padding-bottom: 160px;
+  }
+
+  .screen-page .screen-footer-inner {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 40px;
+  }
+
+  .screen-page .screen-footer-line {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-page *,
+  .screen-page *::before,
+  .screen-page *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
