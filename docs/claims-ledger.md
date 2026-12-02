@@ -1,17 +1,40 @@
-# Delirio marketing claims ledger
+# Claims ledger
 
-Internal review document. Claims remain public per current product direction, but must be revalidated when product behavior, legal terms, providers, or pricing change.
+What the site may say about Delirio. **The source of truth is `src/content/`**: every product fact,
+price and line of copy the pages state is typed data there, and this file does not restate it. This
+file records the boundaries behind that copy, and where each is enforced, so a change to the content
+layer can be checked against them. Revalidate when product behaviour, legal terms, providers or
+pricing change.
 
-| Claim | Surface | Evidence status | Owner | Required follow-up |
-| --- | --- | --- | --- | --- |
-| Delirio watches form live and gives real-time corrections | Comparison, FAQ, How It Works | Terms and Privacy describe camera form feedback; accuracy and supported exercises are not enumerated | Product + ML | Document supported exercises, latency, and error bounds |
-| Delirio is always responsive / available every day | Comparison and FAQ | Marketing assertion; no uptime or response-time commitment located | Product + Infrastructure | Define availability wording or publish an operational target |
-| Delirio can replace a trainer for most people | FAQ | Marketing assertion; no Delirio outcome study located | Product + Legal | Substantiate audience and outcome scope or revise |
-| Coach memory persists across sessions | FAQ and proof copy | Privacy describes stored conversation history, summaries, goals, and preferences | Product + Privacy | Document retention, deletion, and exact continuity behavior |
-| SMS and WhatsApp share the same conversation | FAQ and Terms | Mentioned in Terms and Privacy; live web integration not verified here | Product + Messaging | Verify production channel availability and context continuity |
-| Workout data, video, and conversations are private | FAQ | Privacy states data is not sold but is shared with service providers | Privacy + Legal | Keep contextual provider disclosure synchronized with policy |
-| In-person and online coaching price ranges | Comparison | Existing marketing comparison; source and review date not located | Marketing | Add current market sources and review cadence |
-| $30 monthly and $180 yearly subscriptions | Pricing, FAQ, Terms | Product-owner supplied pricing; App Store listing not yet configured | Product + Finance | Confirm App Store products and localized prices before launch |
-| App Store purchase is available | All conversion actions | CTAs point at `/app`, an interstitial (`public/app.html`) that hands off to the live Delirio listing `id6756231078` | Release owner | Re-verify `/app` reaches the listing on the deployed site — not via `netlify dev` — after each deploy |
+## Where claims are enforced
 
-Last reviewed: July 12, 2026.
+- `src/content/content.test.ts` fails if any string in the content layer mentions SMS, WhatsApp, pose
+  estimation or rep counting, streaks, nutrition tracking or a health dashboard, a "quiz", an App Store
+  trial or "one per person", a discount against the standard rate, a deadline on the founding rate,
+  "private by design" or "never share", or a medical or treatment claim; calls a coach a "trainer";
+  or quotes a price not derived from `src/config/product.ts`.
+- The landing contract (`src/landing/contract.tsx`) fails a design whose own text mentions SMS,
+  WhatsApp, pose estimation, a "free trial" or switching coaches (`retired-claims`), shows a dollar
+  figure not derived from the price constants or omits a founding or standard price (`prices`), or
+  does not render the structured-data FAQ verbatim (`faq-in-document`).
+- Nothing automated checks images. App captures and scripted conversations are reviewed by eye; see
+  `CLAUDE.md`, **Product facts come from `src/content`**.
+
+## Boundaries
+
+| Topic | The site may say | It must not say | Copy |
+|---|---|---|---|
+| Price | Delirio Plus at the founding rate, with the standard rate in a plain sentence beside it; prices in US dollars | A strikethrough, percent-off or "save" figure; a date or deadline on the founding rate; a price typed out anywhere but `config/product.ts` | `pricing.ts` |
+| Free week | Seven free days that start at the first finished workout; no payment method; nothing to cancel; it simply ends | "Free trial" (app-store sense), that a card is needed, that it converts to a paid plan, "one per person" | `freeWeek.ts` |
+| Texting | iMessage, for Delirio Plus members only | SMS or WhatsApp; texting during the free week | `coachContact.ts` |
+| Calls | Your coach can call you and you can call your coach, in the app; free week and Delirio Plus; can be turned off | When or why the coach rings | `coachContact.ts` |
+| Form feedback | The coach comments on your form from short video clips when the camera is on; fitness guidance | Pose estimation, rep counting, a form score to trust as a measurement, injury assessment | `capabilities.ts` |
+| Coaches | Two AI coaches, Reed and Iris, chosen during setup | That you can switch coach later; that a coach is a person, certified, or a "trainer" | `coaches.ts`, `faq.ts` |
+| Plan | A plan built by the coach, changed in the chat or by hand; a cycle, not a calendar | Rescheduling; changes made on a call or during a workout | `capabilities.ts`, `positioning.ts` |
+| Features | The six capabilities, in the App Store's order | Streaks, nutrition tracking, a health dashboard, widgets, a watch app, Android, ad-hoc "quick" workouts | `capabilities.ts`, `requirements.ts` |
+| Health | Strength training alongside GLP-1 medication, with medication and symptom questions sent to the prescriber | Medical, treatment, injury-diagnosis or medication claims; anything a GLP-1 will or won't do | `faq.ts` |
+| Privacy | Only what the published privacy policy says, linked | "Private by design", "we never share your data" | `faq.ts` |
+| Audience | A United States audience | — | — |
+
+The owner decided the price presentation and the audience on 2026-12-01. The product facts above were
+compiled from the app and backend repositories on the same day.
