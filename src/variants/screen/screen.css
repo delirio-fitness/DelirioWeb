@@ -669,6 +669,18 @@
   max-width: var(--screen-device-w);
 }
 
+/* Tablet: the call and chat captures side by side, the other channels under them. */
+@media (min-width: 680px) and (max-width: 899px) {
+  .screen-page .screen-channels {
+    grid-template-columns: repeat(2, var(--screen-device-w));
+    column-gap: 48px;
+  }
+
+  .screen-page .screen-channel-list {
+    grid-column: 1 / -1;
+  }
+}
+
 .screen-page .screen-channel .screen-stage {
   margin: 0;
 }
