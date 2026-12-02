@@ -11,27 +11,32 @@ Before making a product-facing decision, read [`delirio-product-beliefs.md`](./d
 
 ## Delirio visual constitution
 
+> **Updated 2026-12-01.** The landing page was redesigned as three complete designs under `src/variants/`, each with its own palette, type, and device framing: `sticker` (the default: violet, cream and yellow, Poppins display type, matching the App Store page), `screen` (dark, Archivo Black and Inter, led by app screens), and `thread` (cream and violet, Figtree, the product told as a week of messages). The shared brand colour is the app icon's violet, `#6A3CCD`. The rules every design follows are in `src/variants/README.md` and are enforced by `src/variants/rules.test.ts` and the landing contract (`src/landing/contract.tsx`); `CLAUDE.md` is the authority on the site. Bullets below that set a site-wide theme (dark-first, Exo 2, soft green, one device frame, the Apple badge, voice sessions) were written for the July 2026 page and are marked; where one conflicts with the design you are working on, the design and its README win.
+
 - Design for a GLP-1-first product. The lead visual persona is a time-constrained professional woman using or transitioning through GLP-1 medication, while representation must include other genders, ages, bodies, and GLP-1 phases. Prioritize strength, capability, continuity, and sustainable training over weight-loss spectacle, clinical aesthetics, or generic gym intensity.
-- Design dark-first. Use near-black neutral surfaces instead of absolute black everywhere, with brighter elevated surfaces to communicate depth.
+- *(July 2026; superseded by the redesign, see above.)* Design dark-first. Use near-black neutral surfaces instead of absolute black everywhere, with brighter elevated surfaces to communicate depth. This still describes the `screen` design.
 - Keep the experience spacious and simple. Empty space is an active hierarchy tool: it isolates the primary message or action and gives premium content room to breathe.
-- Use Exo 2 as the landing-page family. Expressive headings may be large, but explanatory copy, chat, FAQ, pricing, forms, and legal text must remain calm and highly legible.
+- *(July 2026; superseded.)* Use Exo 2 as the landing-page family. Each design now ships its own self-hosted fonts. What still holds: expressive headings may be large, but explanatory copy, FAQ, pricing, and legal text must remain calm and highly legible.
 - Light sections must extend across the full viewport. Never leave accidental dark gutters around a light content container.
-- Use soft green sparingly for continuity, motivational emphasis, and high-value functional moments. Do not wash every CTA, carousel state, or section accent in green.
-- Preserve the two coach identities: Reed is anchored by Delirio blue and Iris by Delirio pink. These colors identify personality and active context; they must not become generic decoration on every control.
-- Voice Sessions and coach selection are signature product moments. Give them the strongest visual distinctiveness after the page's primary value proposition and app-download action.
-- Use one shared matte iPhone device system for product screenshots. Keep shell geometry, aperture, cropping, and finish consistent, with minimal shine or glow.
-- FAQ styling should reduce visual noise and support fast question scanning. App promotion must use official Apple badge artwork and required clear space.
+- *(July 2026; superseded.)* Use soft green sparingly for continuity, motivational emphasis, and high-value functional moments. No current design uses it; the principle of a scarce accent still holds.
+- Preserve the two coach identities: Reed is anchored by blue and Iris by purple (Delirio pink in the July wording). These colors identify personality and active context; they must not become generic decoration on every control.
+- *(July 2026; removed.)* Voice Sessions and coach selection were signature product moments. The site no longer runs a voice session or offers a coach choice; each design introduces both coaches in a `#coaches` section that contains no button or link.
+- *(July 2026; superseded.)* Use one shared matte iPhone device system for product screenshots. Each design now frames app captures its own way; within one design, keep shell geometry, aperture, cropping, and finish consistent.
+- FAQ styling should reduce visual noise and support fast question scanning. *(July 2026; superseded:)* App promotion must use official Apple badge artwork and required clear space. The site currently shows no Apple badge; every store link is a text link rendered through `AppStoreLink`. If the badge returns, Apple's rules below apply.
 - Hims is a structural reference only: borrow the confidence of large type, generous section spacing, restrained choices, short copy blocks, and one dominant action per content unit. Do not copy its cream palette, typography, imagery, wording, or component geometry.
 
 ## Current visual anchors
 
-- Hero V3 is the default acquisition hero. Its hierarchy is audience promise, questionnaire CTA, and a small truthful coaching-status signal. Do not reintroduce workout statistics merely to fill space.
-- The hero and primary copy emphasize continuity, reduced planning burden, and returning after disruption. Visuals should reinforce those ideas rather than generic intensity or transformation.
-- The navigation and footer use Apple's directly sourced official SVG master. Preserve its artwork and intrinsic aspect ratio; use the current 120 by 40 header treatment and approximately 150 by 50 footer treatment with required clear space.
-- “Shape What’s Next” opens the research questionnaire. Its visual treatment must communicate a primary invitation without implying an instant generated plan.
-- The questionnaire is an 82-percent-width desktop modal and a full-width mobile surface, with a full-width progress bar, stable Close placement, Back navigation, single-select options, and an App Store action at completion.
-- The vertical product journey is the main dense information component. Its active chapter, screenshot, and explanation must read as one unit without duplicate headings, stray rules, or black separators between light chapters.
-- Dormant hero scoreboards and the reliability infographic remain optional assets. Do not render them by default solely because they exist.
+As of 2026-12-01; `CLAUDE.md` and `src/variants/README.md` are the authority.
+
+- Each design lives entirely in `src/variants/<id>/`: its page, its stylesheet scoped under `.<id>-page` with an `<id>-` prefix on every class, keyframes and font family, its fonts, and its tests. A design changes nothing outside its directory and makes no third-party request.
+- Each design draws its own header, hero, closing section, FAQ and footer. Its header download link stays hidden while the hero's or the closing section's is on screen, so exactly one download link shows at any scroll position.
+- Coach art and app captures come from the asset kit, `src/assets/kit/` (import through `index.ts`). Its README says which pieces must not appear side by side. Do not draw, generate, or lift coach art from elsewhere.
+- App captures are claims: one shown on the page must not depict anything the product does not do, and its caption must not call fixture data or a sample camera image real.
+- The hero and primary copy emphasize continuity, reduced planning burden, and returning after disruption. Visuals should reinforce those ideas rather than generic intensity or transformation. Do not add workout statistics merely to fill space.
+- The legal pages have their own neutral frame and stylesheet (`src/styles/legal.css`) and borrow nothing from a landing design.
+
+The July 2026 version of this section described Hero V3, the header and footer Apple badge sizes, the "Shape What’s Next" questionnaire modal, the vertical product journey, and dormant hero scoreboards. All of those were deleted from the site, so their descriptions were removed; they are recoverable from git history.
 
 ## Conversion-oriented visual representation
 
@@ -41,9 +46,11 @@ Before making a product-facing decision, read [`delirio-product-beliefs.md`](./d
 - Avoid one token image carrying the entire inclusion strategy. Review representation across the full page, including hero media, product screenshots, coach examples, pricing, and conversion surfaces.
 - Stock, model, or generated imagery must never be visually framed as a real Delirio customer, testimonial, or result. If an image is illustrative, keep nearby copy free of claims that imply otherwise.
 - Use visual proof to demonstrate differentiation: real product screens, truthful session states, clear plan adaptation, and continuity across moments. Decorative futurism and unsupported statistics do not establish product difference.
-- Pricing hierarchy must make monthly cost, annual cost, effective monthly comparison, savings basis, and outbound action easy to compare without using false scarcity or visual coercion.
+- Pricing hierarchy must make monthly cost, annual cost, the annual plan's approximate monthly equivalent, and outbound action easy to compare without using false scarcity or visual coercion. The owner decided on 2026-12-01 that the standard rate is stated in a plain sentence beside the founding price, with no strikethrough, percent-off or "save" figure, and no deadline. Every price comes from `src/content/pricing.ts`.
 
 ## Evidence-backed visual knowledge
+
+The evidence below stands. Where it refers to an in-browser voice session, call controls, or live session states, it was written for the July 2026 demo, which has been deleted; it applies today only to depicting the app's own states (in captures or illustrations) and would apply again if live coaching ever returned to the site, which is the owner's decision.
 
 ### Dark surfaces and color
 
@@ -83,8 +90,8 @@ Create a measured, contrast-verified palette rather than freezing these as arbit
 
 ### Highlighting components
 
-- Use **scale + isolation + contrast** for the single primary action, normally trying a coach/Voice Session or downloading the app.
-- Use **proximity + shared surface** to show that avatar, personality, communication mode, and call controls belong to the same coach experience.
+- Use **scale + isolation + contrast** for the single primary action, which on the site today is downloading the app. (*The July wording also offered trying a coach or a Voice Session; neither exists on the site now.*)
+- Use **proximity + shared surface** to show that avatar, personality, and the ways a coach keeps in touch belong to the same coach.
 - Use **elevation** for transient or interactive foregrounds, not as decoration on every card.
 - Use **repetition and alignment** for feature/comparison groups so differences are easy to compare.
 - Use **progressive color intensity** to express voice state: quiet neutral at rest, coach accent while active/listening, clearly distinct danger treatment for failure/end. Never rely on a glow alone.
@@ -110,8 +117,8 @@ Create a measured, contrast-verified palette rather than freezing these as arbit
 
 ### App Store presentation
 
-- Use Apple's supplied App Store badge unchanged, at least 40px high onscreen with clear space of one-quarter badge height under normal conditions. The badge should be legible but not visually dominate the page. ([Apple App Store Marketing Guidelines](https://developer.apple.com/app-store/marketing/guidelines/))
-- Use production App Store language and subscription pricing, but do not display Apple&rsquo;s official badge or a smart banner until the real Delirio listing and numeric app ID are configured.
+- The site currently uses no Apple badge: every store link is a text link rendered through `AppStoreLink`. If the badge is used, use Apple's supplied artwork unchanged, at least 40px high onscreen with clear space of one-quarter badge height under normal conditions. The badge should be legible but not visually dominate the page. ([Apple App Store Marketing Guidelines](https://developer.apple.com/app-store/marketing/guidelines/))
+- Use production App Store language and subscription pricing. The real listing (`id6756231078`) is configured, reached through the `/app` interstitial; a smart banner is not used.
 
 ### Motion and perceived quality
 
@@ -132,10 +139,10 @@ Create a measured, contrast-verified palette rather than freezing these as arbit
 
 ## Engineering approach
 
-1. Audit existing tokens, CSS, MUI theme usage, component variants, and repeated literals before proposing a system change.
+1. Audit the design's own stylesheet, tokens, components, and repeated literals before proposing a change. The site uses no component library or theme provider: each landing design keeps its tokens as custom properties on its root class (`.<id>-page`), and the legal pages keep theirs on `.legal-page` in `src/styles/legal.css`.
 2. Prefer semantic tokens such as `surface`, `text-primary`, and `action-danger` over raw color names in consuming components.
-3. Keep tokens centralized, typed where practical, and consumable by the project's current styling stack.
-4. Make visual changes reusable across the product, but avoid broad redesigns outside the requested scope.
+3. Keep a design's tokens in its own stylesheet. There is deliberately no site-wide token file shared between designs, so restyling one cannot move another.
+4. Make visual changes consistent within the design you are working on, but avoid broad redesigns outside the requested scope, and never edit another design or a global stylesheet to fix one design.
 5. Verify text and interactive-state contrast against WCAG 2.2 AA; ask `ux-guru` to review ambiguous accessibility tradeoffs.
 6. Audit the rendered page at mobile and desktop widths. Token correctness in source code is insufficient if imagery, gradients, or animation reduce actual legibility.
 7. Review fallback-font, slow-font, reduced-motion, increased-text-spacing, and delayed-media states; the visual system is incomplete if only the ideal loaded state works.
@@ -144,6 +151,7 @@ Create a measured, contrast-verified palette rather than freezing these as arbit
 
 ## Required tests
 
+- A landing design's `Page.test.tsx` must run the landing contract (`describeLandingContract`) and pass every rule without skips; `src/variants/rules.test.ts` checks its stylesheet and imports.
 - Create or update a colocated Jest `ComponentName.test.tsx` file for every relevant UI component you add or materially change.
 - Use React Testing Library and `@testing-library/jest-dom` for behavior and DOM assertions.
 - Test meaningful variants and semantic states: theme application, selected/disabled/error states, token-driven variants, and accessible names where relevant.

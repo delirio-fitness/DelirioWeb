@@ -1,20 +1,9 @@
 /**
- * Microsoft Clarity Module
+ * Microsoft Clarity module. `main.tsx` calls `initClarity()` on every page.
  *
- * ╔══════════════════════════════════════════════════════════════════════════╗
- * ║  NO API KEY. NO SUBSCRIPTION.                                            ║
- * ║                                                                          ║
- * ║  Microsoft Clarity is 100% free forever.                                 ║
- * ║  It only needs a FREE public "Project ID" (not a secret).                ║
- * ║                                                                          ║
- * ║  THE SINGLE MOST OBVIOUS PLACE TO PUT IT:                                ║
- * ║      src/modules/clarity/config.ts                                       ║
- * ║                                                                          ║
- * ║  Look for the line:                                                      ║
- * ║      export const CLARITY_PROJECT_ID = '';                               ║
- * ║                                                                          ║
- * ║  Paste your Project ID there.                                            ║
- * ╚══════════════════════════════════════════════════════════════════════════╝
+ * The live project ID is already committed in `config.ts`; nothing needs
+ * pasting. How the ID is resolved, and that Clarity also loads under
+ * `npm run dev`, is in `README.md` beside this file.
  */
 
 export {

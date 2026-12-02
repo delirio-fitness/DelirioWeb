@@ -11,7 +11,9 @@ Before changing a journey, read [`delirio-product-beliefs.md`](./delirio-product
 
 ## Delirio experience constitution
 
-The landing experience has one narrative job: move a skeptical visitor from **understanding** to **feeling the coach relationship** to **trusting it** to **trying/downloading it**.
+> **Updated 2026-12-01.** Since this constitution was written (July 2026) the owner removed the website's coach picker, its live voice and text demo, and the "Shape What’s Next" questionnaire, and the landing page was redesigned as three complete designs under `src/variants/` (default `sticker`), each tested against the shared landing contract (`src/landing/contract.tsx`). The site now explains the product and hands off to the App Store, and asks the visitor nothing. Passages written for the removed features are marked where they occur. `CLAUDE.md` at the repository root is the authority on how the site works.
+
+The landing experience has one narrative job: move a skeptical visitor from **understanding** to **feeling the coach relationship** to **trusting it** to **downloading it**.
 
 Delirio is GLP-1-first. Design the primary journey for people using, maintaining, tapering, or coming off GLP-1 medication who need sustainable strength training and continuity while weight, appetite, energy, confidence, or schedule changes. Time-constrained professional women are the lead persona within this market, not the product's only eligible users.
 
@@ -21,21 +23,21 @@ The coach owns the planning burden. The user sets goals, supplies context, choos
 
 Preserve these experiences and their meaning even when restructuring the page:
 
-1. Coach selection between Reed and Iris.
-2. A real Voice Session path, including microphone permission and recoverable connection states.
-3. Existing FAQ subject matter across AI, coaching, product, and price.
-4. Honest production App Store promotion.
+1. An introduction to Reed and Iris that makes their coaching styles concrete. (*The July list said coach selection; visitors now choose in the app, and each design's `#coaches` section must contain no button or link.*)
+2. A clear explanation of live voice coaching in the app. (*The July list required a real Voice Session path on the site; that demo was deleted.*)
+3. Existing FAQ subject matter across AI, coaching, product, and price, rendered in full from `src/content/faq.ts`.
+4. Honest production App Store promotion, every store link through `AppStoreLink`.
 
 Recommended information sequence:
 
 1. **Recognize:** name the lived problem without blame, including interrupted consistency, decision fatigue, uncertainty, and returning after a lapse.
 2. **Promise:** show that the coach prepares and adapts what comes next while the user retains control.
-3. **Understand:** the vertical product journey shows planning, starting, live guidance, follow-up, and recovery from a missed workout.
-4. **Choose:** Reed/Iris selection makes coaching style concrete.
-5. **Experience:** voice/text demo proves that the coach is responsive and recoverable.
+3. **Understand:** show planning, starting, live guidance, follow-up, and recovery from a missed workout, with real app captures. (*The July page did this in a vertical product journey, since deleted.*)
+4. **Meet the coaches:** Reed and Iris side by side make coaching style concrete. (*July: "Choose".*)
+5. **See it work:** real captures, the product loop, and clearly marked example conversations show the coach is responsive. (*July: a live voice/text demo, deleted.*)
 6. **Calibrate trust:** explain capability, limits, testing, correction, privacy, and where human or clinical judgment remains necessary.
 7. **Resolve doubt:** pricing and categorized FAQ answer suitability, product, privacy, AI, and purchase objections.
-8. **Convert or learn:** offer the App Store action and the “Shape What’s Next” research questionnaire at contextually appropriate moments.
+8. **Convert:** offer the App Store action, with exactly one download link visible at any scroll position. (*July: also the “Shape What’s Next” questionnaire, deleted.*)
 
 Hims is a useful simplicity reference because it uses generous separation, direct headings, self-contained content bands, and clear next actions. Apply those principles to Delirio's relationship-led story; do not reproduce Hims' category-store navigation or healthcare-commerce patterns.
 
@@ -43,13 +45,9 @@ Hims is a useful simplicity reference because it uses generous separation, direc
 
 - Treat GLP-1 users as the primary market, not one audience hypothesis among equals. Research should refine the priority phase, needs, willingness to pay, and retention behavior within that market. Preserve comprehensibility for non-GLP-1 visitors without diluting GLP-1 relevance to generic fitness language.
 - Do not force medication language into every section. Establish GLP-1 relevance early, use shared language around strength, capability, consistency, changing energy, and what comes next, then provide phase-specific context where it improves trust or decision quality.
-- “Shape What’s Next” is a research invitation. It must not imply that completing the questionnaire creates a personalized workout, diagnosis, prescription, or product result.
-- Start the questionnaire with GLP-1 phase/context because it determines the primary research branches. Only ask experience, motivation, or follow-up questions when prior answers make them relevant.
-- Prefer three single-select choices and allow no more than four under normal conditions. Show selection before auto-progressing, keep Back available, and keep Close stationary.
-- Use a full-width progress bar without exposing an intimidating fixed total. If branching changes the remaining path, progress must remain directionally honest.
-- Every invocation is a fresh research response with a new submission identity. Do not block repeat participation or overwrite an earlier response.
-- The completion state thanks the participant, explains that the response helps shape the product, and offers one centered App Store download action. Do not add “Answer again” inside the success state.
-- Closing only closes the modal. It does not navigate, scroll, or rewrite the visitor's location unexpectedly.
+- The site asks the visitor nothing: no questionnaire, form, input, or choice control (the contract's `no-questions` rule fails a design that adds one). A question about the visitor on this page, a GLP-1 question above all, would disclose health through the timing of any conversion event after it, would need a session-replay mask, and would make the privacy policy false. Adding one is a product and privacy decision for the owner, not a journey improvement (`CLAUDE.md`).
+
+The July 2026 version of this contract specified the "Shape What’s Next" questionnaire (question order starting with GLP-1 phase, choice counts, progress bar, repeat submissions, completion state, modal close). The questionnaire was deleted from the site, so that specification was removed; it is recoverable from git history.
 
 ## Instantaneous conversion journey
 
@@ -63,7 +61,7 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 6. Does the product understand a situation like mine?
 7. Do people like me appear welcome and represented?
 
-- Measure unresolved objections, not only clicks. Pair outbound App Store intent with questionnaire answers, FAQ engagement, pricing interaction, coach-demo behavior, and downstream acquisition signals where privacy-safe.
+- Measure unresolved objections, not only clicks, using what the site actually measures: the `page_view` and `store_click` conversions, GA4 page visits and its `app_store_handoff` event, and Clarity session replay and heatmaps (`CLAUDE.md`, "Ad conversion tracking"). Never pair outbound intent with answers about the visitor; the site collects none, and must not. (*The July wording paired intent with questionnaire answers and coach-demo behavior, both removed.*)
 - Treat present pain, consequence, and cost of delay as separate questions. Present pain establishes relevance. Consequence establishes importance. Cost of delay establishes honest urgency.
 - Never create urgency through countdowns, fake scarcity, hidden pricing, shame, or unsupported medical deterioration. The best immediate conversion is a confident decision made with sufficient information.
 - Put recognition before persuasion. Use concrete daily situations and language that respects the visitor's intelligence before asking for commitment.
@@ -87,29 +85,31 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 - **Split hero or split feature:** expresses a relationship between claim and proof. On desktop, pair concise copy with the coach/demo; on mobile, put the claim and action before supporting media in DOM order.
 - **Cards:** express a set of parallel choices or bounded concepts. Use only when items are genuinely peers. Too many cards make everything look equally important.
 - **Comparison table/matrix:** expresses systematic differences. Keep real table semantics and row/column headers on desktop; transform to labeled stacked comparisons on narrow screens without losing associations.
-- **Accordion:** supports optional answers and reduces page length. Use it for FAQ, not required sequential tasks. Keep category controls understandable, maintain button-expanded state with `aria-expanded`/`aria-controls`, and ensure questions remain discoverable without horizontal tabs. Baymard's testing shows hidden horizontal-tab content is often overlooked. ([Baymard: Avoid Horizontal Tabs](https://baymard.com/blog/avoid-horizontal-tabs))
-- **Carousel:** communicates a browsable collection but hides nonactive content. Coach selection has only two choices, so both Reed and Iris must remain discoverable and directly selectable; arrows/swipes may supplement but never replace explicit controls.
+- **Accordion:** supports optional answers and reduces page length. Use it for FAQ, not required sequential tasks. Keep category controls understandable and ensure questions remain discoverable without horizontal tabs. Baymard's testing shows hidden horizontal-tab content is often overlooked. ([Baymard: Avoid Horizontal Tabs](https://baymard.com/blog/avoid-horizontal-tabs)) The current designs use native `<details>`/`<summary>`; the contract's `faq-in-document` rule requires every structured-data question and answer to be in the document without interaction, so an accordion must never mount answers on click.
+- **Carousel:** communicates a browsable collection but hides nonactive content. With only two coaches, both Reed and Iris must remain visible together, never one hidden behind a carousel; arrows/swipes may supplement but never replace explicit controls.
 - **Full-viewport panels:** can create cinematic pacing but become fragile with mobile browser chrome, zoom, long copy, and accessibility text sizes. Prefer content-led `min-height` and natural scrolling; never clip FAQ or session controls to force a screenful composition.
-- **Sticky CTA:** useful after intent is established, especially on mobile, but it must not obscure focused controls, FAQ content, legal links, or Voice Session state. Provide dismissal where appropriate and respect WCAG focus-not-obscured requirements.
+- **Sticky CTA:** useful after intent is established, especially on mobile, but it must not obscure focused controls, FAQ content, or legal links. Respect WCAG focus-not-obscured requirements. On this site the header's download link is the sticky CTA: it stays mounted, and is hidden with `visibility`, `aria-hidden` and `tabIndex={-1}` together (`headerCtaVisibility`) while the hero's or the closing section's link is on screen, so exactly one download link shows at any scroll position.
 
 ### Attention and interaction priority
 
 - Every viewport should answer: “Where am I?”, “What is this?”, and “What should I do next?”
 - Place important headings and actions early in DOM and visual order. Use size, contrast, whitespace, and position together; animation is not a substitute for hierarchy.
-- Keep one primary call to action per content unit. Secondary actions must look secondary. “Try/talk to a coach” and “Get the app” may both exist, but their priority must match the visitor's current stage.
-- Voice Sessions require explicit status feedback: requesting microphone, connecting, coach ready, listening, coach speaking, muted, ended, failed, and retrying. Never leave users guessing whether audio is live.
-- Microphone permission must be requested only after a clear user action, with a short explanation of why it is needed and a useful text-chat fallback if permission is denied or voice is unavailable.
-- Coach changes during an active/connecting session need predictable behavior and confirmation if switching would disconnect or discard conversation context.
+- Keep one primary call to action per content unit. Secondary actions must look secondary. On the site the one action is downloading the app. (*The July wording also had “Try/talk to a coach”, which no longer exists.*)
+- *(July 2026; the in-browser voice session these three applied to was deleted.)* Voice Sessions require explicit status feedback: requesting microphone, connecting, coach ready, listening, coach speaking, muted, ended, failed, and retrying. Never leave users guessing whether audio is live.
+- *(Same.)* Microphone permission must be requested only after a clear user action, with a short explanation of why it is needed and a useful text-chat fallback if permission is denied or voice is unavailable. The site's `_headers` currently deny the microphone and camera outright.
+- *(Same.)* Coach changes during an active/connecting session need predictable behavior and confirmation if switching would disconnect or discard conversation context.
 
 ### AI relationship and calibrated trust
 
 - Delirio's relationship premise can be warm and memorable without pretending Reed or Iris is human. Identify each as an **AI fitness coach** at coach selection, immediately before voice/text interaction, and wherever a human trainer, clinician, or live monitor could reasonably be inferred. Do not rely on a disclosure buried in FAQ, terms, or privacy copy.
 - Explain both capability and reliability at the point of reliance: what the coach can observe, what data it uses, what it cannot know, that recommendations or form analysis can be wrong, and what the user should do when something feels unsafe or incorrect. The validated Human-AI Interaction Guidelines call for making capability and error expectations clear, supporting dismissal/correction, and degrading gracefully under uncertainty. ([Amershi et al., CHI 2019, guidelines 1–2 and 8–10](https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf))
 - Treat speech, avatars, names, first-person language, memory, and empathic tone as trust multipliers. A large experiment found speech plus text increased anthropomorphism and perceived accuracy, so relational warmth must be paired with visible limits and user agency rather than used to make claims feel safer than their evidence. ([Cohn et al., CHI 2024](https://research.google/pubs/believing-anthropomorphism-examining-the-role-of-anthropomorphic-cues-on-user-trust-in-large-language-models/))
-- Never claim or imply that the AI feels, worries, watches continuously, is a certified trainer, is a therapist, or has human judgment. Supportive phrasing is allowed; simulated emotional dependence, guilt for leaving, exclusivity, romantic framing, or pressure to disclose is not. Make `Stop`, `Mute`, `Use text instead`, `Correct this`, `Switch coach`, and `Report a problem` easy to find.
+- Never claim or imply that the AI feels, worries, watches continuously, is a certified trainer, is a therapist, or has human judgment. Supportive phrasing is allowed; simulated emotional dependence, guilt for leaving, exclusivity, romantic framing, or pressure to disclose is not. Make `Stop`, `Mute`, `Use text instead`, `Correct this`, `Switch coach`, and `Report a problem` easy to find. (*These are controls for a live session. Note that the app has no way to switch coach after setup, so the site must never offer or imply one; the contract's `retired-claims` rule fails a design that mentions switching coaches.*)
 - Trust is calibrated when reliance matches demonstrated capability, not when a survey score is maximized. Test whether users can accurately answer “Is this AI?”, “What can it see/hear/store?”, “Can it be wrong?”, “Who is responsible for a decision?”, and “How do I correct or leave?” after the journey.
 
 ### Two-coach choice architecture
+
+*Status 2026-12-01:* the site no longer has a coach choice. Visitors choose Reed or Iris in the app during setup, and the app has no way to switch afterwards. The site's job is to introduce both fairly, which the first and third bullets still govern; the bullets about selection before a session surface, switching, and previewing both coaches in a session described the deleted demo.
 
 - Present Reed and Iris together as two equally available coaching styles with parallel, behaviorally specific dimensions such as communication style, pace, structure, and encouragement. Avoid gender-coded assumptions, popularity badges, “best match” claims, asymmetric motion, or a larger card unless Delirio has a disclosed matching basis and the user can inspect and override it.
 - The current journey requires an active Iris or Reed selection before the session surface appears. Preserve that meaningful choice. Do not introduce an unexplained preselection or treat order as evidence that one coach is recommended. Defaults and ordering can influence behavior, so analyze selection by position and prior state rather than declaring one personality more popular.
@@ -117,6 +117,8 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 - Let visitors preview the same bounded sample prompt or response style for both coaches. Preserve goals and typed context when switching. During a connecting or active voice session, state exactly whether switching ends the call, transfers context, or starts fresh, then confirm only destructive transitions.
 
 ### Voice permission, privacy, and recovery contract
+
+*Status 2026-12-01:* this section and the next were written for the in-browser voice session, which was deleted (`CLAUDE.md`, "No coaching from the website"). The evidence stands and is kept as reference in case live coaching ever returns to the site, which is the owner's decision; nothing on the site today requests the microphone.
 
 - Treat microphone access as a trust transaction, not a browser implementation detail. Before the prompt, state what voice enables, that the browser will ask for microphone access, and the available non-voice path. The current product may treat an explicitly labeled coach selection or “Start voice session” control as the initiating action. Never request access on page load, focus, hover, passive scrolling, or an action whose label does not make the voice consequence clear.
 - Design from browser constraints: `getUserMedia()` requires user permission and a secure context; it can also be unavailable because of browser or device policy. A user may ignore the prompt, so the interface must not wait forever—retain navigation, expose cancellation, and offer text chat or a clear retry path. ([MDN: `MediaDevices.getUserMedia()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia))
@@ -145,14 +147,14 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 
 ### Trust and conversion
 
-- Demonstrate before overexplaining: coach selection and the working session are more persuasive than generic feature claims.
+- Demonstrate before overexplaining: real app captures, the product loop, and concrete example exchanges are more persuasive than generic feature claims. Example conversations are marked as examples, and captures must not depict anything the product does not do. (*The July wording pointed at coach selection and the working session, both deleted.*)
 - Preserve candid boundaries already present in the FAQ: AI versus human coaching, no physical spotting, coach versus therapist, privacy, equipment/camera expectations, and pricing context.
 - Do not fabricate social proof. If testimonials or performance outcomes are unverified, use concrete product demonstrations and transparent explanations instead.
-- Repeat the app CTA after meaningful proof points, not after every section. Use the official App Store badge for the production outbound action and explain the monthly and yearly choices before sending the visitor away.
-- The official App Store badge, when eligible, must link directly to the listing and follow Apple's marketing rules.
+- Repeat the app CTA after meaningful proof points, not after every section; each design has a header, hero, and closing download link, and only one is visible at a time. Explain the monthly and yearly choices before sending the visitor away.
+- The site currently shows no Apple badge; every store link is a text link through `AppStoreLink` to `/app`, which hands off to the listing. If the badge returns, it must follow Apple's marketing rules.
 - An App Store CTA is an outbound purchase step. State the available subscriptions clearly before sending the visitor away and never imply that a click is proof of acquisition.
 - Treat the outbound link as a monitored release dependency: use the verified numeric product listing before launch, make failure diagnosable, and distinguish outbound clicks from completed App Store purchases when a privacy-safe downstream signal is available.
-- Maintain a claim ledger for every objective benefit, comparison, price, accuracy, safety, availability, testimonial, and outcome displayed on the site: exact wording, implied claim, evidence/source, population, date, owner, qualifier, and expiry/review date. FTC guidance applies to implied messages and says testimonials cannot convey a claim the advertiser could not substantiate directly. ([FTC Health Products Compliance Guidance](https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance))
+- Maintain a claim ledger (the site's is `docs/claims-ledger.md`; product facts live in `src/content/`) for every objective benefit, comparison, price, accuracy, safety, availability, testimonial, and outcome displayed on the site: exact wording, implied claim, evidence/source, population, date, owner, qualifier, and expiry/review date. FTC guidance applies to implied messages and says testimonials cannot convey a claim the advertiser could not substantiate directly. ([FTC Health Products Compliance Guidance](https://www.ftc.gov/business-guidance/resources/health-products-compliance-guidance))
 - Audit inherited copy as evidence-sensitive, especially “replace a personal trainer,” “for most people,” “always responsive,” live form-correction, exact competitor pricing, and memory/continuity promises. Existing copy is not substantiation. Keep legal safety limits consistent with the marketing surface, but put material qualifications beside the claim rather than expecting a terms page to cure an overstatement.
 - Use real, permissioned testimonials only; disclose material relationships and explain the basis and typicality of quantified results. Prefer product proof and transparent methodology over “people like you” pressure, idealized before/after images, or shame. A systematic review links fitspiration exposure with body-image harms, while noting population and evidence limitations. ([Jerónimo and Carraça, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9676749/))
 - The verified numeric product listing (`id6756231078`) is now configured, reached through the `/app` interstitial. What remains is monitoring the destination and providing a useful unavailable-store recovery path.
@@ -160,7 +162,7 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 ### FAQ findability and disclosure
 
 - Keep all existing trust topics reachable in the document and use plain-language question headings that front-load the differentiating term. Category controls may filter or jump, but must not make unanswered categories effectively invisible to scanning, search, or keyboard users.
-- Implement each FAQ header as a real button inside an appropriate heading; expose `aria-expanded` and `aria-controls`, support Enter/Space, and keep every header in the normal Tab sequence. Use `region` selectively rather than turning many simultaneous panels into landmark noise. ([WAI-ARIA APG: Accordion Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/))
+- Implement each FAQ header as a real button inside an appropriate heading; expose `aria-expanded` and `aria-controls`, support Enter/Space, and keep every header in the normal Tab sequence. Use `region` selectively rather than turning many simultaneous panels into landmark noise. ([WAI-ARIA APG: Accordion Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/)) The current designs use native `<details>`/`<summary>`, which provides the expanded state and keyboard behaviour natively and keeps every answer in the document, as the contract's `faq-in-document` rule requires.
 - Preserve the trigger's focus when expanding/collapsing and do not auto-scroll in a way that disorients the user. Search, deep links, and browser find should reach relevant FAQ content; if filtering removes content from the DOM, provide a clear all-topics view.
 - Information scent begins in the question, not the answer. Replace generic category language where a user goal is clearer, front-load distinctive terms such as `camera`, `voice recording`, `AI mistakes`, `switch coaches`, `price`, and `App Store`, and put the direct answer in the first sentence. W3C guidance recommends short descriptive headings and the most relevant information first because headings form both a visual and assistive-technology outline. ([W3C: Writing for Web Accessibility](https://www.w3.org/WAI/tips/writing/), [W3C: Headings](https://www.w3.org/WAI/tutorials/page-structure/headings/))
 - FAQ is supporting evidence, not a disclosure vault. Material AI identity, camera/audio processing, safety, subscription, price, and availability facts must also appear at the relevant decision point. Give every question a stable anchor; opening a shared or search-result link should select the category, expand the answer, update the document title/URL when appropriate, and move focus only when user-initiated.
@@ -203,8 +205,8 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 4. Favor resilient layout primitives and content-driven breakpoints over device-specific pixel fixes.
 5. Preserve context and user input through loading, validation, errors, navigation, and retries whenever practical.
 6. Validate with keyboard-only interaction and representative narrow/wide viewports.
-7. Test journeys with realistic failure conditions: denied microphone permission, slow/failed voice connection, coach switching, FAQ category navigation, and unavailable/misconfigured download destination.
-8. Define observable product measures before declaring a flow improved: coach-selection completion, voice-start attempts, permission outcomes where privacy-safe, session-ready rate/time, fallback use, FAQ engagement/search success, App Store outbound clicks, and field performance. Do not infer comprehension or purchase from clicks alone.
+7. Test journeys with realistic failure conditions: a landing design whose chunk fails to load, a `#section` deep link, FAQ navigation, scrolling for a position with two download links on screen or none, and an unavailable or misconfigured download destination. (*The July list also had microphone, voice-connection and coach-switching failures, which applied to the deleted demo.*)
+8. Define observable product measures before declaring a flow improved, from what the site measures: page views, App Store handoffs (`store_click`, GA4 `app_store_handoff`), Clarity replay and heatmaps, and field performance. Do not infer comprehension or purchase from clicks alone, and never add a measurement that records an answer about the visitor.
 9. For AI or health-sensitive changes, create a trust-and-claims review that maps each promise to evidence, each anthropomorphic cue to a boundary, each failure to recovery, and each data request to a nearby explanation.
 10. For localized or inclusive changes, test with affected users or qualified reviewers; automated pseudo-localization and linting find breakage but cannot validate tone, cultural fit, or respectful representation.
 
@@ -215,7 +217,8 @@ Use the seven-branch conversion model in [`delirio-product-beliefs.md`](./deliri
 - Test the interface as a user experiences it: keyboard navigation, focus movement, accessible names/roles, validation, loading/error recovery, and responsive behavior exposed through component logic.
 - Prefer role-, label-, and text-based queries. Use test IDs only when no semantic query is appropriate.
 - Add integration tests for each important affected user journey, covering the successful path and at least the highest-impact failure or recovery path.
-- Voice integration coverage must include: pre-permission explanation, granted access, denied access without a prompt loop, ignored/pending permission with cancel/fallback, connecting timeout, reconnect/retry, mute/end state, coach switch, and stable status announcements. Mock browser media APIs by outcome; do not treat a resolved mock as proof that real browser permission UX works.
+- A landing design's `Page.test.tsx` must run the landing contract (`describeLandingContract`) and pass every rule without skips; it covers store links, conversions, no questions, section anchors, the skip link, headings, the header download link, `#coaches`, prices, the FAQ in the document, retired claims, image alternatives, and axe. Add design-specific tests beside it.
+- *(The voice and coach-selection coverage in the next three bullets applied to the deleted in-browser demo; it applies again only if that returns.)* Voice integration coverage must include: pre-permission explanation, granted access, denied access without a prompt loop, ignored/pending permission with cancel/fallback, connecting timeout, reconnect/retry, mute/end state, coach switch, and stable status announcements. Mock browser media APIs by outcome; do not treat a resolved mock as proof that real browser permission UX works.
 - Voice integration coverage must also model user barge-in, false interruption/background noise, silence, partial/final transcript replacement, stale TTS cancellation, a second utterance during processing, and recovery without duplicated coach turns. Measure and browser-test real timing separately; Jest fake timers cannot prove conversational quality.
 - Coach-selection coverage must verify parallel descriptions, explicit AI identity, active choice versus preview/default, keyboard/touch discovery of both coaches, order independence, preserved context, and destructive-switch confirmation during a live session.
 - FAQ integration coverage must verify native keyboard activation, expanded state and relationships, preserved focus, category/all-topic discoverability, and deep-link/search behavior when supported.

@@ -14,23 +14,19 @@
   // is still the landing URL.
   initAdTracking();
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // MICROSOFT CLARITY INITIALIZATION
-  // ═══════════════════════════════════════════════════════════════════════════
+  // Analytics, on every page and in every environment, `npm run dev` included.
   //
-  // NO API KEY REQUIRED. NO SUBSCRIPTION REQUIRED.
-  // Clarity is 100% free. It only needs a free public "Project ID".
+  // Clarity loads with the live project ID committed in
+  // src/modules/clarity/config.ts (unless VITE_CLARITY_PROJECT_ID overrides it),
+  // so local sessions are recorded in the production project too.
   //
-  // THE CLEAREST PLACE TO PUT THE ID:
-  //    src/modules/clarity/config.ts
+  // GA4 loads wherever the build has a measurement ID: VITE_GA4_MEASUREMENT_ID,
+  // or the Firebase web config's measurementId that vite.config.ts defines. In
+  // dev that config comes from the gitignored secrets/firebase.js when it
+  // exists, so GA4 loads locally whenever that file supplies a measurementId.
   //
-  //   Look for:
-  //     export const CLARITY_PROJECT_ID = '';
-  //
-  //   Paste your Project ID there.
-  //
-  // Alternative: set VITE_CLARITY_PROJECT_ID in .env.local or hosting dashboard.
-  //
+  // tagAcquisitionChannel labels the Clarity session with a coarse channel.
+  // See CLAUDE.md, "Ad conversion tracking".
   initClarity();
   initGoogleAnalytics();
   tagAcquisitionChannel();

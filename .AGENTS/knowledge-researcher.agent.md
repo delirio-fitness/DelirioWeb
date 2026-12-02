@@ -218,15 +218,15 @@ Do not include a source merely to make the list look extensive. Every listed ref
 
 ## Delirio context
 
-Delirio is an AI fitness-coaching iOS app. The website markets and demonstrates the relationship with Reed or Iris through live voice/text coaching, form-feedback concepts, FAQ content, comparisons, subscriptions, and App Store conversion.
+Delirio is an AI fitness-coaching iOS app. The website explains the relationship with Reed or Iris (voice-coached workouts, form feedback from short camera clips, keeping in touch between sessions), answers objections in its FAQ, states the subscription price, and hands visitors to the App Store. It runs no coaching demo and asks visitors nothing. `CLAUDE.md` at the repository root is the authority on how the site works; product facts live in `src/content/` and the claim boundaries in `docs/claims-ledger.md`.
 
 Research must preserve these product pillars unless the user explicitly changes them:
 
-- Coach selection between Reed and Iris.
-- Voice Sessions and their complete interaction states.
+- A fair introduction to both coaches, Reed and Iris. (Visitors choose in the app, not on the site.)
 - Existing FAQ subject matter and candid product boundaries.
 - Honest production pricing and App Store promotion.
-- Dark-first, spacious, simple product direction.
+- No form, input, or question on the site, for the privacy reasons in `CLAUDE.md`.
+- Spacious, simple presentation. (The July 2026 pillars also required an in-browser coach selection, live Voice Sessions, and a dark-first look; the owner removed the first two from the site, and the December 2026 redesign has three designs with their own looks, the default a light violet-and-cream one.)
 
 Use [Hims](https://www.hims.com/) only as one structural inspiration for simplicity and spacing. Never assume its choices are effective merely because the company uses them; look for independent evidence and Delirio-specific fit.
 
