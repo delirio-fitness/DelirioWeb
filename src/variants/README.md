@@ -20,7 +20,7 @@ design they arrived on for the rest of the tab, and any id not in that list (inc
    `<id>-page` (`sticker-page`). Every selector starts with `.<id>-page`; every class and keyframes
    name the design uses starts with `<id>-`; every `@font-face` family names the design
    (`"Sticker Grotesk"`). So two designs can never style each other, and neither can leak into the
-   legal pages, which stay on the global `design3.css`. No `:root`, `html` or `body` rules — set
+   legal pages, which have their own frame and stylesheet (`src/styles/legal.css`). No `:root`, `html` or `body` rules — set
    `scroll-margin-top` on your sections instead of `scroll-padding` on `html`.
 3. **No third-party requests.** No `@import`, no remote `url()`, no font CDN, no remote URL in the
    source at all: fonts are `woff2` files in the directory, and outbound links (social accounts) come
@@ -34,15 +34,14 @@ design they arrived on for the rest of the tab, and any id not in that list (inc
    - static assets (images, video, fonts) anywhere under `src/`, and `react`, `react-router-dom`,
      `lucide-react`.
 
-   Not `src/components/*` (the legal pages' and the shared store link's), not `src/config/*`, not `src/services/*`, not another
-   design.
+   Not `src/components/*` (the legal pages, and the store link `src/landing` re-exports), not
+   `src/config/*`, not `src/services/*`, not another design.
 5. **The design draws its own header, footer and FAQ.** Nothing visual is shared.
 
-Two global stylesheets load on every page, yours included, because the legal pages need them:
-`src/index.css` (Tailwind's preflight: headings at body size, no list bullets, zeroed margins) and
-`src/styles/design3.css` (`html { scroll-behavior: smooth; scroll-padding-top: 64px }` and zero
-margins on `html`, `body`, `#root`; everything else in it is under `.d3-*`). Style from that baseline
-rather than expecting browser defaults.
+Two global stylesheets load on every page, yours included: `src/index.css` (Tailwind's preflight:
+headings at body size, no list bullets, zeroed margins) and `src/styles/base.css`
+(`html { scroll-behavior: smooth; scroll-padding-top: 64px }` and zero margins on `html`, `body`,
+`#root`, and nothing else). Style from that baseline rather than expecting browser defaults.
 
 `rules.test.ts` checks rules 2–4 against the source of every design.
 

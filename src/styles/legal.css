@@ -1,36 +1,51 @@
 /*
- * Long-form documents: Terms, Privacy Policy, Support, Data Deletion.
+ * The long-form pages: Terms, Privacy Policy, Support, Data Deletion — their
+ * frame (`LandingLegalShell`: skip link, header, footer) and their prose.
  *
  * Self-contained on purpose. The pages used to be set with Tailwind utility
  * classes, but `src/index.css` is a pre-compiled Tailwind build that holds only
  * some of them (no `list-disc`, `pl-6`, `mt-8`, `text-blue-600`, …) and its
  * preflight strips list markers, so lists lost their bullets, headings lost
- * their spacing and links looked like body text. Nothing here depends on a
- * utility class or on a token from `design3.css`, so a redesign of either
- * cannot silently unset a legal page again.
+ * their spacing and links looked like body text. Later they borrowed the old
+ * landing page's header, footer and stylesheet. Nothing here depends on a
+ * utility class or on a landing design (`src/variants`), so changing which
+ * design is the default, or restyling one, cannot unset a legal page.
  *
- * Every selector starts at `.legal-page`, which gives it a higher specificity
- * than the `.d3-page h2` / `.d3-page a` / `.d3-page :focus-visible` rules in
- * design3.css. That matters because this file is imported by the shell, so it
- * lands *before* design3.css in the bundle and cannot win on order.
+ * Every selector starts at `.legal-page`. The violet is the app icon's and the
+ * favicon's (#6A3CCD), used lightly: the mark, the download link, the rule
+ * under the header, focus rings.
  */
 
-html:has(.legal-page) {
-  /* The legal header is sticky and up to 80px tall. */
-  scroll-padding-top: 96px;
+.legal-page {
+  --legal-bg: #f4f0e7;
+  --legal-surface: #fffdf8;
+  --legal-ink: #121211;
+  --legal-muted: #57544c;
+  --legal-rule: rgba(18, 18, 17, 0.14);
+  --legal-link: #1d4ed8;
+  --legal-link-hover: #1e3a8a;
+  --legal-violet: #6a3ccd;
+  --legal-violet-deep: #552fb0;
+  --legal-font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  background: var(--legal-bg);
+  color: var(--legal-ink);
+  font-family: var(--legal-font);
+  min-height: 100vh;
+  min-width: 320px;
 }
 
-/* The shell renders its own skip link (below). The header's points at
-   `/#main-content`, the landing page, which from here is a page load away. */
-.legal-page > a.d3-skip {
-  display: none;
+.legal-page *,
+.legal-page *::before,
+.legal-page *::after {
+  box-sizing: border-box;
 }
 
 .legal-page .legal-skip {
-  background: #f4f0e7;
+  background: var(--legal-ink);
   border-radius: 8px;
-  color: #121211;
-  font: 600 1rem/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #fff;
+  font: 600 1rem/1.2 var(--legal-font);
   left: 1rem;
   padding: 0.75rem 1rem;
   position: fixed;
@@ -43,18 +58,133 @@ html:has(.legal-page) {
   transform: none;
 }
 .legal-page .legal-skip:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--legal-violet);
   outline-offset: 2px;
 }
 
-.legal-page .legal-main {
-  --legal-bg: #f4f0e7;
-  --legal-ink: #121211;
-  --legal-muted: #57544c;
-  --legal-rule: rgba(18, 18, 17, 0.14);
-  --legal-link: #1d4ed8;
-  --legal-link-hover: #1e3a8a;
+/* ----------------------------------------------------------------- frame */
 
+.legal-page .legal-bar {
+  margin: 0 auto;
+  max-width: 68rem;
+  padding: 0 20px;
+}
+
+.legal-page .legal-header {
+  background: var(--legal-surface);
+  border-bottom: 3px solid var(--legal-violet);
+}
+.legal-page .legal-header .legal-bar {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  min-height: 64px;
+}
+
+.legal-page .legal-home {
+  align-items: center;
+  border-radius: 6px;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* The catalog's DELIRIO wordmark (src/assets/brand, 960x190, pinned in
+   .delirio-assets.lock), drawn as a mask so it takes the violet from here. */
+.legal-page .legal-wordmark {
+  aspect-ratio: 960 / 190;
+  background-color: var(--legal-violet);
+  display: block;
+  height: 22px;
+  -webkit-mask: url('../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+  mask: url('../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+}
+.legal-page .legal-wordmark--footer {
+  background-color: var(--legal-ink);
+  height: 18px;
+}
+@media (forced-colors: active) {
+  .legal-page .legal-wordmark {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+.legal-page .legal-download {
+  align-items: center;
+  background: var(--legal-violet);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.legal-page .legal-download:hover {
+  background: var(--legal-violet-deep);
+}
+
+.legal-page .legal-footer {
+  background: var(--legal-surface);
+  border-top: 1px solid var(--legal-rule);
+  color: var(--legal-muted);
+  font-size: 0.9375rem;
+  padding: 32px 0 40px;
+}
+.legal-page .legal-footer-inner {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.legal-page .legal-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0 0 0 -12px;
+  padding: 0;
+}
+.legal-page .legal-footer a {
+  align-items: center;
+  border-radius: 6px;
+  color: var(--legal-ink);
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0 12px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.legal-page .legal-footer a:hover {
+  color: var(--legal-violet-deep);
+  text-decoration-thickness: 2px;
+}
+.legal-page .legal-footer a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: none;
+}
+.legal-page .legal-footer p {
+  margin: 0;
+}
+/* Lines up with the link text above it, whose padding is the tap target. */
+.legal-page .legal-footer .legal-footer-contact {
+  margin-left: -12px;
+}
+
+.legal-page .legal-home:focus-visible,
+.legal-page .legal-download:focus-visible,
+.legal-page .legal-footer a:focus-visible {
+  outline: 3px solid var(--legal-violet);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------- prose */
+
+.legal-page .legal-main {
   background: var(--legal-bg);
   color: var(--legal-ink);
   padding: 40px 20px 72px;
@@ -67,7 +197,7 @@ html:has(.legal-page) {
 }
 
 .legal-page .legal-prose {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--legal-font);
   font-size: 1rem;
   line-height: 1.65;
   margin: 0 auto;
@@ -190,6 +320,20 @@ html:has(.legal-page) {
 }
 
 @media (min-width: 761px) {
+  .legal-page .legal-bar {
+    padding: 0 32px;
+  }
+  .legal-page .legal-header .legal-wordmark {
+    height: 24px;
+  }
+  .legal-page .legal-footer-inner {
+    align-items: center;
+    column-gap: 24px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .legal-page .legal-footer-copy {
+    grid-column: 1 / -1;
+  }
   .legal-page .legal-main {
     padding: 72px 32px 112px;
   }

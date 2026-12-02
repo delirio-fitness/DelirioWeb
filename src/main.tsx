@@ -6,7 +6,7 @@
   import { initClarity } from "./modules/clarity";
   import { initGoogleAnalytics } from "./modules/googleAnalytics";
   import "./index.css";
-  import "./styles/design3.css";
+  import "./styles/base.css";
 
   // Before render: the campaign has to be captured off the landing URL while it
   // is still the landing URL.

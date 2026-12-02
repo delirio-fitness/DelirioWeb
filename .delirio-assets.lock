@@ -543,6 +543,17 @@
         }
       ]
     },
+    "logo-brand_wordmark_black_v2": {
+      "version": 2,
+      "checksum": "sha256:b94e95e5bf643c2297877457dcef1ab0295dcaf779f63b35a6b8f106ac5343f6",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/brand/logo-brand_wordmark_black_v2.png",
+          "derived_by": "delirio-assets fetch --resize 960"
+        }
+      ]
+    },
     "screenshot_imessage-coach-thread_v1": {
       "version": 1,
       "checksum": "sha256:eccdc58a6a94662b1006183b2f559d48018e181c764be15034561bd3c52771d4",
