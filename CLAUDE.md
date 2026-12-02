@@ -399,7 +399,8 @@ Before reporting any code change as done:
    sticks for the tab, `?v=sticker` goes back) — exercise the change end-to-end, and check
    `playwright-cli console` for new errors or warnings. Typecheck and lint confirm code correctness;
    only the browser confirms feature correctness. If you cannot exercise the flow in a browser, say so
-   rather than claiming success.
+   rather than claiming success. On a machine without Google Chrome installed, `playwright-cli open`
+   needs `--browser chromium` (the owner's machine was one such on 2026-12-01).
 5. **Test mobile first.** Most real traffic lands on a phone. Check every UI change at a phone viewport;
    desktop alone is not enough. Add a tablet width if the change touches a breakpoint:
    ```
