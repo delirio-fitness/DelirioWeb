@@ -96,8 +96,9 @@ new id rather than reusing an old one.
 - **`src/variants/rules.test.ts`** checks the CSS, request and import rules against every design's
   source, and that no design names the App Store URL. Staying inside its own directory is on the
   author and the reviewer.
-- **`src/landing/`** is what designs share: `AppStoreLink`, `usePastHeroCta`, `headerCtaVisibility`,
-  and `LandingFrame`, which reports the page view and lands on `#section` for every design.
+- **`src/landing/`** is what designs share: `AppStoreLink`, `useAskOnScreen`, `usePastHeroCta`,
+  `headerCtaVisibility`, and `LandingFrame`, which reports the page view and lands on `#section` for
+  every design.
 - **`src/landing/contract.tsx`** is the suite each `Page.test.tsx` runs
   (`describeLandingContract('<id>', Page)`). Its rules cannot be skipped: a design that cannot pass one
   changes, the rule does not. Most rules in this file are enforced there, by the name given below.
@@ -159,15 +160,19 @@ and `/data-deletion` say so, because nothing here has deleted them.
 
 Each design has three store links: header, hero and closing section. **The page shows exactly one
 download ask at any scroll position, never two and never none**: the header's shows only while no part
-of the hero's or the closing section's is on screen. `screen` and `thread` combine `usePastHeroCta`
-with an in-view check on the closing ask; `sticker` measures the links' boxes against its header bar.
+of the hero's or the closing section's is on screen. All three designs decide that with
+`useAskOnScreen`, which measures the hero and closing links' boxes against the header bar's bottom edge
+on scroll, resize and page-height changes; scroll depth and intersection observers lag the layout and
+were what let two asks show at once. Fade the header link with `opacity` only: a transition on
+`visibility` keeps it visible beside the in-page ask for the length of the fade.
 
 The header link stays **mounted** and hides with `visibility`, because a `justify-content:
 space-between` header slides its nav sideways when a child unmounts. Since it stays in the DOM, it also
 carries `aria-hidden` and `tabIndex={-1}`, so no keyboard or screen-reader user reaches a control
 nobody can see. **Change one of the three and the other two change with it** — which is why they come
 only from `headerCtaVisibility`. The contract's `header-cta` checks them at the top and far down the
-page; the overlap with the closing ask is each design's own code, and only a browser shows it.
+page; that there is never a second ask or none in between is something only a browser shows, by
+sampling every 10 px of scroll at 390, 820 and 1440 wide and counting visible `[data-cta]` links.
 
 The legal pages differ: one download link, always visible, and the privacy policy's "a download link
 was chosen" depends on it going through `AppStoreLink`.
@@ -342,8 +347,10 @@ paste a replacement in; re-fetch, or re-derive and `pin`.
   (apple-touch-icon), `public/icon-512.png` (structured-data logo), `public/og-image.png` (social card)
   and the wordmark in `src/assets/brand/` are catalog-derived and pinned; `scripts/assets/` derives
   them. `public/faviocn.svg`, an older mark under a misspelt name, is pinned too.
-- The monogram inlined in `public/app.html` is a **hand copy** of the catalog mark, so the interstitial
-  paints without a second request. Nothing tracks it; update it by hand when the mark changes.
+- The monograms inlined in `public/app.html` and `public/404.html` are **hand copies** of the catalog
+  mark, so those static pages paint without a second request. Nothing tracks them; update both by hand
+  when the mark changes. `404.html` deliberately has no link to `/app`: it sits outside React and
+  cannot attach the conversion a store link must carry.
 
 ## Non-obvious things
 
@@ -379,7 +386,7 @@ npm run format        # prettier --write src
 npm test              # Jest + React Testing Library + jest-axe
 npm run test:watch
 npm run test:coverage
-npm run test:master   # scripts/test-master.sh; its `msw` suite names a test file that no longer exists
+npm run test:master   # scripts/test-master.sh <suite>: all, jest, ui, contracts, msw, unit, types, lint, build, seo, quality
 ```
 
 Jest covers behaviour, the contract and accessibility semantics. Layout, scrolling (the one-ask rule),

@@ -62,8 +62,9 @@ export interface HeaderCtaVisibility {
  * function.
  *
  * The hiding is an inline `visibility: hidden` so it holds whatever the design's
- * stylesheet says. Style the hidden state with `[aria-hidden='true']` (for a
- * fade, transition `opacity` and `visibility` there).
+ * stylesheet says. Style the hidden state with `[aria-hidden='true']`, and fade
+ * with `opacity` only: a transition on `visibility` keeps the link visible beside
+ * the in-page ask for the length of the fade, which is two asks at once.
  */
 export function headerCtaVisibility(visible: boolean): HeaderCtaVisibility {
   if (visible) return {};
