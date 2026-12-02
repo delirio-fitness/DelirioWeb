@@ -35,11 +35,12 @@ describe('landing switch', () => {
     expect(window.delirioLandingVariant).toBe(DEFAULT_LANDING_VARIANT);
   });
 
-  it.each([
-    ['sticker', /sticker design/i],
-    ['screen', /screen design/i],
-    ['thread', /thread design/i],
-  ] as const)('renders the %s design for ?v=%s, without showing the default first', async (variant, heading) => {
+  // A design is recognised by its root class (`<id>-page`, which the contract
+  // requires), never by its wording: the designs' copy is theirs to change.
+  const designRoot = (variant: string) => document.querySelector(`.${variant}-page`);
+  const designOnScreen = (variant: string) => waitFor(() => expect(designRoot(variant)).toBeInTheDocument());
+
+  it.each(['sticker', 'screen', 'thread'] as const)('renders the %s design for ?v=%s, without showing the default first', async (variant) => {
     window.history.replaceState({}, '', `/?v=${variant}`);
     render(<MemoryRouter><Landing /></MemoryRouter>);
 
@@ -47,8 +48,8 @@ describe('landing switch', () => {
     expect(root()).toHaveAttribute('data-landing-variant', variant);
     expect(document.querySelector('.d3-page')).not.toBeInTheDocument();
 
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-    expect(document.querySelector(`.${variant}-page`)).toBeInTheDocument();
+    await designOnScreen(variant);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(document.querySelector('.d3-page')).not.toBeInTheDocument();
     expect(window.delirioLandingVariant).toBe(variant);
   });
@@ -64,20 +65,20 @@ describe('landing switch', () => {
   it('keeps the design for the rest of the tab after the query string is gone', async () => {
     window.history.replaceState({}, '', '/?v=thread');
     const first = render(<MemoryRouter><Landing /></MemoryRouter>);
-    await screen.findByRole('heading', { level: 1, name: /thread design/i });
+    await designOnScreen('thread');
     first.unmount();
 
     // An internal navigation (to a legal page and back) drops the query string.
     window.history.replaceState({}, '', '/');
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(root()).toHaveAttribute('data-landing-variant', 'thread');
-    expect(await screen.findByRole('heading', { level: 1, name: /thread design/i })).toBeInTheDocument();
+    await designOnScreen('thread');
   });
 
   it('reports the page view with the assigned design once it is on screen', async () => {
     window.history.replaceState({}, '', '/?v=screen');
     render(<MemoryRouter><Landing /></MemoryRouter>);
-    await screen.findByRole('heading', { level: 1, name: /screen design/i });
+    await designOnScreen('screen');
 
     await waitFor(() => expect(info).toHaveBeenCalledWith('[delirio-ads] page_view', expect.objectContaining({ variant: 'screen' })));
   });
