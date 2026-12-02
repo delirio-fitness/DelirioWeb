@@ -7,11 +7,10 @@ Each directory here is one complete design of the landing page `/`, selected by 
 | `sticker` | Violet-and-cream, matching the App Store page's sticker look. **The default**, and what the build prerenders into `/`. |
 | `screen` | Dark like the app, led by real app screens, annotated with numbered pins. Opt-in. |
 | `thread` | The product told as a week of messages and calls with a coach. Opt-in. |
-| `classic` | The page that shipped before the redesign. Opt-in, and being deleted. |
 
 The ids are fixed in `src/config/experiment.ts`; `registry.ts` maps them to pages. A visitor keeps the
 design they arrived on for the rest of the tab, and any id not in that list (including the retired
-`a`, `b`, `c`) gets the default.
+`a`, `b`, `c` and `classic`, the page the redesigns replaced) gets the default.
 
 ## The rules
 
@@ -35,7 +34,7 @@ design they arrived on for the rest of the tab, and any id not in that list (inc
    - static assets (images, video, fonts) anywhere under `src/`, and `react`, `react-router-dom`,
      `lucide-react`.
 
-   Not `src/components/*` (that is `classic`'s), not `src/config/*`, not `src/services/*`, not another
+   Not `src/components/*` (the legal pages' and the shared store link's), not `src/config/*`, not `src/services/*`, not another
    design.
 5. **The design draws its own header, footer and FAQ.** Nothing visual is shared.
 
@@ -45,7 +44,7 @@ Two global stylesheets load on every page, yours included, because the legal pag
 margins on `html`, `body`, `#root`; everything else in it is under `.d3-*`). Style from that baseline
 rather than expecting browser defaults.
 
-`rules.test.ts` checks rules 2–4 against the source; `classic` is exempt because it predates them.
+`rules.test.ts` checks rules 2–4 against the source of every design.
 
 ## What a design must export
 
@@ -104,7 +103,7 @@ marking; any `jest-axe` violation; a root element without `<id>-page`. Add your 
 
 ## Previewing
 
-`npm run dev`, then `http://localhost:3000/?v=screen` (or `thread`, `classic`). The choice
+`npm run dev`, then `http://localhost:3000/?v=screen` (or `thread`). The choice
 sticks for the tab; `?v=sticker` goes back to the default. In a production build only the default is prerendered;
 another design appears after a brief blank while its chunk loads.
 

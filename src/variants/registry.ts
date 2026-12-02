@@ -18,7 +18,6 @@ import DefaultLandingPage from './sticker/Page';
  * cannot be split out; that note is expected.
  */
 const lazyPages: Record<LandingVariant, ComponentType> = {
-  classic: lazy(() => import('./classic/Page')),
   sticker: lazy(() => import('./sticker/Page')),
   screen: lazy(() => import('./screen/Page')),
   thread: lazy(() => import('./thread/Page')),

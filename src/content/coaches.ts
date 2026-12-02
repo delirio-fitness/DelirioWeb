@@ -1,5 +1,5 @@
-import irisAvatar from '../images/emojis/Iris/Iris_idle_return.png';
-import reedAvatar from '../images/emojis/Reed/Reed_idle_return.png';
+import irisAvatar from '../assets/kit/heads/iris-head-neutral-640.webp';
+import reedAvatar from '../assets/kit/heads/reed-head-neutral-640.webp';
 
 /**
  * Reed and Iris, characterised the way the app characterises them (the coach
@@ -20,7 +20,7 @@ export interface Coach {
   description: string;
   /** What the coach says in their own voice on the picker. */
   quote: string;
-  /** Square, transparent-background character art. */
+  /** Square, transparent-background character art: the coach's neutral head from the asset kit, 640 px. */
   avatar: string;
   /** Alt text for `avatar`. */
   avatarAlt: string;

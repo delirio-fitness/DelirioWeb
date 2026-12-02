@@ -110,9 +110,4 @@ describe('content layer', () => {
       expect(item.answer.length).toBeGreaterThan(0);
     }
   });
-
-  it('still exports the coach avatars under their original name', () => {
-    expect(content.coachProfiles.iris).toEqual(expect.objectContaining({ id: 'iris', name: 'Iris' }));
-    expect(content.coachProfiles.reed.avatar).toBe(content.coaches.reed.avatar);
-  });
 });

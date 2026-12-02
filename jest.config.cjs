@@ -1,7 +1,9 @@
 module.exports = {
   clearMocks: true,
   collectCoverageFrom: [
-    'src/components/landing/**/*.{ts,tsx}',
+    'src/components/**/*.{ts,tsx}',
+    'src/landing/**/*.{ts,tsx}',
+    'src/variants/**/*.{ts,tsx}',
     'src/hooks/**/*.{ts,tsx}',
     '!src/**/*.d.ts',
   ],

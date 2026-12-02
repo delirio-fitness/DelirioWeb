@@ -35,8 +35,8 @@ import { LandingFrame } from './LandingFrame';
 
 expect.extend(toHaveNoViolations);
 
-/** Rule names, for `skip`. */
-export type LandingContractRule =
+/** Rule names, printed in each test's title. */
+type LandingContractRule =
   | 'store-links'
   | 'conversions'
   | 'no-questions'
@@ -52,15 +52,6 @@ export type LandingContractRule =
   | 'images'
   | 'axe'
   | 'root-class';
-
-export interface LandingContractOptions {
-  /**
-   * Rules this page is excused from, each with the reason, which is printed in
-   * the test name. Only the `classic` page, which is being deleted, uses this.
-   * A new design that cannot pass a rule should change, not skip it.
-   */
-  skip?: Partial<Record<LandingContractRule, string>>;
-}
 
 /** The section ids `public/_redirects` and off-site links point at. */
 const SECTION_ANCHORS: readonly SectionId[] = ['product', 'how-it-works', 'coaches', 'pricing', 'faq'];
@@ -182,11 +173,7 @@ function beacons(info: jest.SpyInstance, trigger: string): Record<string, unknow
     .map(([, body]) => body as Record<string, unknown>);
 }
 
-export function describeLandingContract(
-  id: LandingVariant,
-  Page: ComponentType,
-  { skip = {} }: LandingContractOptions = {},
-): void {
+export function describeLandingContract(id: LandingVariant, Page: ComponentType): void {
   async function renderPage() {
     const result = render(
       <MemoryRouter initialEntries={['/']}>
@@ -198,10 +185,9 @@ export function describeLandingContract(
     return result;
   }
 
+  // No rule can be skipped: a design that cannot pass one changes, the rule does not.
   function rule(name: LandingContractRule, title: string, test: () => Promise<void>) {
-    const reason = skip[name];
-    if (reason) it.skip(`[${name}] ${title} — skipped for ${id}: ${reason}`, test);
-    else it(`[${name}] ${title}`, test);
+    it(`[${name}] ${title}`, test);
   }
 
   describe(`landing contract: ${id}`, () => {

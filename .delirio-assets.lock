@@ -191,17 +191,6 @@
         }
       ]
     },
-    "coach-iris_head-effect-idle-return_v2": {
-      "version": 2,
-      "checksum": "sha256:d4876d4540d75b69f3368ee5b036042678c73984b4db05899d95bc5b5fb6204f",
-      "fetched": "2026-09-06",
-      "copies": [
-        {
-          "path": "src/images/emojis/Iris/Iris_idle_return.png",
-          "derived_by": "sips -z 960 960"
-        }
-      ]
-    },
     "coach-iris_head-effect-listening-smile_v2": {
       "version": 2,
       "checksum": "sha256:6c5956f5a27539c8592f4c99076b5e27f91f42db5b9ab2c3da7660c33fcaf3ee",
@@ -450,17 +439,6 @@
         }
       ]
     },
-    "coach-reed_head-effect-idle-return_v2": {
-      "version": 2,
-      "checksum": "sha256:681c9073fcf27245571c9a9834f1bca9a56d285b473927dfac189bdd6aa17441",
-      "fetched": "2026-09-06",
-      "copies": [
-        {
-          "path": "src/images/emojis/Reed/Reed_idle_return.png",
-          "derived_by": "sips -z 960 960"
-        }
-      ]
-    },
     "coach-reed_head-effect-listening-smile_v2": {
       "version": 2,
       "checksum": "sha256:f4225b893ec47c0371b63fbae1957cdba513dacf93abcb2314d649cf36f55243",
@@ -577,9 +555,6 @@
         {
           "path": "src/assets/kit/captures/imessage-iris-800.webp",
           "derived_by": "cwebp -quiet -q 80 -m 6 -sharp_yuv -resize 800 0 MASTER -o OUT"
-        },
-        {
-          "path": "src/images/appScreenshots/coachIMessageThread.png"
         }
       ]
     },

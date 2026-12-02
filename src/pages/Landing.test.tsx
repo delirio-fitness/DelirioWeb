@@ -53,7 +53,7 @@ describe('landing switch', () => {
     expect(window.delirioLandingVariant).toBe(variant);
   });
 
-  it.each(['?v=a', '?v=b', '?v=c', '?v=nonsense'])('sends a stale or unknown %s to the default design', (search) => {
+  it.each(['?v=a', '?v=b', '?v=c', '?v=classic', '?v=nonsense'])('sends a stale or unknown %s to the default design', (search) => {
     window.history.replaceState({}, '', `/${search}`);
     render(<MemoryRouter><Landing /></MemoryRouter>);
 

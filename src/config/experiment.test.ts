@@ -20,7 +20,7 @@ describe('landing variant assignment', () => {
     expect(DEFAULT_LANDING_VARIANT).toBe('sticker');
   });
 
-  it.each(['classic', 'sticker', 'screen', 'thread'] as const)('assigns the design named by ?v=%s', (variant) => {
+  it.each(['sticker', 'screen', 'thread'] as const)('assigns the design named by ?v=%s', (variant) => {
     expect(resolveLandingVariant(`?v=${variant}`)).toBe(variant);
   });
 
@@ -48,14 +48,14 @@ describe('landing variant assignment', () => {
   });
 
   /**
-   * The cells were letters until the experiment moved to whole pages. Nothing
-   * ever ran on them, but a pasted link may still carry one, and it has to land
-   * on the default rather than on nothing — or on a stored design it would
-   * otherwise have overridden.
+   * The cells were letters until the experiment moved to whole pages, and
+   * `classic` was the page the redesign replaced. Nothing ever ran on them, but
+   * a pasted link may still carry one, and it has to land on the default rather
+   * than on nothing — or on a stored design it would otherwise have overridden.
    */
-  it.each(['a', 'b', 'c'])('sends a retired ?v=%s to the default rather than nowhere', (letter) => {
-    expect(isLandingVariant(letter)).toBe(false);
-    expect(resolveLandingVariant(`?v=${letter}`)).toBe(DEFAULT_LANDING_VARIANT);
+  it.each(['a', 'b', 'c', 'classic'])('sends a retired ?v=%s to the default rather than nowhere', (retired) => {
+    expect(isLandingVariant(retired)).toBe(false);
+    expect(resolveLandingVariant(`?v=${retired}`)).toBe(DEFAULT_LANDING_VARIANT);
   });
 
   it('ignores a stored value that is no longer a known design', () => {
@@ -83,10 +83,10 @@ describe('landing variant assignment', () => {
     expect(window.delirioLandingVariant).toBe('screen');
   });
 
-  it('recognises exactly the four designs', () => {
-    expect(LANDING_VARIANTS).toEqual(['classic', 'sticker', 'screen', 'thread']);
+  it('recognises exactly the three designs', () => {
+    expect(LANDING_VARIANTS).toEqual(['sticker', 'screen', 'thread']);
     expect(LANDING_VARIANTS.every(isLandingVariant)).toBe(true);
-    expect([undefined, null, '', 'a', 'b', 'c', 'Classic', 1].some(isLandingVariant)).toBe(false);
+    expect([undefined, null, '', 'a', 'b', 'c', 'classic', 'Sticker', 1].some(isLandingVariant)).toBe(false);
   });
 });
 
@@ -122,6 +122,7 @@ describe('landing pending head script', () => {
     ['?v=nonsense', null],
     ['', 'thread'],
     ['?v=classic', 'thread'],
+    ['?v=thread', 'screen'],
     ['?v=nonsense', 'screen'],
     ['', 'b'],
   ])('agrees with resolveLandingVariant for search %p and stored %p', (search, stored) => {

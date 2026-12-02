@@ -1,6 +1,6 @@
 /**
  * The rules of `src/variants` (see README.md), checked against the source of
- * every design except `classic`, which predates them and is being deleted.
+ * every design.
  *
  * - A design's CSS is scoped under its root class `.<id>-page`, every class and
  *   keyframe name it defines carries the `<id>-` prefix, and every font family
@@ -16,8 +16,7 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { LANDING_VARIANTS } from '../config/experiment';
 
 const SRC = resolve(__dirname, '..');
-const EXEMPT = new Set(['classic']);
-const DESIGNS = LANDING_VARIANTS.filter((id) => !EXEMPT.has(id));
+const DESIGNS = LANDING_VARIANTS;
 
 const ASSET_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.woff', '.woff2', '.ttf', '.otf']);
 const PACKAGES = new Set(['react', 'react-router-dom', 'lucide-react']);
@@ -188,7 +187,7 @@ describe('src/variants rules', () => {
       ['AppStoreLink by its own path', "import { AppStoreLink } from '../../components/landing/AppStoreLink';", /components\/landing\/AppStoreLink/],
       ['the conversion service', "import { recordQualifiedAction } from '../../services/conversionEvents';", /services\/conversionEvents/],
       ['another design', "import Other from '../screen/Page';", /another design/],
-      ['the classic page’s sections', "export { HeroFocus } from '../../components/landing/HeroFocus';", /HeroFocus/],
+      ['a shared component', "export { LandingFooter } from '../../components/landing/LandingFooter';", /components\/landing\/LandingFooter/],
       ['an unlisted package', "import gsap from 'gsap';", /package "gsap"/],
       ['the contract outside a test', "import { describeLandingContract } from '../../landing/contract';", /landing\/contract/],
       ['the Apple URL', "const url = 'https://apps.apple.com/app/id1';", /App Store URL/],
@@ -203,7 +202,7 @@ describe('src/variants rules', () => {
         "import { pricing } from '../../content';",
         "import { AppStoreLink, usePastHeroCta } from '../../landing';",
         "import { reedStanding, srcSet } from '../../assets/kit';",
-        "import hero from '../../images/appScreenshots/workoutPlan.png';",
+        "import hero from '../../images/hero.png';",
         "import { Hero } from './Hero';",
         "import './sticker.css';",
         '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" />',
