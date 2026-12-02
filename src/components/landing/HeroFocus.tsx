@@ -1,8 +1,13 @@
 import heroImage from '../../assets/images/hero/supplied/park-dumbbell-curl/v1/image.jpg';
-import heroText from '../../content/heroText.json';
+import { calls, freeWeek, positioning } from '../../content';
+import heroText from './heroText.json';
 import { AppStoreLink } from './AppStoreLink';
+import { heroCapabilityLine } from './heroCapabilityLine';
 
-const content = heroText.heroTextFocus;
+// Words from `src/content`; only the uppercase line breaks of the headline are
+// this layout's own, in `heroText.json`.
+const layout = heroText.heroTextFocus;
+const reassurance = `${positioning.availability} ${freeWeek.headline} ${freeWeek.terms}`;
 
 /**
  * The shipped hero — cell B, and what an untagged visit gets: one centred column,
@@ -17,11 +22,11 @@ export function HeroFocus() {
       <img className="d3-hero-image" src={heroImage} alt="" aria-hidden="true" decoding="sync" fetchPriority="high" />
       <div className="d3-hero-focus-scrim" aria-hidden="true" />
       <div className="d3-hero-focus-content">
-        <p className="d3-hero-focus-capabilities">{content.capabilities}</p>
+        <p className="d3-hero-focus-capabilities">{heroCapabilityLine}</p>
         <h1 id="hero-focus-title">
-          <span className="d3-visually-hidden">{content.heading.accessibleText}</span>
+          <span className="d3-visually-hidden">{positioning.headlines.withoutThePlanning}</span>
           <span aria-hidden="true">
-            {content.heading.lines.map((line, index) => (
+            {layout.heading.lines.map((line, index) => (
               <span key={line}>
                 {index > 0 && <br />}
                 {line}
@@ -29,11 +34,11 @@ export function HeroFocus() {
             ))}
           </span>
         </h1>
-        <p className="d3-hero-focus-support">{content.support}</p>
+        <p className="d3-hero-focus-support">{positioning.summary}</p>
         <AppStoreLink className="d3-hero-focus-action">
-          {content.cta.label}
+          {calls.download.toUpperCase()}
         </AppStoreLink>
-        <p className="d3-hero-focus-reassurance">{content.reassurance}</p>
+        <p className="d3-hero-focus-reassurance">{reassurance}</p>
       </div>
     </section>
   );

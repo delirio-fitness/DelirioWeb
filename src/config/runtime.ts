@@ -1,5 +1,8 @@
 export const IS_DEV = import.meta.env.DEV;
 
+/** Optional override for where download CTAs point; `config/product` defaults it to `/app`. */
+export const APP_STORE_URL_OVERRIDE: string | undefined = import.meta.env.VITE_APP_STORE_URL;
+
 /** Optional GA4 override; `ga4MeasurementId` falls back to the Firebase config's measurementId. */
 export const GA4_MEASUREMENT_ID_OVERRIDE = (import.meta.env as Record<string, string | undefined>)
   .VITE_GA4_MEASUREMENT_ID;

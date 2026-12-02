@@ -4457,3 +4457,38 @@ body,
   font-size: calc(0.9rem + 0.18vw);
   font-weight: 600;
 }
+
+/* Pricing: the free week leads the intro; Delirio Plus terms close it. */
+.d3-pricing-intro > p + p:not(.d3-pricing-contact) {
+  margin-top: 0.75em;
+}
+.d3-pricing-intro > .d3-pricing-lead {
+  color: var(--paper);
+  font-weight: 700;
+}
+.d3-pricing-intro > .d3-pricing-terms {
+  color: #969187;
+  font-size: var(--type-small);
+}
+/* The standard rate is a plain sentence beside the founding price, never a strikethrough. */
+.d3-plan > small.d3-plan-standard {
+  color: var(--paper);
+  margin-top: 18px;
+}
+.d3-faq-answer-link a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* The capability line names four things; balance its wrap so no word is left alone. */
+.d3-page .d3-hero-focus-capabilities,
+.d3-hero-capabilities {
+  text-wrap: balance;
+}
+/* These rules use the `font:` shorthand with 'Exo 2' and no fallback, so with the
+   font not loaded they fell back to serif; the rate sentences need to read cleanly. */
+.d3-plan > strong,
+.d3-plan > small,
+.d3-effective {
+  font-family: 'Exo 2', sans-serif;
+}

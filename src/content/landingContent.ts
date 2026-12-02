@@ -1,7 +1,6 @@
-import irisAvatar from '../images/emojis/Iris/Iris_idle_return.png';
-import reedAvatar from '../images/emojis/Reed/Reed_idle_return.png';
+import { coaches, type CoachId } from './coaches';
 
-export type CoachId = 'reed' | 'iris';
+export type { CoachId } from './coaches';
 
 export interface CoachProfile {
   id: CoachId;
@@ -9,16 +8,12 @@ export interface CoachProfile {
   avatar: string;
 }
 
-/** Shared coach identity used by the session studio and confirmation dialog. */
+/**
+ * Coach identity and avatar, kept under its original name for existing
+ * importers. The full coach content (taglines, descriptions, quotes) lives in
+ * `./coaches`; prefer `coaches` from there in new code.
+ */
 export const coachProfiles: Record<CoachId, CoachProfile> = {
-  reed: {
-    id: 'reed',
-    name: 'Reed',
-    avatar: reedAvatar,
-  },
-  iris: {
-    id: 'iris',
-    name: 'Iris',
-    avatar: irisAvatar,
-  },
+  reed: { id: 'reed', name: coaches.reed.name, avatar: coaches.reed.avatar },
+  iris: { id: 'iris', name: coaches.iris.name, avatar: coaches.iris.avatar },
 };

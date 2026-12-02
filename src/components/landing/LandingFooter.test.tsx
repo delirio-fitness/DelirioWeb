@@ -24,7 +24,7 @@ describe('LandingFooter', () => {
 
     expect(screen.getByRole('link', { name: /download delirio on the app store/i }))
       .toHaveAttribute('href', '/app');
-    expect(screen.getByRole('link', { name: 'Plans' }))
+    expect(screen.getByRole('link', { name: 'Pricing' }))
       .toHaveAttribute('href', `${sectionPrefix}#pricing`);
   });
 
@@ -34,5 +34,12 @@ describe('LandingFooter', () => {
     expect(screen.queryByRole('textbox', { name: /email address/i })).not.toBeInTheDocument();
     // The opt-out line went with the list it was the only way off.
     expect(document.querySelector('.d3-footer-optout')).toBeNull();
+  });
+
+  /** SMS is switched off in the product; the footer used to promise it. */
+  it('names no retired channel', () => {
+    render(<MemoryRouter><LandingFooter /></MemoryRouter>);
+
+    expect(document.querySelector('.d3-footer')).not.toHaveTextContent(/\bsms\b|whatsapp/i);
   });
 });

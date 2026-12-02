@@ -63,8 +63,8 @@ describe('HeroExperiment', () => {
     expect(screen.getByRole('heading', { name: /your energy shifts.*your coach adapts.*get fit.*stay fit.*keep going/i })).toBeInTheDocument();
     expect(screen.getAllByText(/^YOU$/)).toHaveLength(1);
     expect(screen.getByText('SEE HOW DELIRIO CAN HELP YOU')).toBeInTheDocument();
-    expect(screen.getByText('ADAPTIVE PLANS / LIVE GUIDANCE / CHECK-INS / CONTINUITY')).toBeInTheDocument();
-    expect(screen.getByLabelText(/context updated.*next step ready/i)).toBeInTheDocument();
+    expect(screen.getByText('YOUR PLAN / VOICE COACHING / FORM CHECKS / TEXTS AND CALLS')).toBeInTheDocument();
+    expect(screen.getByLabelText(/plan updated.*next workout ready/i)).toBeInTheDocument();
   });
 
   it('sends the default hero to the App Store', async () => {
@@ -115,11 +115,14 @@ describe('HeroExperiment', () => {
       const { container } = render(<HeroExperiment variant="b" />);
       expect(screen.getByRole('heading')).toHaveAttribute('id', 'hero-focus-title');
       expect(screen.getByRole('heading', { name: /get fit and stay fit without the planning/i })).toBeInTheDocument();
-      expect(screen.getByText(/on iphone/i)).toBeInTheDocument();
+      // The free week in the app's own words, and nothing that would make it an App Store trial.
+      const reassurance = screen.getByText(/on iphone/i);
+      expect(reassurance).toHaveTextContent('Your first week is on us. Free for 7 days. No payment collected.');
+      expect(reassurance).not.toHaveTextContent(/trial|card|cancel/i);
 
       await user.click(screen.getByRole('link', { name: 'DOWNLOAD THE APP' }));
       expect(recordQualifiedAction).toHaveBeenCalledWith('store_click');
-      expect(screen.getByText('ADAPTIVE PLANS / LIVE GUIDANCE / CHECK-INS / CONTINUITY')).toBeInTheDocument();
+      expect(screen.getByText('YOUR PLAN / VOICE COACHING / FORM CHECKS / TEXTS AND CALLS')).toBeInTheDocument();
       // Copy and CTA only: a product screenshot would pull attention off the button.
       expect(container.querySelector('.d3-iphone-frame')).not.toBeInTheDocument();
     });
