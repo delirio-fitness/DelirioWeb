@@ -10,11 +10,12 @@ const layout = heroText.heroTextFocus;
 const reassurance = `${positioning.availability} ${freeWeek.headline} ${freeWeek.terms}`;
 
 /**
- * The shipped hero — cell B, and what an untagged visit gets: one centred column,
- * short copy, and a single oversized download button. Nothing competes with it —
- * no typewriter, no product screenshot. It was cell C of the acquisition
- * experiment, then cell B, and is now simply the page; `HeroV3`, the explanatory
- * hero it was drawn against, is the opt-in cell at `?v=a`.
+ * The `classic` page's hero: one centred column, short copy, and a single
+ * oversized download button. Nothing competes with it — no typewriter, no
+ * product screenshot. It was cell B of the old hero experiment; the other cell
+ * (`HeroV3`, `?v=a`) and the `?hero=` design-review compositions were deleted
+ * when the experiment moved to whole pages (`src/variants`), so this is the
+ * only hero the page has.
  */
 export function HeroFocus() {
   return (

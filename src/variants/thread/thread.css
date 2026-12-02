@@ -1,0 +1,50 @@
+/* Placeholder styles for the `thread` design. Every selector starts with the
+   root class `.thread-page`, and every class and keyframe name with
+   `thread-` (enforced by src/variants/rules.test.ts). */
+.thread-page {
+  background: #fff;
+  color: #111;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 0 16px 48px;
+}
+.thread-page .thread-skip {
+  left: 16px;
+  position: absolute;
+  top: -100px;
+}
+.thread-page .thread-skip:focus {
+  top: 16px;
+}
+.thread-page .thread-header {
+  align-items: center;
+  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+}
+.thread-page .thread-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.thread-page .thread-header-cta,
+.thread-page .thread-cta {
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.thread-page .thread-header-cta[aria-hidden='true'] {
+  opacity: 0;
+}
+.thread-page section {
+  scroll-margin-top: 72px;
+}

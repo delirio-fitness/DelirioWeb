@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { appStoreCampaignToken } from '../../config/appStoreCampaigns';
 import { APP_STORE_URL } from '../../config/product';
 import { recordAppStoreHandoff } from '../../modules/googleAnalytics';
@@ -36,6 +36,7 @@ export function AppStoreLink({
   className = '',
   label,
   tabIndex,
+  style,
   'aria-hidden': ariaHidden,
 }: {
   children: ReactNode;
@@ -43,6 +44,8 @@ export function AppStoreLink({
   /** Accessible name, when the visible content is artwork rather than words. */
   label?: string;
   tabIndex?: number;
+  /** For the header link's hidden state; see `headerCtaVisibility` in `src/landing`. */
+  style?: CSSProperties;
   'aria-hidden'?: boolean;
 }) {
   // The landing is prerendered without a browser URL. Resolve the first-touch
@@ -76,6 +79,7 @@ export function AppStoreLink({
         recordQualifiedAction('store_click');
       }}
       rel="noopener noreferrer"
+      style={style}
       tabIndex={tabIndex}
       target="_blank"
     >

@@ -37,7 +37,7 @@ export const positioning = {
   headlines: {
     /** The shipped hero. */
     withoutThePlanning: 'Get fit and stay fit without the planning.',
-    /** The opt-in hero (`?v=a`). Its last clause is animated on the page. */
+    /** Written for the retired `?v=a` hero (`HeroV3`, deleted); unused on the page now. */
     coachAdapts: 'Your energy shifts. Your coach adapts, so you can get fit, stay fit, and keep going.',
     /** The download section that closes every page. */
     readyWhenYouAre: 'Your coach. Ready when you are.',

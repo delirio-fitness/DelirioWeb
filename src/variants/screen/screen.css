@@ -1,0 +1,50 @@
+/* Placeholder styles for the `screen` design. Every selector starts with the
+   root class `.screen-page`, and every class and keyframe name with
+   `screen-` (enforced by src/variants/rules.test.ts). */
+.screen-page {
+  background: #fff;
+  color: #111;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 0 16px 48px;
+}
+.screen-page .screen-skip {
+  left: 16px;
+  position: absolute;
+  top: -100px;
+}
+.screen-page .screen-skip:focus {
+  top: 16px;
+}
+.screen-page .screen-header {
+  align-items: center;
+  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+}
+.screen-page .screen-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.screen-page .screen-header-cta,
+.screen-page .screen-cta {
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.screen-page .screen-header-cta[aria-hidden='true'] {
+  opacity: 0;
+}
+.screen-page section {
+  scroll-margin-top: 72px;
+}

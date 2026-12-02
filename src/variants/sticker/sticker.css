@@ -1,0 +1,50 @@
+/* Placeholder styles for the `sticker` design. Every selector starts with the
+   root class `.sticker-page`, and every class and keyframe name with
+   `sticker-` (enforced by src/variants/rules.test.ts). */
+.sticker-page {
+  background: #fff;
+  color: #111;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 0 16px 48px;
+}
+.sticker-page .sticker-skip {
+  left: 16px;
+  position: absolute;
+  top: -100px;
+}
+.sticker-page .sticker-skip:focus {
+  top: 16px;
+}
+.sticker-page .sticker-header {
+  align-items: center;
+  background: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+}
+.sticker-page .sticker-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sticker-page .sticker-header-cta,
+.sticker-page .sticker-cta {
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.sticker-page .sticker-header-cta[aria-hidden='true'] {
+  opacity: 0;
+}
+.sticker-page section {
+  scroll-margin-top: 72px;
+}

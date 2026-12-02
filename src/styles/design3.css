@@ -195,9 +195,9 @@ body,
   color: #121211 !important;
   cursor: pointer;
   display: flex;
-  /* Hides with `visibility` until the hero's own CTA scrolls away — see
-     `.is-hidden` below, and `Landing.tsx` for the two attributes that go
-     with it. */
+  /* Hides with `visibility` until the hero's own CTA scrolls away — see the
+     `[aria-hidden='true']` rule below, and `headerCtaVisibility` in
+     `src/landing` for the props that go with it. */
   font-family: inherit;
   height: auto;
   justify-content: center;
@@ -217,8 +217,9 @@ body,
 /* Hidden rather than unmounted: the header is `space-between`, so removing the
    button outright would slide the nav and the menu across as it comes and goes.
    `visibility` also takes it out of the tab order, which `opacity` alone would
-   not. */
-.d3-header-cta.is-hidden {
+   not. `headerCtaVisibility` sets `visibility: hidden` inline with the
+   attribute; this rule adds the fade. */
+.d3-header-cta[aria-hidden='true'] {
   opacity: 0;
   transition:
     opacity 200ms ease,
@@ -251,11 +252,6 @@ body,
   isolation: isolate;
   position: relative;
 }
-.d3-hero.d3-hero--v3 {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-}
 .d3-hero::after {
   background: linear-gradient(
     180deg,
@@ -273,14 +269,6 @@ body,
   right: 0;
   z-index: 1;
 }
-.d3-hero-video {
-  height: 100%;
-  inset: 0;
-  object-fit: cover;
-  position: absolute;
-  width: 100%;
-  z-index: -1;
-}
 .d3-hero-image {
   height: 100%;
   inset: 0;
@@ -295,59 +283,12 @@ body,
    top-up of one baked into the image, which is why it runs heavier and further right than a
    scrim over a dark photo would. The second, vertical pass only knocks down the blown-out sky
    along the top so the kicker and the transparent header stay legible. */
-.d3-hero-contrast {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.86) 0%,
-      rgba(0, 0, 0, 0.76) 38%,
-      rgba(0, 0, 0, 0.42) 70%,
-      rgba(0, 0, 0, 0.18) 100%
-    ),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 34%);
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  z-index: 0;
-}
-.d3-hero-content {
-  display: flex;
-  flex-direction: column;
-  gap: calc(2rem + 2.5vh);
-  left: clamp(48px, 6.25vw, 90px);
-  position: absolute;
-  right: clamp(48px, 6.25vw, 90px);
-  top: 25vh;
-  z-index: 2;
-}
-.d3-hero-copy {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: calc(1rem + 0.8vw);
-  max-width: calc(45rem + 10vw);
-  text-align: left;
-  width: 100%;
-}
 .d3-hero h1 {
   font-size: calc(2.25rem + 2.75vw);
   letter-spacing: -0.035em;
   line-height: 0.99;
   margin: 0;
   text-wrap: balance;
-}
-.d3-hero-heading-line {
-  align-items: baseline;
-  column-gap: 0.18em;
-  display: flex;
-  max-width: 100%;
-  width: max-content;
-}
-.d3-hero-heading-lead {
-  color: inherit;
-}
-.d3-hero-heading-copy {
-  min-width: 0;
 }
 .d3-visually-hidden {
   height: 1px;
@@ -360,198 +301,8 @@ body,
   clip: rect(0 0 0 0);
   clip-path: inset(50%);
 }
-.d3-hero-typewriter {
-  color: var(--accent-soft);
-  display: inline-block;
-  min-width: 9ch;
-  white-space: nowrap;
-}
-.d3-hero-typewriter::after {
-  animation: d3-typewriter-cursor 850ms steps(1, end) infinite;
-  color: #c8d8c0;
-  content: '|';
-  display: inline-block;
-  font-weight: 400;
-  margin-left: 0.04em;
-  transform: translateY(-0.04em);
-}
-@keyframes d3-typewriter-cursor {
-  0%,
-  48% {
-    opacity: 1;
-  }
-  49%,
-  100% {
-    opacity: 0;
-  }
-}
-.d3-page .d3-hero-support {
-  font-size: calc(0.75rem + 0.35vw);
-  line-height: 1.45;
-  margin: 0;
-  max-width: calc(28rem + 10vw);
-}
-.d3-page .d3-hero--v3 .d3-hero-copy h1 + .d3-hero-support {
-  margin-top: calc(0.5rem + 0.5vh);
-}
-.d3-page .d3-hero--v3 h1 {
-  font-weight: 700;
-}
-.d3-hero-action-group {
-  align-items: flex-start;
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: calc(1rem + 1.5vh);
-}
-.d3-hero-actions {
-  align-items: stretch;
-  display: flex;
-  gap: 14px;
-}
-.d3-hero-action {
-  align-items: center;
-  background: #f4f0e7;
-  border: 0;
-  border-radius: var(--radius-md);
-  color: #0b0b0b !important;
-  cursor: pointer;
-  display: inline-flex;
-  /* An <a> to the App Store, so `inline-flex` and `text-decoration: none`
-     above are load-bearing rather than tidying. */
-  font-family: inherit;
-  font-size: calc(0.95rem + 0.25vw);
-  font-weight: 800;
-  gap: 26px;
-  justify-content: center;
-  letter-spacing: 0.08em;
-  margin: 0;
-  min-height: 70px;
-  min-width: 280px;
-  padding: 0 15px 0 31px;
-  text-decoration: none;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
-}
-.d3-hero-action:hover {
-  background: #000;
-  color: #f4f0e7 !important;
-  transform: translateY(-2px);
-}
-.d3-hero-action:focus-visible {
-  outline: 3px solid #f4f0e7;
-  outline-offset: 5px;
-}
-.d3-hero-action span {
-  align-items: center;
-  background: #0b0b0b;
-  border-radius: var(--radius-sm);
-  color: #f4f0e7;
-  display: flex;
-  font-size: 20px;
-  height: 42px;
-  justify-content: center;
-  line-height: 1;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
-  width: 42px;
-}
-.d3-hero-action:hover span {
-  background: #f4f0e7;
-  color: #0b0b0b;
-  transform: translateX(3px);
-}
-.d3-hero-capabilities {
-  font-size: 12px;
-  font-weight: 700;
-  margin: 0;
-  white-space: nowrap;
-}
-.d3-hero-invitation,
-.d3-hero-action-index {
-  color: rgba(244, 240, 231, 0.76);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  margin: 0;
-}
 
 /* Saved hero experiments. V2 is the production default. */
-.d3-hero--v2 .d3-hero-content {
-  bottom: auto;
-  gap: calc(2rem + 2.5vh);
-}
-.d3-hero--v2 .d3-hero-action-group {
-  align-items: flex-start;
-  align-self: flex-start;
-  margin-top: calc(1rem + 1.25vh);
-}
-.d3-hero--v2 .d3-hero-invitation {
-  color: #f4f0e7;
-}
-.d3-hero--v2 .d3-hero-action {
-  padding: 0 31px 0 15px;
-}
-.d3-hero--v3 .d3-hero-action {
-  background: #f4f0e7;
-  border: 1px solid transparent;
-  isolation: isolate;
-  overflow: hidden;
-  position: relative;
-  transform: none;
-}
-.d3-hero--v3 .d3-hero-action::before {
-  background: #0b0b0b;
-  content: '';
-  inset: 0;
-  position: absolute;
-  transform: translateX(-101%);
-  transition: transform 420ms cubic-bezier(0.76, 0, 0.24, 1);
-  z-index: 0;
-}
-.d3-hero--v3 .d3-hero-action-arrow,
-.d3-hero--v3 .d3-hero-action-label {
-  color: #fff;
-  mix-blend-mode: difference;
-  position: relative;
-  z-index: 1;
-}
-.d3-hero--v3 .d3-hero-action-label {
-  font: inherit;
-}
-.d3-hero--v3 .d3-hero-action .d3-hero-action-arrow {
-  background: transparent;
-  transform: none;
-}
-.d3-hero--v3 .d3-hero-action-arrow svg {
-  display: block;
-  height: 28px;
-  width: 28px;
-}
-.d3-hero--v3 .d3-hero-action:hover,
-.d3-hero--v3 .d3-hero-action:focus-visible,
-.d3-hero--v3 .d3-hero-action:active {
-  background: #f4f0e7;
-  border-color: #fff;
-  color: #fff !important;
-  transform: none;
-}
-.d3-hero--v3 .d3-hero-action:hover::before,
-.d3-hero--v3 .d3-hero-action:focus-visible::before,
-.d3-hero--v3 .d3-hero-action:active::before {
-  transform: translateX(0);
-}
-.d3-hero--v3 .d3-hero-action:hover .d3-hero-action-arrow,
-.d3-hero--v3 .d3-hero-action:focus-visible .d3-hero-action-arrow,
-.d3-hero--v3 .d3-hero-action:active .d3-hero-action-arrow {
-  background: transparent;
-  color: #fff;
-  transform: none;
-}
 /* Cell C of the ad experiment: one centred column ending in a single loud CTA. */
 .d3-hero.d3-hero--focus {
   align-items: center;
@@ -653,200 +404,6 @@ body,
   font-size: clamp(11px, 0.55rem + 0.25vw, 14px);
   letter-spacing: 0.04em;
   margin: 0;
-}
-.d3-hero-tactical {
-  color: #f4f0e7;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 50%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 50%, transparent 100%);
-  position: absolute;
-  right: clamp(6px, 1vw, 16px);
-  top: 16%;
-  width: clamp(300px, 23vw, 360px);
-  z-index: 2;
-}
-.d3-hero-tactical::before {
-  background: linear-gradient(
-    180deg,
-    rgba(244, 240, 231, 0),
-    rgba(244, 240, 231, 0.5) 18%,
-    rgba(244, 240, 231, 0.28) 82%,
-    rgba(244, 240, 231, 0)
-  );
-  bottom: 0;
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 2px;
-}
-.d3-hero-tactical::after {
-  background: #d5e5ce;
-  box-shadow: 0 0 14px rgba(200, 216, 192, 0.48);
-  content: '';
-  height: 72px;
-  position: absolute;
-  right: -1px;
-  top: 22px;
-  width: 4px;
-}
-.d3-hero-tactical > div {
-  align-items: center;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: 1fr auto;
-  min-height: 128px;
-  padding: 24px 28px 24px 0;
-  position: relative;
-}
-.d3-hero-tactical > div::before {
-  background: rgba(244, 240, 231, 0.42);
-  content: '';
-  height: 1px;
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: 12px;
-}
-.d3-hero-tactical > div:not(:last-child)::after {
-  background: linear-gradient(90deg, rgba(244, 240, 231, 0), rgba(244, 240, 231, 0.16));
-  bottom: 0;
-  content: '';
-  height: 1px;
-  left: 0;
-  position: absolute;
-  right: 28px;
-}
-.d3-hero-tactical span {
-  align-self: start;
-  color: rgba(244, 240, 231, 0.72);
-  font-size: 11px;
-  font-weight: 800;
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  letter-spacing: 0.12em;
-  text-align: right;
-}
-.d3-hero-tactical strong {
-  align-self: center;
-  color: #fff;
-  font:
-    600 36px/1 'Exo 2',
-    sans-serif;
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  letter-spacing: -0.035em;
-}
-.d3-hero-tactical small {
-  color: rgba(244, 240, 231, 0.64);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  margin-left: 4px;
-}
-.d3-hero-scoreboard {
-  background: transparent;
-  border-top: 0;
-  color: #f4f0e7;
-  display: grid;
-  grid-template-columns: 1.05fr 1.35fr 1fr 1fr;
-  left: 50%;
-  min-height: 142px;
-  position: absolute;
-  top: calc(100vh - 240px);
-  transform: translateX(-50%);
-  width: calc(50% - clamp(48px, 6.25vw, 90px));
-  z-index: 2;
-}
-.d3-hero-scoreboard > div {
-  background: transparent;
-  border-bottom: 0;
-  border-right: 1px solid rgba(244, 240, 231, 0.16);
-  display: flex;
-  flex-direction: column;
-  padding: 22px 26px;
-  position: relative;
-}
-.d3-hero-scoreboard > div:last-child {
-  border-right: 0;
-}
-.d3-hero-scoreboard span {
-  color: rgba(244, 240, 231, 0.68);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-}
-.d3-hero-scoreboard strong {
-  color: #fff;
-  font:
-    600 40px/1 'Exo 2',
-    sans-serif;
-  margin-top: auto;
-}
-.d3-hero-scoreboard > div:not(.d3-hero-scoreboard__state) strong {
-  align-self: center;
-  text-align: center;
-  width: 100%;
-}
-.d3-hero-scoreboard small {
-  color: rgba(244, 240, 231, 0.68);
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  margin-left: 5px;
-}
-.d3-hero-scoreboard__state strong {
-  font-size: 26px;
-}
-.d3-hero-scoreboard__state em {
-  color: #c8d8c0;
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  margin-top: 8px;
-}
-.d3-hero-scoreboard__form strong {
-  font-size: 54px;
-}
-.d3-hero-coaching-signal {
-  align-items: center;
-  bottom: clamp(48px, 8vh, 88px);
-  color: #f4f0e7;
-  display: grid;
-  gap: 5px 12px;
-  grid-template-columns: auto 1fr;
-  margin: 0;
-  position: absolute;
-  right: clamp(48px, 6.25vw, 90px);
-  z-index: 2;
-}
-.d3-hero-coaching-signal span {
-  background: #c8d8c0;
-  grid-row: 1/3;
-  height: 100%;
-  min-height: 38px;
-  width: 3px;
-}
-.d3-hero-coaching-signal small {
-  color: rgba(244, 240, 231, 0.58);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1;
-}
-.d3-hero-coaching-signal strong {
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-}
-@media (max-width: 900px) {
-  .d3-hero-tactical,
-  .d3-hero-scoreboard {
-    display: none;
-  }
 }
 
 .d3-system,
@@ -1186,12 +743,6 @@ body,
   }
   100% {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .d3-hero--v3 .d3-hero-action::before {
-    transition: none;
   }
 }
 
@@ -2979,10 +2530,6 @@ body,
     height: 1050px;
     min-height: 1050px;
   }
-
-  .d3-hero-content {
-    top: calc(0.3125 * (25.5vh + 25.5vw));
-  }
   .d3-pricing-wrap,
   .d3-faq-wrap {
     align-items: center;
@@ -3929,44 +3476,12 @@ body,
   .d3-hero {
     height: 844px;
   }
-  .d3-hero-content {
-    gap: calc(2rem + 3vh);
-    left: 20px;
-    right: 20px;
-    top: 23.75vh;
-  }
-  .d3-hero-copy {
-    gap: calc(0.75rem + 2vw);
-  }
   .d3-kicker {
     font-size: calc(0.5rem + 0.5vw);
   }
   .d3-hero h1 {
     font-size: calc(1.9rem + 4.2vw);
     line-height: 0.98;
-  }
-  .d3-hero--v3 h1 {
-    font-size: calc(1.55rem + 4vw);
-  }
-  .d3-page .d3-hero-support {
-    font-size: calc(0.8rem + 0.55vw);
-  }
-  .d3-hero-action-group {
-    gap: calc(1rem + 2vh);
-  }
-  .d3-hero-actions {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 10px;
-    width: min(100%, 320px);
-  }
-  .d3-hero-action {
-    min-height: 58px;
-    min-width: 0;
-    width: 100%;
-  }
-  .d3-hero-capabilities {
-    font-size: calc(0.5rem + 0.5vw);
   }
   .d3-hero::after {
     height: 160px;
@@ -3986,26 +3501,6 @@ body,
      so the mobile hero still shows a person training. */
   .d3-hero-image {
     object-position: 70% center;
-  }
-  .d3-hero-contrast {
-    background:
-      linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.82) 0%,
-        rgba(0, 0, 0, 0.7) 70%,
-        rgba(0, 0, 0, 0.56) 100%
-      ),
-      linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 30%);
-  }
-  .d3-hero--v2 .d3-hero-content {
-    bottom: auto;
-  }
-  .d3-hero--v2 .d3-hero-action-group {
-    align-items: flex-start;
-    align-self: flex-start;
-  }
-  .d3-hero-coaching-signal {
-    display: none;
   }
   .d3-legal-header {
     height: auto;
@@ -4327,19 +3822,12 @@ body,
   html {
     scroll-behavior: auto;
   }
-  .d3-hero-video {
-    display: none;
-  }
   .d3-river-lane,
   .d3-sequence-content h1,
-  .d3-hero-typewriter::after,
   .d3-faq-wrap,
   .d3-plan-live,
   .d3-plan-live-background {
     animation: none;
-  }
-  .d3-hero-typewriter::after {
-    opacity: 0;
   }
   .d3-faq-wrap {
     transform: none;
@@ -4367,8 +3855,6 @@ body,
 }
 .d3-nav a,
 .d3-header-cta,
-.d3-hero-action,
-.d3-hero-capabilities,
 .coach-intro__card small,
 .d3-plan-live-archive,
 .d3-river-kicker,
@@ -4387,9 +3873,6 @@ body,
 .d3-footer-links h3,
 .d3-footer-bottom {
   font-size: var(--type-label);
-}
-.d3-page .d3-hero-action {
-  font-size: calc(0.95rem + 0.25vw);
 }
 .d3-plan li,
 .d3-faq-list article > div p,
@@ -4481,8 +3964,7 @@ body,
   text-underline-offset: 4px;
 }
 /* The capability line names four things; balance its wrap so no word is left alone. */
-.d3-page .d3-hero-focus-capabilities,
-.d3-hero-capabilities {
+.d3-page .d3-hero-focus-capabilities {
   text-wrap: balance;
 }
 /* These rules use the `font:` shorthand with 'Exo 2' and no fallback, so with the
