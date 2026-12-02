@@ -27,7 +27,7 @@ instead. If something you need is missing, say so; do not draw or generate it.
 |---|---|---|---|
 | Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–50 KB small, 78–136 KB large |
 | Coach heads | `reedHeadNeutral`, `reedHeadHappy`, `reedHeadListening`, `reedHeadOnPhone`, and the same four for Iris; all in `coachHeads` | `heads/` | 256 and 640 square — 7–10 KB / 19–31 KB |
-| App captures | 23 November app screens plus `captureIMessageIris`; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–24 KB / 15–53 KB |
+| App captures | 20 November app screens; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–24 KB / 15–53 KB |
 | Product loop | `loopWorkoutSetIris` | `video/` | 600x1304, 6.0 s, silent: mp4 291 KB, webm 219 KB, poster 28 KB |
 
 Every image is WebP (alpha where the art has it). The whole kit is about 6.6 MB on disk; no page
@@ -74,17 +74,26 @@ up to about 900 CSS px tall at 2x.
 
 See `captures/README.md` for each file's source, capture date, kind and app version. In short:
 real captures from 2026-11-20/21 of a 2.4.0 development build (the same screens shipped in 2.5.0 and
-are unchanged through 2.6.0), all **dark mode** — the app is dark-only — except `captureIMessageIris`,
-a light-mode device capture of Apple's Messages. `source: 'simulator'` files have a real 9:41 status
-bar; `source: 'preview'` files are SwiftUI preview renders with no status bar. Frame them in CSS.
+are unchanged through 2.6.0), all **dark mode** — the app is dark-only. `source: 'simulator'` files
+have a real 9:41 status bar; `source: 'preview'` files are SwiftUI preview renders with no status bar.
+Frame them in CSS.
 
 - They are not catalog assets: nothing will tell you when a screen goes out of date. **Some bake in
   dates** — results ("Wednesday, November 18"), check-in review ("Nov 20, 2026"), the profile's
   November calendar, history chart dates — and these age first.
 - The two Reed workout captures with the camera on show a fixture image in the camera tile (preview
-  data, not a real camera feed), as the store's "checks your form on camera" frame does.
-- `captureIMessageIris` shows Iris with a generic Memoji avatar (not her catalog art), a real 4:52
-  status bar and an "Edited" marker. Any claim built on it depends on iMessage texting staying live.
+  data, not a real camera feed), as the store's "checks your form on camera" frame does. Wherever
+  one is shown, say beside it that the camera view is a sample image.
+- **Seeded test data**: the Iris workout captures and the loop show 142.5 lb in each hand for split
+  squats, and `captureJournalLogged` a 137.5 lb goblet squat followed by 41.25 lb sets. Until they
+  are re-captured, nothing on a page may point at, caption or repeat those numbers.
+- **Injury talk**: `captureWorkoutCallIris` (a caution about a knee) and `captureCheckInReviewReed`
+  (the user's note about a knee) are kept for the record; keep them off pages.
+- **Removed, and not to come back** (claims audit, 2026-12-01): the iMessage thread
+  (`screenshot_imessage-coach-thread_v1`, a coach discussing a user's shoulder) and the three chat
+  renders (rescheduling, which the app no longer does; a workout streak; the coach guessing at the
+  cause of back pain). There is no chat or iMessage capture fit to publish: show those channels in
+  words until the app is re-captured.
 
 ## Product loop
 
@@ -103,5 +112,5 @@ H.264 High (`+faststart`) and VP9, 30 fps; the poster is the first frame.
   the box from the lockfile: `uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880
   --height 1400 --sticker`, then `delirio-assets pin <id> --file OUT --derived-by "<that command with
   MASTER OUT>"`.
-- Every coach file and the iMessage capture are pinned in `.delirio-assets.lock`, so
+- Every coach file is pinned in `.delirio-assets.lock`, so
   `delirio-assets check` reports them when the catalog moves on; follow its remedy.

@@ -110,12 +110,6 @@ import img_results_records_400 from './captures/results-records-400.webp';
 import img_results_records_800 from './captures/results-records-800.webp';
 import img_exercise_history_iris_400 from './captures/exercise-history-iris-400.webp';
 import img_exercise_history_iris_800 from './captures/exercise-history-iris-800.webp';
-import img_chat_iris_reschedule_400 from './captures/chat-iris-reschedule-400.webp';
-import img_chat_iris_reschedule_800 from './captures/chat-iris-reschedule-800.webp';
-import img_chat_reed_form_400 from './captures/chat-reed-form-400.webp';
-import img_chat_reed_form_800 from './captures/chat-reed-form-800.webp';
-import img_chat_reed_progress_400 from './captures/chat-reed-progress-400.webp';
-import img_chat_reed_progress_800 from './captures/chat-reed-progress-800.webp';
 import img_call_reed_400 from './captures/call-reed-400.webp';
 import img_call_reed_800 from './captures/call-reed-800.webp';
 import img_check_in_form_400 from './captures/check-in-form-400.webp';
@@ -124,8 +118,6 @@ import img_check_in_review_reed_400 from './captures/check-in-review-reed-400.we
 import img_check_in_review_reed_800 from './captures/check-in-review-reed-800.webp';
 import img_profile_iris_400 from './captures/profile-iris-400.webp';
 import img_profile_iris_800 from './captures/profile-iris-800.webp';
-import img_imessage_iris_400 from './captures/imessage-iris-400.webp';
-import img_imessage_iris_800 from './captures/imessage-iris-800.webp';
 import img_loop_workout_set_iris_mp4 from './video/loop-workout-set-iris.mp4';
 import img_loop_workout_set_iris_webm from './video/loop-workout-set-iris.webm';
 import img_loop_workout_set_iris_poster from './video/loop-workout-set-iris-poster.webp';
@@ -176,11 +168,11 @@ export type AppCapture = {
   screen: string;
   /** The coach whose colour and art the screen carries; null for coach-neutral screens. */
   coach: Coach | null;
-  /** simulator: real 9:41 status bar. preview: SwiftUI preview render, no status bar.
-   *  device: a real phone capture (the iMessage thread). */
-  source: 'simulator' | 'preview' | 'device';
+  /** simulator: real 9:41 status bar. preview: SwiftUI preview render, no status bar. */
+  source: 'simulator' | 'preview';
+  /** The app is dark-only; kept so a frame can ask. */
   theme: 'dark' | 'light';
-  /** Capture date (YYYY-MM-DD); the iMessage date is its catalog import date. */
+  /** Capture date (YYYY-MM-DD). */
   captured: string;
   alt: string;
   sm: KitImage;
@@ -546,7 +538,7 @@ export const captureWorkoutSetIris: AppCapture = {
   source: 'simulator',
   theme: 'dark',
   captured: '2026-11-20',
-  alt: "A Bulgarian split squat set in progress with Iris coaching: 11 reps at 142.5 lb each and a running set timer.",
+  alt: "A Bulgarian split squat set in progress with Iris coaching: the reps and weight for the set, and a running set timer.",
   sm: { src: img_workout_set_iris_400, width: 400, height: 870 },
   lg: { src: img_workout_set_iris_800, width: 800, height: 1740 },
 };
@@ -568,7 +560,7 @@ export const captureRestIris: AppCapture = {
   source: 'simulator',
   theme: 'dark',
   captured: '2026-11-20',
-  alt: "The rest timer at 1:27 between Bulgarian split squat sets, with the next target of 142.5 lb each for 11.",
+  alt: "The rest timer at 1:27 between Bulgarian split squat sets, with the next set's target and the set just done, waiting to be logged.",
   sm: { src: img_rest_iris_400, width: 400, height: 870 },
   lg: { src: img_rest_iris_800, width: 800, height: 1740 },
 };
@@ -579,7 +571,7 @@ export const captureWorkoutCallIris: AppCapture = {
   source: 'simulator',
   theme: 'dark',
   captured: '2026-11-20',
-  alt: "The transcript of Iris coaching during a workout call: the target for the set and cues to stay tall and drive through the front foot.",
+  alt: "The transcript of Iris coaching during a workout call: the target for the set, a caution to stop if the left knee complains, and cues to stay tall and drive through the front foot.",
   sm: { src: img_workout_call_iris_400, width: 400, height: 870 },
   lg: { src: img_workout_call_iris_800, width: 800, height: 1740 },
 };
@@ -628,39 +620,6 @@ export const captureExerciseHistoryIris: AppCapture = {
   lg: { src: img_exercise_history_iris_800, width: 800, height: 1740 },
 };
 
-export const captureChatIrisReschedule: AppCapture = {
-  screen: 'chat',
-  coach: 'iris',
-  source: 'preview',
-  theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A chat with Iris moving tonight's push day to tomorrow because something came up at work.",
-  sm: { src: img_chat_iris_reschedule_400, width: 400, height: 870 },
-  lg: { src: img_chat_iris_reschedule_800, width: 800, height: 1740 },
-};
-
-export const captureChatReedForm: AppCapture = {
-  screen: 'chat',
-  coach: 'reed',
-  source: 'preview',
-  theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A chat with Reed about the lower back during squats, with his form advice.",
-  sm: { src: img_chat_reed_form_400, width: 400, height: 870 },
-  lg: { src: img_chat_reed_form_800, width: 800, height: 1740 },
-};
-
-export const captureChatReedProgress: AppCapture = {
-  screen: 'chat',
-  coach: 'reed',
-  source: 'preview',
-  theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A chat with Reed about progress: the squat felt easier, and he points to eight sessions in a row.",
-  sm: { src: img_chat_reed_progress_400, width: 400, height: 870 },
-  lg: { src: img_chat_reed_progress_800, width: 800, height: 1740 },
-};
-
 export const captureCallReed: AppCapture = {
   screen: 'call',
   coach: 'reed',
@@ -705,19 +664,8 @@ export const captureProfileIris: AppCapture = {
   lg: { src: img_profile_iris_800, width: 800, height: 1740 },
 };
 
-export const captureIMessageIris: AppCapture = {
-  screen: 'imessage',
-  coach: 'iris',
-  source: 'device',
-  theme: 'light',
-  captured: '2026-08-14',
-  alt: "An iMessage thread with Iris: she asks how the shoulder feels, and plans a lighter overhead press for push day.",
-  sm: { src: img_imessage_iris_400, width: 400, height: 870 },
-  lg: { src: img_imessage_iris_800, width: 800, height: 1740 },
-};
 
-
-export const appCaptures: readonly AppCapture[] = [captureHomeReed, captureHomeIris, captureProgramPushReed, captureProgramFullBodyIris, capturePlanOverviewIris, capturePlanKickoffReed, captureWorkoutSetReedCamera, captureWorkoutSetReedReverseFly, captureWorkoutSetIris, captureRestReed, captureRestIris, captureWorkoutCallIris, captureJournalLogged, captureLogRecap, captureResultsRecords, captureExerciseHistoryIris, captureChatIrisReschedule, captureChatReedForm, captureChatReedProgress, captureCallReed, captureCheckInForm, captureCheckInReviewReed, captureProfileIris, captureIMessageIris];
+export const appCaptures: readonly AppCapture[] = [captureHomeReed, captureHomeIris, captureProgramPushReed, captureProgramFullBodyIris, capturePlanOverviewIris, capturePlanKickoffReed, captureWorkoutSetReedCamera, captureWorkoutSetReedReverseFly, captureWorkoutSetIris, captureRestReed, captureRestIris, captureWorkoutCallIris, captureJournalLogged, captureLogRecap, captureResultsRecords, captureExerciseHistoryIris, captureCallReed, captureCheckInForm, captureCheckInReviewReed, captureProfileIris];
 
 
 // ---------------------------------------------------------------- product loop

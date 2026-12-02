@@ -40,15 +40,17 @@ Dates are baked into some screens and will age: "Wednesday, November 18" (result
 | `log-recap-{400,800}.webp` | `captureLogRecap` | `screenshots/work-2026-11/captures/preview-log-recap-lb.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | - |
 | `results-records-{400,800}.webp` | `captureResultsRecords` | `screenshots/work-2026-11/captures/preview-results-two-records.png` | 2026-11-21 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-21) | - |
 | `exercise-history-iris-{400,800}.webp` | `captureExerciseHistoryIris` | `screenshots/work-2026-11/captures/sim-exercise-history-bench-iris.png` | 2026-11-20 | simulator capture (real 9:41 status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | iris |
-| `chat-iris-reschedule-{400,800}.webp` | `captureChatIrisReschedule` | `screenshots/work-2026-11/captures/preview-chat-iris-reschedule.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | iris |
-| `chat-reed-form-{400,800}.webp` | `captureChatReedForm` | `screenshots/work-2026-11/captures/preview-chat-reed-form.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | reed |
-| `chat-reed-progress-{400,800}.webp` | `captureChatReedProgress` | `screenshots/work-2026-11/captures/preview-chat-reed-progress.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | reed |
 | `call-reed-{400,800}.webp` | `captureCallReed` | `screenshots/work-2026-11/captures/preview-coach-call-reed.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | reed |
 | `check-in-form-{400,800}.webp` | `captureCheckInForm` | `screenshots/work-2026-11/captures/preview-checkin-form.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | - |
 | `check-in-review-reed-{400,800}.webp` | `captureCheckInReviewReed` | `screenshots/work-2026-11/captures/preview-checkin-detail-review-reed.png` | 2026-11-20 | SwiftUI preview render (no status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | reed |
 | `profile-iris-{400,800}.webp` | `captureProfileIris` | `screenshots/work-2026-11/captures/sim-profile-iris.png` | 2026-11-20 | simulator capture (real 9:41 status bar) | 2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted) | iris |
-| `imessage-iris-{400,800}.webp` | `captureIMessageIris` | catalog `screenshot_imessage-coach-thread_v1` (pinned in `.delirio-assets.lock`) | before 2026-08-14 (imported) | real device capture of Apple's Messages app, light mode, real 4:52 status bar | n/a (Messages, not the app) | iris |
 
-The iMessage capture is the only light-mode image here and the only one from the catalog. It shows
-Apple's own UI, a generic Memoji avatar for "Iris" rather than her catalog art, and an "Edited"
-marker on one bubble.
+Removed after the claims audit (2026-12-01), and not to be re-added: the iMessage thread (catalog
+`screenshot_imessage-coach-thread_v1`; the coach discussing a user's shoulder) and the chat
+renders `chat-iris-reschedule` (rescheduling, which the app no longer does), `chat-reed-progress`
+(a workout streak) and `chat-reed-form` (the coach guessing at the cause of back pain).
+
+Seeded test data shows in some screens and must not be pointed at, captioned or repeated on a
+page: `workout-set-iris`, `rest-iris`, `workout-call-iris` and the product loop show 142.5 lb in
+each hand for split squats, and `journal-logged` a 137.5 lb goblet squat followed by 41.25 lb sets.
+`workout-call-iris` and `check-in-review-reed` also carry talk about a knee: keep them off pages.

@@ -105,13 +105,13 @@ CAPTURES = [
     ("captureWorkoutSetReedReverseFly", "workout-set-reed-reverse-fly", "preview-workout-active-set-female-reed.png", "preview", "2026-11-20", "reed", "workout-set",
      "A bent-over reverse fly set in progress, with the camera view in the corner and the rep and weight dials."),
     ("captureWorkoutSetIris", "workout-set-iris", "sim-workout-active-set-iris.png", "simulator", "2026-11-20", "iris", "workout-set",
-     "A Bulgarian split squat set in progress with Iris coaching: 11 reps at 142.5 lb each and a running set timer."),
+     "A Bulgarian split squat set in progress with Iris coaching: the reps and weight for the set, and a running set timer."),
     ("captureRestReed", "rest-reed", "preview-workout-rest-target-reed.png", "preview", "2026-11-20", "reed", "rest",
      "The rest timer at 1:29, with the next set's target, bench press 135 lb for 10, and a note on what unlocks a heavier weight."),
     ("captureRestIris", "rest-iris", "sim-workout-rest-iris.png", "simulator", "2026-11-20", "iris", "rest",
-     "The rest timer at 1:27 between Bulgarian split squat sets, with the next target of 142.5 lb each for 11."),
+     "The rest timer at 1:27 between Bulgarian split squat sets, with the next set's target and the set just done, waiting to be logged."),
     ("captureWorkoutCallIris", "workout-call-iris", "sim-workout-incall-chat-iris-3.png", "simulator", "2026-11-20", "iris", "workout-call",
-     "The transcript of Iris coaching during a workout call: the target for the set and cues to stay tall and drive through the front foot."),
+     "The transcript of Iris coaching during a workout call: the target for the set, a caution to stop if the left knee complains, and cues to stay tall and drive through the front foot."),
     ("captureJournalLogged", "journal-logged", "preview-journal-logged-lb.png", "preview", "2026-11-21", None, "journal",
      "The workout journal with goblet squat sets logged by weight, reps and effort."),
     ("captureLogRecap", "log-recap", "preview-log-recap-lb.png", "preview", "2026-11-20", None, "log-recap",
@@ -120,12 +120,6 @@ CAPTURES = [
      "Push Day results: 32 minutes, 1,160 lb volume, a form score of 87, and two new records."),
     ("captureExerciseHistoryIris", "exercise-history-iris", "sim-exercise-history-bench-iris.png", "simulator", "2026-11-20", "iris", "exercise-history",
      "Bench press history: last time against next time, and a three-month progress chart of the top set."),
-    ("captureChatIrisReschedule", "chat-iris-reschedule", "preview-chat-iris-reschedule.png", "preview", "2026-11-20", "iris", "chat",
-     "A chat with Iris moving tonight's push day to tomorrow because something came up at work."),
-    ("captureChatReedForm", "chat-reed-form", "preview-chat-reed-form.png", "preview", "2026-11-20", "reed", "chat",
-     "A chat with Reed about the lower back during squats, with his form advice."),
-    ("captureChatReedProgress", "chat-reed-progress", "preview-chat-reed-progress.png", "preview", "2026-11-20", "reed", "chat",
-     "A chat with Reed about progress: the squat felt easier, and he points to eight sessions in a row."),
     ("captureCallReed", "call-reed", "preview-coach-call-reed.png", "preview", "2026-11-20", "reed", "call",
      "A voice call with Reed asking how Thursday's session felt, with mute, speaker and end-call buttons."),
     ("captureCheckInForm", "check-in-form", "preview-checkin-form.png", "preview", "2026-11-20", None, "check-in",
@@ -135,8 +129,12 @@ CAPTURES = [
     ("captureProfileIris", "profile-iris", "sim-profile-iris.png", "simulator", "2026-11-20", "iris", "profile",
      "The profile screen with workout, minute, calorie and rep totals, a November calendar, and check-ins."),
 ]
-IMESSAGE = ("captureIMessageIris", "imessage-iris", "screenshot_imessage-coach-thread_v1", None, "iris", "imessage",
-            "An iMessage thread with Iris: she asks how the shoulder feels, and plans a lighter overhead press for push day.")
+# Removed 2026-12-01 after the claims audit, so no page can pick them up again:
+# captureIMessageIris (catalog screenshot_imessage-coach-thread_v1: the coach
+# discussing a user's shoulder and when to load a movement again) and the three
+# chat preview renders: captureChatIrisReschedule (rescheduling, which the app no
+# longer does), captureChatReedProgress (a workout streak, which the app does not
+# show) and captureChatReedForm (the coach guessing at the cause of back pain).
 
 LOOP = {
     "name": "loopWorkoutSetIris",
@@ -210,21 +208,15 @@ def build_captures(app: Path, masters: Path, pins: list) -> None:
     for _, stem, src, *_ in CAPTURES:
         for w in CAPTURE_WIDTHS:
             run(["cwebp", *cwebp_args(w), str(app / "screenshots/work-2026-11/captures" / src), "-o", str(out_dir / f"{stem}-{w}.webp")])
-    name, stem, cid, *_ = IMESSAGE
-    for w in CAPTURE_WIDTHS:
-        out = f"src/assets/kit/captures/{stem}-{w}.webp"
-        run(["cwebp", *cwebp_args(w), str(masters / f"{cid}.png"), "-o", out])
-        pins.append((cid, out, " ".join(["cwebp", *cwebp_args(w), "MASTER", "-o", "OUT"])))
-    write_capture_readme(app)
+    write_capture_readme()
 
 
-def write_capture_readme(app: Path) -> None:
+def write_capture_readme() -> None:
     rows = []
     for name, stem, src, kind, date, coach, screen, _ in CAPTURES:
         rows.append(f"| `{stem}-{{400,800}}.webp` | `{name}` | `screenshots/work-2026-11/captures/{src}` | {date} | "
                     f"{'simulator capture (real 9:41 status bar)' if kind == 'simulator' else 'SwiftUI preview render (no status bar)'} | "
                     f"{CAPTURE_VERSION[date]} | {coach or '-'} |")
-    name, stem, cid, *_ = IMESSAGE
     text = f"""# App captures
 
 Real captures of the Delirio iOS app (dark mode; the app is dark-only), converted to WebP at
@@ -252,11 +244,16 @@ Dates are baked into some screens and will age: "Wednesday, November 18" (result
 | Files | Manifest name | Source | Captured | Kind | App version | Coach |
 |---|---|---|---|---|---|---|
 {chr(10).join(rows)}
-| `{stem}-{{400,800}}.webp` | `{name}` | catalog `{cid}` (pinned in `.delirio-assets.lock`) | before 2026-08-14 (imported) | real device capture of Apple's Messages app, light mode, real 4:52 status bar | n/a (Messages, not the app) | iris |
 
-The iMessage capture is the only light-mode image here and the only one from the catalog. It shows
-Apple's own UI, a generic Memoji avatar for "Iris" rather than her catalog art, and an "Edited"
-marker on one bubble.
+Removed after the claims audit (2026-12-01), and not to be re-added: the iMessage thread (catalog
+`screenshot_imessage-coach-thread_v1`; the coach discussing a user's shoulder) and the chat
+renders `chat-iris-reschedule` (rescheduling, which the app no longer does), `chat-reed-progress`
+(a workout streak) and `chat-reed-form` (the coach guessing at the cause of back pain).
+
+Seeded test data shows in some screens and must not be pointed at, captioned or repeated on a
+page: `workout-set-iris`, `rest-iris`, `workout-call-iris` and the product loop show 142.5 lb in
+each hand for split squats, and `journal-logged` a 137.5 lb goblet squat followed by 41.25 lb sets.
+`workout-call-iris` and `check-in-review-reed` also carry talk about a knee: keep them off pages.
 """
     (KIT / "captures/README.md").write_text(text)
 
@@ -334,9 +331,9 @@ def write_manifest() -> None:
 
     body.append("\n// ---------------------------------------------------------------- app captures")
     names = []
-    for name, stem, src, kind, date, coach, screen, alt in CAPTURES + [(IMESSAGE[0], IMESSAGE[1], None, "device", "2026-08-14", IMESSAGE[4], IMESSAGE[5], IMESSAGE[6])]:
+    for name, stem, src, kind, date, coach, screen, alt in CAPTURES:
         sm, lg = (imp(f"src/assets/kit/captures/{stem}-{w}.webp") for w in CAPTURE_WIDTHS)
-        theme = "light" if screen == "imessage" else "dark"
+        theme = "dark"
         body.append(f"""export const {name}: AppCapture = {{
   screen: '{screen}',
   coach: {f"'{coach}'" if coach else 'null'},
@@ -414,11 +411,11 @@ export type AppCapture = {
   screen: string;
   /** The coach whose colour and art the screen carries; null for coach-neutral screens. */
   coach: Coach | null;
-  /** simulator: real 9:41 status bar. preview: SwiftUI preview render, no status bar.
-   *  device: a real phone capture (the iMessage thread). */
-  source: 'simulator' | 'preview' | 'device';
+  /** simulator: real 9:41 status bar. preview: SwiftUI preview render, no status bar. */
+  source: 'simulator' | 'preview';
+  /** The app is dark-only; kept so a frame can ask. */
   theme: 'dark' | 'light';
-  /** Capture date (YYYY-MM-DD); the iMessage date is its catalog import date. */
+  /** Capture date (YYYY-MM-DD). */
   captured: string;
   alt: string;
   sm: KitImage;
@@ -481,7 +478,7 @@ def contact_sheet() -> None:
     label_row("Stickers on cream #F7F2E8", stick[:8], cream, 300)
     label_row("", stick[8:], cream, 300)
     label_row("Heads, 256/640 px", [(KIT / f"heads/{kebab(n)}-640.webp", kebab(n)) for n, *_ in HEADS], grey, 200)
-    caps = [(KIT / f"captures/{s}-400.webp", s) for _, s, *_ in CAPTURES] + [(KIT / f"captures/{IMESSAGE[1]}-400.webp", IMESSAGE[1])]
+    caps = [(KIT / f"captures/{s}-400.webp", s) for _, s, *_ in CAPTURES]
     for i in range(0, len(caps), 12):
         label_row("App captures, 400/800 px wide" if i == 0 else "", caps[i:i + 12], (40, 40, 40), 300)
     label_row("Product loop poster (6 s, silent)", [(KIT / f"video/{LOOP['stem']}-poster.webp", LOOP["stem"])], (40, 40, 40), 300)
@@ -498,7 +495,8 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("masters", type=Path)
     p.add_argument("--app", type=Path, default=Path("/Users/amiralsad/Projects/DelirioApp"))
-    p.add_argument("--only", default="coaches,captures,loop,manifest,sheet")
+    p.add_argument("--only", default="coaches,captures,loop,manifest,sheet",
+                   help="comma list; 'readme' rewrites captures/README.md alone ('captures' also does)")
     a = p.parse_args()
     only = set(a.only.split(","))
     pins: list = []
@@ -506,6 +504,8 @@ def main() -> None:
         build_coaches(a.masters, pins)
     if "captures" in only:
         build_captures(a.app, a.masters, pins)
+    if "readme" in only and "captures" not in only:
+        write_capture_readme()
     if "loop" in only:
         build_loop(a.app)
     if "manifest" in only:
