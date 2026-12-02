@@ -37,13 +37,16 @@ import {
 import { AppStoreLink, headerCtaVisibility, usePastHeroCta } from '../../landing';
 import { bubbles, labels } from './copy';
 import { figures, heads } from './figures';
-import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useInView, useStickerReveal } from './parts';
+import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useInView, useScrolledPast, useStickerReveal } from './parts';
 import './sticker.css';
 
 type Ground = 'violet' | 'cream';
 
 /** Sticker `sizes`: phones are told 160px so even a 3x screen takes the 1000px file (about 2.4x at its drawn size). */
 const FIGURE_SIZES = '(max-width: 899px) 160px, 320px';
+
+/** The fixed header's bottom edge, in CSS px from the top of the viewport. */
+const HEADER_CLEARANCE = 74;
 
 /**
  * One beat of the store's story: a capability's headline, a stage that shows
@@ -95,14 +98,19 @@ function channel(id: CoachChannelId) {
 
 export default function StickerPage() {
   const root = useRef<HTMLDivElement>(null);
+  const heroCta = useRef<HTMLDivElement>(null);
   const closingAsk = useRef<HTMLDivElement>(null);
   useStickerReveal(root);
 
-  // One download ask on screen at a time: the header's appears once the hero's
-  // has gone, and steps aside again while the closing section's is in view.
-  const pastHeroCta = usePastHeroCta(0.62);
-  const closingInView = useInView(closingAsk);
-  const showHeaderCta = pastHeroCta && !closingInView;
+  // One download ask on screen at a time. The header's appears the moment the
+  // hero's slides under the header (where the browser can tell us; otherwise
+  // after 0.6 of a viewport, which is where the hero's has gone at every
+  // width), and steps aside again while the closing section's is in view.
+  const pastHeroFraction = usePastHeroCta(0.6);
+  const heroCtaUnderHeader = useScrolledPast(heroCta, HEADER_CLEARANCE);
+  // Half the closing button clear of the header counts as on screen.
+  const closingInView = useInView(closingAsk, `-${HEADER_CLEARANCE}px 0px 0px 0px`, false, 0.5);
+  const showHeaderCta = (heroCtaUnderHeader ?? pastHeroFraction) && !closingInView;
 
   const contact = getCapability('contact');
   const imessage = channel('imessage');
@@ -135,7 +143,9 @@ export default function StickerPage() {
               <h1 id="sticker-hero-title"><Accent text={positioning.statement} words={3} /></h1>
               <p className="sticker-hero-summary">{positioning.summary}</p>
               <div className="sticker-hero-ask">
-                <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
+                <div className="sticker-hero-cta" ref={heroCta}>
+                  <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
+                </div>
                 <p className="sticker-hero-free">
                   <strong>{freeWeek.headline}</strong> {freeWeek.terms}
                 </p>
@@ -424,8 +434,10 @@ export default function StickerPage() {
             <div className="sticker-closing-copy">
               <h2 id="sticker-closing-title"><Accent text={positioning.closingLine} words={2} /></h2>
               <p className="sticker-closing-lede">{positioning.headlines.readyWhenYouAre}</p>
-              <div className="sticker-closing-ask" ref={closingAsk}>
-                <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
+              <div className="sticker-closing-ask">
+                <div className="sticker-closing-cta" ref={closingAsk}>
+                  <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
+                </div>
                 <p className="sticker-hero-free">
                   <strong>{freeWeek.headline}</strong> {freeWeek.terms}
                 </p>

@@ -165,19 +165,41 @@ export function useStickerReveal(root: RefObject<HTMLElement>) {
 }
 
 /** Whether `ref` is on screen. False where IntersectionObserver does not exist. */
-export function useInView(ref: RefObject<HTMLElement>, rootMargin = '0px', once = false): boolean {
+export function useInView(ref: RefObject<HTMLElement>, rootMargin = '0px', once = false, threshold = 0): boolean {
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting);
-      if (once && entry.isIntersecting) observer.disconnect();
-    }, { rootMargin });
+      const visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
+      setInView(visible);
+      if (once && visible) observer.disconnect();
+    }, { rootMargin, threshold });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, rootMargin, once]);
+  }, [ref, rootMargin, once, threshold]);
   return inView;
+}
+
+/**
+ * Whether `ref` has scrolled up past a line `offset` px below the top of the
+ * viewport (under a fixed header, say). `null` where IntersectionObserver does
+ * not exist, so a caller can fall back to something coarser.
+ */
+export function useScrolledPast(ref: RefObject<HTMLElement>, offset: number): boolean | null {
+  const supported = typeof IntersectionObserver !== 'undefined';
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setPast(!entry.isIntersecting && entry.boundingClientRect.top < offset),
+      { rootMargin: `-${offset}px 0px 0px 0px` },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, offset]);
+  return supported ? past : null;
 }
 
 /**

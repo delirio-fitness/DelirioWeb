@@ -103,6 +103,7 @@
 .sticker-page h2 {
   letter-spacing: -0.05em;
   line-height: 0.94;
+  text-wrap: balance;
 }
 
 .sticker-page h1 {
@@ -470,6 +471,11 @@
   margin-top: 28px;
 }
 
+.sticker-page .sticker-hero-cta {
+  display: flex;
+  flex-direction: column;
+}
+
 .sticker-page .sticker-hero-free {
   font-size: 15px;
   line-height: 1.4;
@@ -723,13 +729,13 @@
   z-index: 3;
 }
 
-.sticker-page .sticker-stage--calls .sticker-phone {
+.sticker-page .sticker-stage.sticker-stage--calls .sticker-phone {
   left: 6px;
   right: auto;
   rotate: -4deg;
 }
 
-.sticker-page .sticker-stage--calls .sticker-stage-figure {
+.sticker-page .sticker-stage.sticker-stage--calls .sticker-stage-figure {
   left: auto;
   right: -10px;
   rotate: 2deg;
@@ -767,11 +773,28 @@
   font-size: 24px;
 }
 
+/* Only the Plus line is a sticker; the other availability notes are plain
+   print with a small marker, so nothing here looks like a button. */
 .sticker-page .sticker-channel-card .sticker-chip,
 .sticker-page .sticker-channel--calls .sticker-chip {
   background: transparent;
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0;
   color: var(--sticker-white);
+  font-size: 14px;
+  padding: 0 0 0 18px;
+  position: relative;
+}
+
+.sticker-page .sticker-channel-card .sticker-chip::before,
+.sticker-page .sticker-channel--calls .sticker-chip::before {
+  background: var(--sticker-yellow);
+  border-radius: 50%;
+  content: '';
+  height: 8px;
+  left: 0;
+  position: absolute;
+  top: 0.5em;
+  width: 8px;
 }
 
 .sticker-page .sticker-contact-fine {
@@ -813,7 +836,6 @@
   border-radius: 34px;
   display: flex;
   flex-direction: column;
-  min-height: 640px;
   overflow: hidden;
   padding: 30px 24px 0;
   position: relative;
@@ -858,14 +880,14 @@
 .sticker-page .sticker-coach-figure {
   align-self: flex-end;
   height: auto;
-  margin: auto -18px 0 0;
+  margin: 8px -18px 0 0;
   position: relative;
   width: min(250px, 66%);
   z-index: 1;
 }
 
 .sticker-page .sticker-coach-quote {
-  bottom: 170px;
+  bottom: 150px;
   font-size: 16px;
   left: 18px;
   max-width: 54%;
@@ -1235,9 +1257,15 @@
   width: 100%;
 }
 
-.sticker-page .sticker-closing-ask .sticker-cta {
-  width: 100%;
+.sticker-page .sticker-closing-cta {
+  display: flex;
+  justify-content: center;
   max-width: 420px;
+  width: 100%;
+}
+
+.sticker-page .sticker-closing-cta .sticker-cta {
+  width: 100%;
 }
 
 .sticker-page .sticker-closing-figure {
@@ -1287,6 +1315,7 @@
   color: var(--sticker-white);
   display: inline-flex;
   min-height: 44px;
+  min-width: 44px;
   text-decoration: none;
 }
 
@@ -1608,7 +1637,7 @@
     width: 480px;
   }
 
-  .sticker-page .sticker-stage--calls .sticker-phone {
+  .sticker-page .sticker-stage.sticker-stage--calls .sticker-phone {
     left: 40px;
   }
 
@@ -1634,6 +1663,10 @@
   .sticker-page .sticker-coach-card {
     min-height: 720px;
     padding: 40px 40px 0;
+  }
+
+  .sticker-page .sticker-coach-figure {
+    margin-top: auto;
   }
 
   .sticker-page .sticker-coach-card--reed {
