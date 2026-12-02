@@ -44,8 +44,6 @@ export const copy = {
   primaryNavLabel: 'Sections',
 
   hero: {
-    /** Visible kicker of the h1; the h1 itself is `positioning.closingLine`. */
-    exchangeLabel: 'Example messages from Iris, written for this page',
     exchangeNote: 'An example, written for this page.',
     exchange: {
       coach: 'iris',
@@ -74,7 +72,6 @@ export const copy = {
     heading: 'A week with your coach.',
     intro: 'Here is how a week goes, from the plan arriving to the phone ringing.',
     note: 'An illustration written for this page, not real messages. You train with one coach; here you hear from both, Iris and Reed.',
-    workoutBandLabel: 'During a workout',
     youName: 'You',
     spokenTag: 'said out loud',
     callingLabel: (name: string) => `${name} is calling`,
@@ -220,14 +217,6 @@ export const copy = {
 
   requirements: {
     heading: 'What you need.',
-  },
-
-  faq: {
-    contactLabel: 'Email us',
-  },
-
-  closing: {
-    headsLabel: 'Iris and Reed',
   },
 
   footer: {
