@@ -36,6 +36,12 @@ design they arrived on for the rest of the tab, and any id not in that list (inc
    design.
 5. **The design draws its own header, footer and FAQ.** Nothing visual is shared.
 
+Two global stylesheets load on every page, yours included, because the legal pages need them:
+`src/index.css` (Tailwind's preflight: headings at body size, no list bullets, zeroed margins) and
+`src/styles/design3.css` (`html { scroll-behavior: smooth; scroll-padding-top: 64px }` and zero
+margins on `html`, `body`, `#root`; everything else in it is under `.d3-*`). Style from that baseline
+rather than expecting browser defaults.
+
 `rules.test.ts` checks rules 2–4 against the source; `classic` is exempt because it predates them.
 
 ## What a design must export
