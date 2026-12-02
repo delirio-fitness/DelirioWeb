@@ -38,8 +38,13 @@ export const copy = {
   },
 
   how: {
-    /** True of every screen on the page: all are the app's own, and the preview renders carry sample data. */
-    intro: 'Every screen on this page is from the app. Some show sample data, including the camera view.',
+    /**
+     * True of every screen on the page, the hero loop, the chat and the coach
+     * picker included: all are the app's own screens, every workout, number and
+     * conversation on them is sample data, and the camera tile holds a sample image.
+     */
+    intro:
+      'Every screen on this page is from the app. The workouts, numbers and conversations on them are samples, and so is the camera view.',
     pinsLabel: 'What the numbers point to',
   },
 
@@ -51,9 +56,9 @@ export const copy = {
       exercises: 'Each exercise with its sets, reps and rest',
     },
     voice: {
-      controls: 'In-call chat, microphone and camera, at the top',
-      coach: 'Iris, talking you through the set',
-      timer: 'The set timer',
+      next: 'What comes next: set 3, 20 lb each for 9',
+      coach: 'Iris, talking you through the workout',
+      rest: 'The rest timer, counting down',
     },
     form: {
       cameraOn: 'The camera, switched on',
@@ -61,19 +66,27 @@ export const copy = {
       coach: 'Reed, coaching the set',
     },
     logging: {
-      next: 'The next set and its target',
-      log: 'The set just done, ready to log or edit',
-      rest: 'The rest timer',
+      chat: 'The call’s conversation, written out',
+      said: 'What you said: 135 for 10',
+      readBack: 'Reed saying it back, so a mistake is easy to catch',
     },
     tracking: {
-      lastNext: 'Last time beside next time',
-      unlock: 'What it takes to move up in weight',
-      chart: 'The top set, charted over three months',
+      lastNext: 'Last time, 65 lb for 10, 9 and 8, beside next time',
+      unlock: 'What it takes to move up to 70 lb',
+      chart: 'The top set, charted: 55 lb up to 65',
     },
+  },
+
+  coaches: {
+    /** Under the picker capture: product copy, not sample data. */
+    pickerCaption: 'The coach picker, where you choose during setup.',
   },
 
   contact: {
     callCaption: 'A call with Reed, in the app.',
+    /** The chat capture is a preview render of a fixture conversation: say so. */
+    chatCaption:
+      'The chat with Iris, in the app. The conversation is a sample, not a member’s messages.',
     /** Names the list of channels shown as text beside the call. */
     moreLabel: 'More ways to keep in touch',
   },

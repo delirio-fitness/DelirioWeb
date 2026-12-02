@@ -3,10 +3,12 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   captureCallReed,
+  captureChatIrisLogged,
+  captureCoachPicker,
   captureExerciseHistoryIris,
   captureProgramPushReed,
-  captureRestReed,
-  captureWorkoutSetIris,
+  captureRestIris,
+  captureWorkoutCallVoiceLogReed,
   captureWorkoutSetReedCamera,
   irisHeadListening,
   reedHeadListening,
@@ -57,10 +59,14 @@ interface Plate {
 
 /**
  * Five capabilities, each beside the capture that shows it. The sixth, the coach
- * keeping in touch, has a section of its own: the call capture, and the other
- * channels in words.
+ * keeping in touch, has a section of its own: the call and chat captures, and the
+ * other channels in words.
  *
- * No pin points at a weight: the Iris captures' 142.5 lb is seeded test data.
+ * Pins were placed by hand on the December captures (percent of the screen,
+ * dot beside the thing it names). The Iris screens are one profile and agree
+ * with each other and with the hero loop: split squats at 20 lb each, set 1 for
+ * 11 reps, set 2 for 10, set 3 aiming at 9; bench last at 65 lb. The Reed
+ * screens agree too: back squat at 135 lb for 10 on camera and said out loud.
  */
 const PLATES: readonly Plate[] = [
   {
@@ -74,11 +80,11 @@ const PLATES: readonly Plate[] = [
   },
   {
     id: 'voice',
-    capture: captureWorkoutSetIris,
+    capture: captureRestIris,
     pins: [
-      { x: 97.5, y: 11, label: copy.plates.voice.controls },
-      { x: 96, y: 72.7, label: copy.plates.voice.coach, coach: 'iris' },
-      { x: 72, y: 88.6, label: copy.plates.voice.timer },
+      { x: 97.5, y: 20.5, label: copy.plates.voice.next },
+      { x: 96, y: 72.3, label: copy.plates.voice.coach, coach: 'iris' },
+      { x: 80, y: 84, label: copy.plates.voice.rest },
     ],
   },
   {
@@ -92,11 +98,11 @@ const PLATES: readonly Plate[] = [
   },
   {
     id: 'logging',
-    capture: captureRestReed,
+    capture: captureWorkoutCallVoiceLogReed,
     pins: [
-      { x: 98, y: 21, label: copy.plates.logging.next },
-      { x: 97.5, y: 33.4, label: copy.plates.logging.log },
-      { x: 80, y: 83, label: copy.plates.logging.rest },
+      { x: 82, y: 16, label: copy.plates.logging.chat },
+      { x: 31, y: 65.5, label: copy.plates.logging.said },
+      { x: 61, y: 71.6, label: copy.plates.logging.readBack, coach: 'reed' },
     ],
   },
   {
@@ -104,14 +110,25 @@ const PLATES: readonly Plate[] = [
     capture: captureExerciseHistoryIris,
     pins: [
       { x: 97.5, y: 24, label: copy.plates.tracking.lastNext },
-      { x: 82, y: 33.5, label: copy.plates.tracking.unlock },
-      { x: 93, y: 83, label: copy.plates.tracking.chart },
+      { x: 88, y: 30.2, label: copy.plates.tracking.unlock },
+      { x: 95, y: 76, label: copy.plates.tracking.chart },
     ],
   },
 ];
 
-/** The channels shown in words beside the call: no current capture shows them honestly. */
-const TEXT_CHANNELS: readonly CoachChannelId[] = ['chat', 'notifications', 'imessage'];
+/** The channels shown in words beside the call and chat captures: there is no iMessage capture. */
+const TEXT_CHANNELS: readonly CoachChannelId[] = ['notifications', 'imessage'];
+
+/**
+ * The two channels shown with a capture: the call, and the chat. The chat
+ * capture is a preview render of a sample conversation, and its caption says so.
+ * Iris's chat fits her profile elsewhere on the page (Full Body A next, after a
+ * rest day); Reed's call asks about pull day, beside his push, pull, legs plan.
+ */
+const FEATURED_CHANNELS: readonly { id: CoachChannelId; capture: AppCapture; caption: string }[] = [
+  { id: 'calls', capture: captureCallReed, caption: copy.contact.callCaption },
+  { id: 'chat', capture: captureChatIrisLogged, caption: copy.contact.chatCaption },
+];
 
 const COACH_HEADS: Record<CoachId, CoachHead> = {
   iris: irisHeadListening,
@@ -158,10 +175,7 @@ export default function ScreenPage() {
             ))}
             <a href="#faq">{sections.faq.label}</a>
           </nav>
-          <AppStoreLink
-            className="screen-header-cta"
-            {...headerCtaVisibility(showHeaderCta)}
-          >
+          <AppStoreLink className="screen-header-cta" {...headerCtaVisibility(showHeaderCta)}>
             {calls.downloadShort}
           </AppStoreLink>
         </div>
@@ -265,13 +279,15 @@ export default function ScreenPage() {
           </header>
 
           <div className="screen-channels">
-            <article className="screen-channel screen-channel-feature">
-              <Device capture={captureCallReed} sizes="(max-width: 899px) 72vw, 300px" />
-              <p className="screen-channel-caption">{copy.contact.callCaption}</p>
-              <h3 className="screen-channel-name">{channel('calls').name}</h3>
-              <p className="screen-channel-text">{channel('calls').description}</p>
-              <p className="screen-channel-note">{channel('calls').availabilityNote}</p>
-            </article>
+            {FEATURED_CHANNELS.map(({ id, capture, caption }) => (
+              <article key={id} className="screen-channel screen-channel-feature">
+                <Device capture={capture} sizes="(max-width: 899px) 72vw, 280px" />
+                <p className="screen-channel-caption">{caption}</p>
+                <h3 className="screen-channel-name">{channel(id).name}</h3>
+                <p className="screen-channel-text">{channel(id).description}</p>
+                <p className="screen-channel-note">{channel(id).availabilityNote}</p>
+              </article>
+            ))}
             <ul className="screen-channel-list" aria-label={copy.contact.moreLabel}>
               {TEXT_CHANNELS.map((id) => {
                 const item = channel(id);
@@ -305,40 +321,48 @@ export default function ScreenPage() {
             </h2>
             <p className="screen-section-lede">{coachIntro.description}</p>
           </header>
-          <div className="screen-coach-grid">
-            {coachOrder.map((id) => {
-              const coach = coaches[id];
-              const head = COACH_HEADS[id];
-              return (
-                <article
-                  key={id}
-                  className="screen-coach"
-                  data-coach={id}
-                  aria-labelledby={`screen-coach-${id}`}
-                >
-                  <div className="screen-coach-ring">
-                    <img
-                      src={head.lg.src}
-                      srcSet={srcSet(head)}
-                      sizes="(max-width: 899px) 112px, 144px"
-                      width={head.lg.width}
-                      height={head.lg.height}
-                      alt={head.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <h3 id={`screen-coach-${id}`} className="screen-coach-name">
-                    {coach.name}
-                  </h3>
-                  <p className="screen-coach-tagline">{coach.tagline}</p>
-                  <p className="screen-coach-text">{coach.description}</p>
-                  <blockquote className="screen-coach-quote">
-                    <p>“{coach.quote}”</p>
-                  </blockquote>
-                </article>
-              );
-            })}
+          <div className="screen-coaches-body">
+            <figure className="screen-coaches-picker">
+              <Device capture={captureCoachPicker} sizes="(max-width: 899px) 72vw, 280px" />
+              <figcaption className="screen-channel-caption">
+                {copy.coaches.pickerCaption}
+              </figcaption>
+            </figure>
+            <div className="screen-coach-grid">
+              {coachOrder.map((id) => {
+                const coach = coaches[id];
+                const head = COACH_HEADS[id];
+                return (
+                  <article
+                    key={id}
+                    className="screen-coach"
+                    data-coach={id}
+                    aria-labelledby={`screen-coach-${id}`}
+                  >
+                    <div className="screen-coach-ring">
+                      <img
+                        src={head.lg.src}
+                        srcSet={srcSet(head)}
+                        sizes="(max-width: 899px) 112px, 144px"
+                        width={head.lg.width}
+                        height={head.lg.height}
+                        alt={head.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <h3 id={`screen-coach-${id}`} className="screen-coach-name">
+                      {coach.name}
+                    </h3>
+                    <p className="screen-coach-tagline">{coach.tagline}</p>
+                    <p className="screen-coach-text">{coach.description}</p>
+                    <blockquote className="screen-coach-quote">
+                      <p>“{coach.quote}”</p>
+                    </blockquote>
+                  </article>
+                );
+              })}
+            </div>
           </div>
           <p className="screen-fine screen-coach-fine">
             {coachIntro.choosing} {coachIntro.aiNote}
