@@ -5,7 +5,9 @@
 
 This is the compact operational constitution. The complete research, content model, page sequence, copy direction, claims boundaries, evidence, sources, and hive synthesis are consolidated in [`docs/GLP1_CONTENT_MOMENTUM_STRATEGY.md`](../docs/GLP1_CONTENT_MOMENTUM_STRATEGY.md), which is the canonical final strategy file.
 
-This document distills the durable decisions from the current DelirioWeb implementation, the audience-language brief, the audience map, competitor research, and the product-design conversation. It is the shared source of truth for `ui-guru` and `ux-guru`. Experiments may change. The principles below should only change when new product evidence or an explicit product decision supersedes them.
+This document distills the durable decisions from the July 2026 DelirioWeb implementation, the audience-language brief, the audience map, competitor research, and the product-design conversation. It is the shared source of truth for `ui-guru` and `ux-guru`. Experiments may change. The principles below should only change when new product evidence or an explicit product decision supersedes them.
+
+> **Updated 2026-12-01.** Explicit product decisions since July have superseded parts of this document, and those parts are marked where they occur. In short: the website no longer runs a coach picker, a voice or text demo, or the "Shape What’s Next" questionnaire, and asks visitors nothing; the landing page was redesigned as three complete designs under `src/variants/` (default `sticker`), so the July visual rules are no longer current; product facts and copy now live in `src/content/` and are bounded by `docs/claims-ledger.md`. `CLAUDE.md` at the repository root is the authority on how the site works today.
 
 ## Product model
 
@@ -15,6 +17,7 @@ This document distills the durable decisions from the current DelirioWeb impleme
 - Coaching spans the whole experience: planning before a session, voice or text guidance, live workout support where the product can observe reliably, post-workout interpretation, and continuity into the next session.
 - The differentiator is not a feature list. It is continuity with context: fewer restarts, less figuring out, guidance at the moment of uncertainty, and a next step already informed by what happened.
 - A week is a useful planning frame because it matches schedules and missed-day recovery. It is not a rigid promise. Copy should allow today, this session, next time, and changing weeks to coexist.
+  - *Note (2026-12-01):* in the app the plan is a cycle, not a calendar: the next workout comes whenever you train, a missed day waits, and there is no rescheduling. Site copy may talk about a week of training but must not describe a weekly schedule or moving a session (see `docs/claims-ledger.md`).
 
 ## Audience portfolio and targeting hierarchy
 
@@ -73,8 +76,8 @@ The central business node is **instantaneous conversion**: helping a qualified v
 Do not collapse every action into the same conversion. Distinguish:
 
 - commercial intent: opening the verified App Store listing
-- product engagement: trying or exploring the coach experience
-- research participation: completing “Shape What’s Next”
+- product engagement: exploring the coach experience (on the site today this means reading about it; the in-browser coach demo was removed)
+- research participation: completing “Shape What’s Next” (*removed: the site has no questionnaire and asks visitors nothing*)
 - actual acquisition or subscription: a downstream outcome that a website click alone does not prove
 
 The conversion graph has seven decision branches:
@@ -85,7 +88,7 @@ The visitor asks whether the problem bothers her now, creates friction, complica
 
 ### 2. Differentiation: Is this product meaningfully different?
 
-Show the mechanism, not the adjective. Delirio is different when one AI coach prepares the plan, responds through voice or text, supports the workout, remembers relevant context, and adjusts what comes next. Product screenshots, working interaction states, and specific before/during/after continuity are stronger than “personalized” or “AI-powered.”
+Show the mechanism, not the adjective. Delirio is different when one AI coach prepares the plan, responds through voice or text, supports the workout, remembers relevant context, and adjusts what comes next. Product screenshots, working interaction states, and specific before/during/after continuity are stronger than “personalized” or “AI-powered.” Real app captures are claims too: a capture shown on the site must not depict anything the product does not do (`CLAUDE.md`).
 
 ### 3. Consequence: Is the problem important enough?
 
@@ -93,7 +96,7 @@ Help the visitor understand what unresolved inconsistency or missing guidance co
 
 ### 4. Feasibility and timing: Why is now workable?
 
-Answer whether the product fits the visitor's current finances, schedule, equipment, and readiness. Pricing must be visible and interpretable before the outbound purchase action. Present monthly and annual choices without hiding tradeoffs, and provide a clear contact path when price or fit is uncertain. “Now” should mean the product fits present circumstances, not that a fake deadline exists.
+Answer whether the product fits the visitor's current finances, schedule, equipment, and readiness. Pricing must be visible and interpretable before the outbound purchase action. Present monthly and annual choices without hiding tradeoffs, and provide a clear contact path when price or fit is uncertain. “Now” should mean the product fits present circumstances, not that a fake deadline exists. The owner decided on 2026-12-01 that the site states the founding price with the standard rate in a plain sentence beside it: no strikethrough, percent-off or "save" figure, and no deadline.
 
 ### 5. Cost of delay: Does waiting compound the problem?
 
@@ -115,11 +118,11 @@ The seven questions do not require seven literal sections. A strong page can ans
 
 - Hero: present relevance, recognition, and the core continuity promise.
 - Product journey: differentiation and consequence through concrete mechanics.
-- Coach voice/text experience: differentiation, personal recognition, and trust.
+- Coach introduction: differentiation, personal recognition, and trust. (*The July page had a live voice/text experience here; it was removed. Each design now introduces Reed and Iris in a `#coaches` section that asks nothing.*)
 - Audience imagery: identity and belonging without fabricated customer claims.
 - AI trust and FAQ: consequence calibration, capability limits, and objections.
 - Pricing: financial feasibility and timing.
-- App Store and questionnaire actions: commercial conversion or research participation.
+- App Store actions: commercial conversion. (*The questionnaire action was removed.*)
 
 Audit every major section against at least one decision branch. Remove sections that only repeat claims without resolving a new conversion question.
 
@@ -135,19 +138,17 @@ Audit every major section against at least one decision branch. Remove sections 
 - Do not use idealized “new you,” before-and-after, body-shaming, or fitspiration framing.
 - Avoid vague category filler such as “AI-powered,” “personalized,” “holistic,” “revolutionary,” or “seamless” unless the following copy makes the mechanism specific.
 - New marketing copy must not use em dashes. Use periods, commas, colons, parentheses, or sentence breaks.
-- The website should make GLP-1 relevance discoverable early without turning every sentence into medication copy. Lead with shared needs such as strength, consistency, changing energy, and what comes next, then include explicit GLP-1 context at high-intent or trust-sensitive moments. The conditional questionnaire and targeted campaigns should deepen phase-specific learning.
+- The website should make GLP-1 relevance discoverable early without turning every sentence into medication copy. Lead with shared needs such as strength, consistency, changing energy, and what comes next, then include explicit GLP-1 context at high-intent or trust-sensitive moments. Targeted campaigns should deepen phase-specific learning. (*The July text also named a conditional questionnaire here; it was removed.*)
 
-## Current acquisition and research journey
+## Current acquisition journey
 
-- The header's primary outbound action is the official Apple App Store badge, not an ambiguous “meet your coach” button.
-- The default hero is Hero V3. It uses the audience-led message that the user sets the goal and the coach helps her show up, start, and continue.
-- “Shape What’s Next” opens a research questionnaire. It does not promise to generate a workout or plan on the spot.
-- The questionnaire is for customer discovery and funnel-signal collection. Its answers may guide what Delirio builds and may end in an App Store download action.
-- The GLP-1 context question comes first because the primary market contains materially different medication phases and needs. Other experience and motivation questions should branch when a prior answer changes whether the next question is relevant.
-- Prefer three choices. Four is the maximum under normal conditions. Use one answer per question, immediate selection feedback, a brief stable pause, then automatic progression. Keep Back and Close predictable.
-- Do not reveal an intimidating fixed total. The current design uses a full-width progress bar without a numeric fraction.
-- Every questionnaire invocation starts a fresh response. Repeat participation is allowed and creates a new Firestore submission rather than overwriting a prior response.
-- Closing the modal only closes it. It must not unexpectedly navigate the page.
+As of 2026-12-01; `CLAUDE.md` is the authority.
+
+- The site's job is a handoff: explain the product, then send the visitor to the App Store through `/app`. Every store link is a text download link rendered through `AppStoreLink`; the site shows no Apple badge.
+- Each landing design has a header, a hero and a closing download link, and shows exactly one of them at any scroll position.
+- The site asks the visitor nothing: no questionnaire, form, email field, or quiz. A health-adjacent question on a marketing page discloses health through the timing of any conversion event after it, so adding one is a product and privacy decision, not a page change.
+
+The July 2026 version of this section described the header badge, Hero V3, and the design of the "Shape What’s Next" questionnaire (its question order, choice counts, progress bar, Firestore submissions and modal behaviour). All of those were removed from the site and the text is recoverable from git history.
 
 ## AI trust and safety position
 
@@ -157,27 +158,24 @@ Audit every major section against at least one decision branch. Remove sections 
 - Show what the coach knows, what input it used, what it could not assess, why a recommendation changed, and how the user can correct, dismiss, retry, switch modes, or stop.
 - Never imply consciousness, a human credential, medical authority, continuous observation, perfect accuracy, injury prevention, diagnosis, therapy, or emotional dependence.
 - Supportive warmth is valuable. Fabricated care, fake expertise, urgency pressure, and trust-by-aesthetic are not.
-- Health and fitness claims require a claim ledger with evidence, scope, qualifier, owner, and review date before visual emphasis.
+- Health and fitness claims require a claim ledger with evidence, scope, qualifier, owner, and review date before visual emphasis. The site's ledger is `docs/claims-ledger.md`, and `src/content/content.test.ts` and the landing contract enforce parts of it.
 
 ## Visual beliefs
 
-- The current brand is dark-first, spacious, premium, energetic, and human. Light sections are allowed, but they must be full-bleed rows without accidental black gutters.
-- Exo 2 is the default landing-page type family. Use expressive scale for short headings and legible weights, measures, and line heights for body copy, chat, FAQ, pricing, forms, and legal content.
-- Soft green is a scarce continuity and action accent. It can connect important motivational words, live status, or key functional moments, but must not be applied to every CTA or every carousel step.
-- Reed blue and Iris pink identify coach personality. Status, success, failure, safety, and selection must never depend on those colors alone.
-- Product screenshots use one shared matte iPhone frame with minimal shine. Do not mix frame geometries inside one comparison or carousel.
-- Official Apple artwork stays unmodified. Use the Apple-supplied master at its intrinsic aspect ratio, currently 120 by 40 CSS pixels in the header and approximately 150 by 50 in the footer, subject to Apple's clear-space rules and a verified Delirio listing.
-- Hero media and product screenshots must support the message rather than become generic athletic decoration. Reserve prior hero experiments and scoreboards as reusable dormant components instead of forcing irrelevant statistics into the default hero.
+*Updated 2026-12-01.* The July 2026 visual rules (a dark-first brand, Exo 2 type, a soft-green accent, one shared matte iPhone frame, the Apple badge at fixed header and footer sizes, dormant hero scoreboards) described the page the redesign replaced and are no longer current. Today each of the three landing designs has its own palette, type and device framing, kept in its own directory under `src/variants/`; the shared brand colour is the app icon's violet, `#6A3CCD`; the site shows no Apple badge; and components are kept only when something uses them. The principles that still hold:
+
+- Reed and Iris each have a coach colour (Reed blue, Iris purple in the current designs). Status, success, failure, safety, and selection must never depend on those colours alone.
+- Hero media and product screenshots must support the message rather than become generic athletic decoration.
 - Spacing is part of the product system. Use layout `gap`, section padding, and content-led sizing. Do not use arbitrary offsets to repair one viewport. Validate spacing in a real browser.
+- Use expressive scale for short headings and legible weights, measures, and line heights for body copy, FAQ, pricing, and legal content.
 
 ## Experience beliefs
 
-- The page narrative is: recognize the problem, understand the coach relationship, see how it works, experience voice or text, understand continuity and limits, resolve price and trust questions, then download.
-- Demonstrate the relationship before relying on abstract AI claims.
-- Voice and text are peers. Voice can be the default after an explicit coach/session action, but switching to Text must end the voice session and preserve understandable context.
-- Connection status must be stable and honest. Retry up to the defined limit, debounce visible transitions, require a healthy interval before claiming connection, and provide a clear Retry action after failure.
-- Message history and the composer are visibly separate. Sending, responding, failure, and retry states live near the conversation they describe.
-- Carousels must not hide essential meaning. The vertical product journey keeps direct chapter controls and must remain understandable with motion disabled and on mobile.
+- The page narrative is: recognize the problem, understand the coach relationship, see how it works, understand continuity and limits, resolve price and trust questions, then download. (*The July narrative included "experience voice or text" on the page; that demo was removed.*)
+- Demonstrate the relationship before relying on abstract AI claims. On the site that now means real app captures, a short real product loop, and clearly marked example conversations, not a live session.
+- Carousels must not hide essential meaning, and must remain understandable with motion disabled and on mobile.
+
+The July version also set rules for the in-browser voice and text demo (voice and text as peers, connection-status behaviour, message history and composer). The demo was deleted, so those rules were removed with it; they are recoverable from git history.
 - Responsive work is not proportional shrinking alone. Preserve hierarchy, readable type, touch targets, content order, screenshot containment, and intentional space at 320, 390 by 844, 820 by 1180, 1440 by 900, and larger desktop viewports.
 - Use full-viewport height only where the narrative benefits and content remains visible without clipping. Other sections should grow from content rather than inherit a standardized fixed height.
 
@@ -197,9 +195,9 @@ When instructions conflict, decide in this order:
 - Which GLP-1 phase and behavioral subsegment produces the strongest qualified conversion, willingness-to-pay, and retention signal?
 - Which GLP-1 needs are sufficiently shared to lead the main homepage, and which require phase-specific landing pages or onboarding?
 - Does explicit GLP-1 homepage context improve qualified conversion and trust while keeping the universal continuity story understandable to adjacent users?
-- Which coach-choice presentation produces informed selection rather than default or position bias?
+- Which coach-choice presentation produces informed selection rather than default or position bias? (*The choice is now made in the app's setup; the site only introduces both coaches.*)
 - What are Delirio's actual voice latency, retry, interruption, and session-success distributions?
 - Which coaching, form-analysis, memory, and adaptation claims can be substantiated in production?
-- Does the questionnaire improve learning and downstream App Store intent without degrading trust?
+- Does the questionnaire improve learning and downstream App Store intent without degrading trust? (*Moot while the site has no questionnaire; it was removed.*)
 
 Prefer instrumentation and user evidence over taste when resolving these questions.
