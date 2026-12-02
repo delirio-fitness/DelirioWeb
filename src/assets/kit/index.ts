@@ -26,6 +26,18 @@ import img_reed_street_bomber_1000 from './coaches/reed-street-bomber-1000.webp'
 import img_reed_street_bomber_2000 from './coaches/reed-street-bomber-2000.webp';
 import img_reed_street_bomber_sticker_1000 from './coaches/reed-street-bomber-sticker-1000.webp';
 import img_reed_street_bomber_sticker_2000 from './coaches/reed-street-bomber-sticker-2000.webp';
+import img_reed_on_phone_1000 from './coaches/reed-on-phone-1000.webp';
+import img_reed_on_phone_2000 from './coaches/reed-on-phone-2000.webp';
+import img_reed_on_phone_sticker_1000 from './coaches/reed-on-phone-sticker-1000.webp';
+import img_reed_on_phone_sticker_2000 from './coaches/reed-on-phone-sticker-2000.webp';
+import img_reed_pointing_1000 from './coaches/reed-pointing-1000.webp';
+import img_reed_pointing_2000 from './coaches/reed-pointing-2000.webp';
+import img_reed_pointing_sticker_1000 from './coaches/reed-pointing-sticker-1000.webp';
+import img_reed_pointing_sticker_2000 from './coaches/reed-pointing-sticker-2000.webp';
+import img_reed_thumbs_up_1000 from './coaches/reed-thumbs-up-1000.webp';
+import img_reed_thumbs_up_2000 from './coaches/reed-thumbs-up-2000.webp';
+import img_reed_thumbs_up_sticker_1000 from './coaches/reed-thumbs-up-sticker-1000.webp';
+import img_reed_thumbs_up_sticker_2000 from './coaches/reed-thumbs-up-sticker-2000.webp';
 import img_reed_waist_up_1000 from './coaches/reed-waist-up-1000.webp';
 import img_reed_waist_up_2000 from './coaches/reed-waist-up-2000.webp';
 import img_reed_waist_up_sticker_1000 from './coaches/reed-waist-up-sticker-1000.webp';
@@ -58,6 +70,18 @@ import img_iris_street_crop_hoodie_1000 from './coaches/iris-street-crop-hoodie-
 import img_iris_street_crop_hoodie_2000 from './coaches/iris-street-crop-hoodie-2000.webp';
 import img_iris_street_crop_hoodie_sticker_1000 from './coaches/iris-street-crop-hoodie-sticker-1000.webp';
 import img_iris_street_crop_hoodie_sticker_2000 from './coaches/iris-street-crop-hoodie-sticker-2000.webp';
+import img_iris_calling_out_1000 from './coaches/iris-calling-out-1000.webp';
+import img_iris_calling_out_2000 from './coaches/iris-calling-out-2000.webp';
+import img_iris_calling_out_sticker_1000 from './coaches/iris-calling-out-sticker-1000.webp';
+import img_iris_calling_out_sticker_2000 from './coaches/iris-calling-out-sticker-2000.webp';
+import img_iris_checking_phone_1000 from './coaches/iris-checking-phone-1000.webp';
+import img_iris_checking_phone_2000 from './coaches/iris-checking-phone-2000.webp';
+import img_iris_checking_phone_sticker_1000 from './coaches/iris-checking-phone-sticker-1000.webp';
+import img_iris_checking_phone_sticker_2000 from './coaches/iris-checking-phone-sticker-2000.webp';
+import img_iris_celebrating_1000 from './coaches/iris-celebrating-1000.webp';
+import img_iris_celebrating_2000 from './coaches/iris-celebrating-2000.webp';
+import img_iris_celebrating_sticker_1000 from './coaches/iris-celebrating-sticker-1000.webp';
+import img_iris_celebrating_sticker_2000 from './coaches/iris-celebrating-sticker-2000.webp';
 import img_iris_waist_up_1000 from './coaches/iris-waist-up-1000.webp';
 import img_iris_waist_up_2000 from './coaches/iris-waist-up-2000.webp';
 import img_iris_waist_up_sticker_1000 from './coaches/iris-waist-up-sticker-1000.webp';
@@ -269,6 +293,36 @@ export const reedStreetBomber: CoachArt = {
   sticker: { sm: { src: img_reed_street_bomber_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_street_bomber_sticker_2000, width: 972, height: 2000 } },
 };
 
+export const reedOnPhone: CoachArt = {
+  coach: 'reed',
+  framing: 'full-body',
+  catalogId: 'coach-reed_full-body-pose-4_v1',
+  alt: "Reed smiling broadly with a phone held to his ear, in his gym kit.",
+  sm: { src: img_reed_on_phone_1000, width: 486, height: 1000 },
+  lg: { src: img_reed_on_phone_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_reed_on_phone_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_on_phone_sticker_2000, width: 972, height: 2000 } },
+};
+
+export const reedPointing: CoachArt = {
+  coach: 'reed',
+  framing: 'full-body',
+  catalogId: 'coach-reed_full-body-pose-5_v1',
+  alt: "Reed with a slight smile, pointing at something just beside him, in his gym kit.",
+  sm: { src: img_reed_pointing_1000, width: 486, height: 1000 },
+  lg: { src: img_reed_pointing_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_reed_pointing_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_pointing_sticker_2000, width: 972, height: 2000 } },
+};
+
+export const reedThumbsUp: CoachArt = {
+  coach: 'reed',
+  framing: 'full-body',
+  catalogId: 'coach-reed_full-body-pose-6_v1',
+  alt: "Reed giving a thumbs-up with a warm, open smile, in his gym kit.",
+  sm: { src: img_reed_thumbs_up_1000, width: 486, height: 1000 },
+  lg: { src: img_reed_thumbs_up_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_reed_thumbs_up_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_thumbs_up_sticker_2000, width: 972, height: 2000 } },
+};
+
 export const reedWaistUp: CoachArt = {
   coach: 'reed',
   framing: 'waist-up',
@@ -349,6 +403,36 @@ export const irisStreetCropHoodie: CoachArt = {
   sticker: { sm: { src: img_iris_street_crop_hoodie_sticker_1000, width: 486, height: 1000 }, lg: { src: img_iris_street_crop_hoodie_sticker_2000, width: 972, height: 2000 } },
 };
 
+export const irisCallingOut: CoachArt = {
+  coach: 'iris',
+  framing: 'full-body',
+  catalogId: 'coach-iris_full-body-pose-4_v1',
+  alt: "Iris calling out with one hand raised beside her open, smiling mouth and the other on her hip, in her gym kit.",
+  sm: { src: img_iris_calling_out_1000, width: 486, height: 1000 },
+  lg: { src: img_iris_calling_out_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_iris_calling_out_sticker_1000, width: 486, height: 1000 }, lg: { src: img_iris_calling_out_sticker_2000, width: 972, height: 2000 } },
+};
+
+export const irisCheckingPhone: CoachArt = {
+  coach: 'iris',
+  framing: 'full-body',
+  catalogId: 'coach-iris_full-body-pose-5_v1',
+  alt: "Iris looking down with a small smile at a phone held in both hands at her waist, in her gym kit.",
+  sm: { src: img_iris_checking_phone_1000, width: 486, height: 1000 },
+  lg: { src: img_iris_checking_phone_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_iris_checking_phone_sticker_1000, width: 486, height: 1000 }, lg: { src: img_iris_checking_phone_sticker_2000, width: 972, height: 2000 } },
+};
+
+export const irisCelebrating: CoachArt = {
+  coach: 'iris',
+  framing: 'full-body',
+  catalogId: 'coach-iris_full-body-pose-6_v1',
+  alt: "Iris cheering with both fists raised and a big smile, in her gym kit.",
+  sm: { src: img_iris_celebrating_1000, width: 486, height: 1000 },
+  lg: { src: img_iris_celebrating_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_iris_celebrating_sticker_1000, width: 486, height: 1000 }, lg: { src: img_iris_celebrating_sticker_2000, width: 972, height: 2000 } },
+};
+
 export const irisWaistUp: CoachArt = {
   coach: 'iris',
   framing: 'waist-up',
@@ -361,7 +445,7 @@ export const irisWaistUp: CoachArt = {
 
 
 /** Every full-body and waist-up figure, in kit order (Reed first). */
-export const coachFigures: readonly CoachArt[] = [reedStanding, reedArmsFoldedAnkleCrossed, reedArmsFoldedKneeForward, reedArmsFoldedLegsCrossed, reedArmsFolded, reedThreeQuarter, reedStreetBomber, reedWaistUp, irisStanding, irisThumbsUp, irisHandOnHipAnklesCrossed, irisFlex, irisHandOnHip, irisThreeQuarter, irisStreetCropHoodie, irisWaistUp];
+export const coachFigures: readonly CoachArt[] = [reedStanding, reedArmsFoldedAnkleCrossed, reedArmsFoldedKneeForward, reedArmsFoldedLegsCrossed, reedArmsFolded, reedThreeQuarter, reedStreetBomber, reedOnPhone, reedPointing, reedThumbsUp, reedWaistUp, irisStanding, irisThumbsUp, irisHandOnHipAnklesCrossed, irisFlex, irisHandOnHip, irisThreeQuarter, irisStreetCropHoodie, irisCallingOut, irisCheckingPhone, irisCelebrating, irisWaistUp];
 
 
 // ---------------------------------------------------------------- coaches: heads

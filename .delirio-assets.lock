@@ -138,6 +138,75 @@
         }
       ]
     },
+    "coach-iris_full-body-pose-4_v1": {
+      "version": 1,
+      "checksum": "sha256:74417d891303ea3fa6162a2d4ba8e795ae759cd6e91b80b0a9411929b78fbf6d",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/iris-calling-out-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-calling-out-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-calling-out-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-calling-out-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-iris_full-body-pose-5_v1": {
+      "version": 1,
+      "checksum": "sha256:7ba2c5d841972c64db5e407eefa8bdbbc10c50d71c6d9fafe1c91dc255643c41",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/iris-checking-phone-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-checking-phone-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-checking-phone-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-checking-phone-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-iris_full-body-pose-6_v1": {
+      "version": 1,
+      "checksum": "sha256:66203c6860ad40726bdd1fa86fff5723c737c89ce3ad53b6a07107455553ec48",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/iris-celebrating-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-celebrating-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-celebrating-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-celebrating-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
     "coach-iris_full-body-raw_v3": {
       "version": 3,
       "checksum": "sha256:f27e812f280b57fa62cba575f11eefcf7b9431ef2e227ad28ac976c429763d6f",
@@ -382,6 +451,75 @@
         },
         {
           "path": "src/assets/kit/coaches/reed-arms-folded-legs-crossed-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-reed_full-body-pose-4_v1": {
+      "version": 1,
+      "checksum": "sha256:36feae4255e6ea6c6575930e6a1dd199dabcfab4c045b4daa5bbf2dcef5f6da6",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/reed-on-phone-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-on-phone-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-on-phone-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-on-phone-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-reed_full-body-pose-5_v1": {
+      "version": 1,
+      "checksum": "sha256:59c5c1a592920f34a0980206dcd9d089d214e87c8c4e48986ff39a87fcd9c426",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/reed-pointing-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-pointing-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-pointing-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-pointing-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-reed_full-body-pose-6_v1": {
+      "version": 1,
+      "checksum": "sha256:3bd88bc46ef245261730fa559dfe756f357512280c9b383e4b71810822ae3f01",
+      "fetched": "2026-12-02",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/reed-thumbs-up-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-thumbs-up-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-thumbs-up-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-thumbs-up-sticker-2000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
         }
       ]

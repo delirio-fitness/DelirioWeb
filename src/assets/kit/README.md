@@ -25,21 +25,22 @@ instead. If something you need is missing, say so; do not draw or generate it.
 
 | Family | Exports | Files | Sizes |
 |---|---|---|---|
-| Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–50 KB small, 78–136 KB large |
+| Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedOnPhone`, `reedPointing`, `reedThumbsUp`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisCallingOut`, `irisCheckingPhone`, `irisCelebrating`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–51 KB small, 78–139 KB large |
 | Coach heads | `reedHeadNeutral`, `reedHeadHappy`, `reedHeadListening`, `reedHeadOnPhone`, and the same four for Iris; all in `coachHeads` | `heads/` | 256 and 640 square — 7–10 KB / 19–31 KB |
 | App captures | 20 November app screens; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–24 KB / 15–53 KB |
 | Product loop | `loopWorkoutSetIris` | `video/` | 600x1304, 6.0 s, silent: mp4 291 KB, webm 219 KB, poster 28 KB |
 
-Every image is WebP (alpha where the art has it). The whole kit is about 6.6 MB on disk; no page
+Every image is WebP (alpha where the art has it). The whole kit is about 8.6 MB on disk; no page
 should ship more than a handful of it.
 
 ## Coach art
 
-All from the catalog's current canonical set: the v3 full-body renders (2026-09-07) and the v2 heads
-(re-derived onto the v3 body face). Sizes: the small file is for phones, the large for a desktop hero
+All from the catalog's current set: the v3 full-body renders (2026-09-07), the six v1 gesture poses
+added in December 2026 (`reedOnPhone`, `reedPointing`, `reedThumbsUp`, `irisCallingOut`,
+`irisCheckingPhone`, `irisCelebrating`), and the v2 heads (re-derived onto the v3 body face). Sizes: the small file is for phones, the large for a desktop hero
 up to about 900 CSS px tall at 2x.
 
-- **One box for every full-body file.** All fourteen full-body figures, both coaches, sit on the same
+- **One box for every full-body file.** All twenty full-body figures, both coaches, sit on the same
   1400x2880-master-pixel box, so at the same CSS height every pose is at the same scale and stands on
   the same baseline; Reed and Iris side by side at equal heights are correctly proportioned. The box
   includes room for the sticker outline and shadow, so a figure fills about 92% of its file's height.
@@ -63,10 +64,21 @@ up to about 900 CSS px tall at 2x.
 - **Waist-up art is a different face group.** Its skin is lighter and the faces slightly different
   from both the full bodies and the heads. Never show a waist-up next to a full body or a head at a
   size where faces can be compared.
-- **The catalog faces are neutral** (Reed's mouth is a flat line). The coaches in the App Store frames
-  smile and have different poses because the image model drew them; they are not catalog art and are
-  not in this kit. Do not lift them from the frames, and do not mix those frames with this art in one
-  composition.
+- **The v3 faces are neutral** (Reed's mouth is a flat line); the six December poses smile, some with
+  teeth showing. They are the same character, but a smiling pose next to a neutral one reads as a
+  change of mood, so pair them on purpose. The coaches in the App Store frames are not catalog art
+  and are not in this kit. Do not lift them from the frames, and do not mix those frames with this
+  art in one composition.
+- **The December poses, before you place them** (each catalog description has more):
+  - `reedPointing` points to the viewer's right only, and short-range: the fingertip is about a
+    sixth of the figure's width past his sleeve. Put what he points at close beside him on that side.
+  - `reedOnPhone` holds the phone to the ear on the viewer's left, and the raised elbow makes it wider
+    on that side than the default.
+  - `irisCelebrating` is the widest pose (both fists up); `irisCheckingPhone` the narrowest, and she
+    looks at the phone, not the viewer, so it is wrong where she should address the visitor.
+  - The three Iris poses are slightly fuller through the hips and upper thighs than `irisStanding`
+    (5–9%, the same build as `irisHandOnHip`), with heavier eyeliner. Fine on their own; noticeable
+    beside `irisStanding` at the same height.
 - **Heads next to bodies**: consistent faces, but a head file carries roughly three times the facial
   resolution of a body, so a big head beside a small body looks sharper than it.
 

@@ -55,6 +55,14 @@ COACHES = [
      "Reed turned three-quarters to the side, arms relaxed, in his gym kit."),
     ("reedStreetBomber", "reed", "coach-reed_full-body-outfit-2_v3", "full-body",
      "Reed in street clothes: a dark olive bomber jacket over a white T-shirt, jeans and white trainers."),
+    # The December 2026 gesture poses (v1): drawn outside the catalog's generator, on the v3 canvas,
+    # scale and baseline. Reed's point is short-range and aims only to the viewer's right.
+    ("reedOnPhone", "reed", "coach-reed_full-body-pose-4_v1", "full-body",
+     "Reed smiling broadly with a phone held to his ear, in his gym kit."),
+    ("reedPointing", "reed", "coach-reed_full-body-pose-5_v1", "full-body",
+     "Reed with a slight smile, pointing at something just beside him, in his gym kit."),
+    ("reedThumbsUp", "reed", "coach-reed_full-body-pose-6_v1", "full-body",
+     "Reed giving a thumbs-up with a warm, open smile, in his gym kit."),
     ("reedWaistUp", "reed", "coach-reed_waist-up-default_v3", "waist-up",
      "Reed from the thighs up, facing the camera with a steady expression, in a black T-shirt and olive cap."),
     ("irisStanding", "iris", "coach-iris_full-body-default_v3", "full-body",
@@ -71,6 +79,13 @@ COACHES = [
      "Iris turned three-quarters to the side, arms relaxed, in her gym kit."),
     ("irisStreetCropHoodie", "iris", "coach-iris_full-body-outfit-3_v3", "full-body",
      "Iris in street clothes: a cream cropped hoodie, light-blue high-waisted jeans and white trainers."),
+    # December 2026 gesture poses (v1). Slightly fuller through the hips than irisStanding.
+    ("irisCallingOut", "iris", "coach-iris_full-body-pose-4_v1", "full-body",
+     "Iris calling out with one hand raised beside her open, smiling mouth and the other on her hip, in her gym kit."),
+    ("irisCheckingPhone", "iris", "coach-iris_full-body-pose-5_v1", "full-body",
+     "Iris looking down with a small smile at a phone held in both hands at her waist, in her gym kit."),
+    ("irisCelebrating", "iris", "coach-iris_full-body-pose-6_v1", "full-body",
+     "Iris cheering with both fists raised and a big smile, in her gym kit."),
     ("irisWaistUp", "iris", "coach-iris_waist-up-default_v3", "waist-up",
      "Iris from the thighs up, facing the camera with a faint smile, in a black sports bra."),
 ]
@@ -468,15 +483,16 @@ def contact_sheet() -> None:
             x += im.width + 14
         rows.append(canvas)
 
-    figs = [(KIT / f"coaches/{kebab(n)}-1000.webp", kebab(n)) for n, *_ in COACHES]
-    stick = [(KIT / f"coaches/{kebab(n)}-sticker-1000.webp", kebab(n)) for n, *_ in COACHES]
+    def by_coach(suffix):
+        return [[(KIT / f"coaches/{kebab(n)}{suffix}-1000.webp", kebab(n)) for n, c, *_ in COACHES if c == coach]
+                for coach in ("reed", "iris")]
     grey, violet, cream = (128, 128, 128), (106, 60, 205), (247, 242, 232)
-    label_row("Coach figures (plain), 1000/2000 px tall", figs[:8], grey, 300)
-    label_row("", figs[8:], grey, 300)
-    label_row("Stickers on violet #6A3CCD", stick[:8], violet, 300)
-    label_row("", stick[8:], violet, 300)
-    label_row("Stickers on cream #F7F2E8", stick[:8], cream, 300)
-    label_row("", stick[8:], cream, 300)
+    for title, suffix, ground in (("Coach figures (plain), 1000/2000 px tall", "", grey),
+                                  ("Stickers on violet #6A3CCD", "-sticker", violet),
+                                  ("Stickers on cream #F7F2E8", "-sticker", cream)):
+        reed, iris = by_coach(suffix)
+        label_row(title, reed, ground, 300)
+        label_row("", iris, ground, 300)
     label_row("Heads, 256/640 px", [(KIT / f"heads/{kebab(n)}-640.webp", kebab(n)) for n, *_ in HEADS], grey, 200)
     caps = [(KIT / f"captures/{s}-400.webp", s) for _, s, *_ in CAPTURES]
     for i in range(0, len(caps), 12):
