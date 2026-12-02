@@ -145,9 +145,11 @@ export const copy = {
         when: 'Wednesday, 6:31 pm',
         where: 'out loud, between sets',
         before: [
-          { from: 'reed', text: 'Bench press. 135 for 10.' },
-          { from: 'you', text: '135 for 10.' },
-          { from: 'reed', text: '135 for 10, logged. Rest, then same again.' },
+          // Matches the capture beside it (captureRestReed): set one logged at
+          // 135 x 11, and set two's target 135 x 10.
+          { from: 'reed', text: 'Bench press, set one. What did you get?' },
+          { from: 'you', text: '135 for 11.' },
+          { from: 'reed', text: '135 for 11, logged. Rest, then 135 for 10.' },
         ],
         after: [],
       } satisfies Exchange,
