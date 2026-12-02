@@ -26,9 +26,12 @@ design they arrived on for the rest of the tab, and any id not in that list (inc
 3. **No third-party requests.** No `@import`, no remote `url()`, no font CDN, no remote URL in the
    source at all: fonts are `woff2` files in the directory, and outbound links (social accounts) come
    from `src/content`. (Clarity and GA4 already run site-wide; a design adds nothing.)
-4. **Imports come from three places only**:
+4. **Imports come from four places only**:
    - `src/content` — every word, price and fact the page states. Prices are never typed out.
    - `src/landing` — `AppStoreLink` (the only way to the store) and the shared hooks below.
+   - `src/assets/kit` — the asset kit's manifest: coach figures (plain and sticker), heads, real app
+     captures and the product loop, each with its dimensions and alt text. Its README lists what
+     exists and what must not be shown side by side.
    - static assets (images, video, fonts) anywhere under `src/`, and `react`, `react-router-dom`,
      `lucide-react`.
 

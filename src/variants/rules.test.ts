@@ -132,8 +132,11 @@ function importProblems(id: string, file: string, source = readFileSync(file, 'u
     if (ASSET_EXTENSIONS.has(extname(target).toLowerCase())) continue;
     if (fromSrc === 'content' || fromSrc.startsWith('content/')) continue;
     if (fromSrc === 'landing') continue;
+    // The asset kit's manifest: every coach figure, head, app capture and the
+    // product loop, already web-sized and pinned in `.delirio-assets.lock`.
+    if (fromSrc === 'assets/kit') continue;
     if (isTest && fromSrc === 'landing/contract') continue;
-    problems.push(`imports "${specifier}" (${fromSrc}); a design imports only from src/content, src/landing, and its own directory`);
+    problems.push(`imports "${specifier}" (${fromSrc}); a design imports only from src/content, src/landing, src/assets/kit, and its own directory`);
   }
   return problems;
 }
@@ -199,6 +202,7 @@ describe('src/variants rules', () => {
         "import { Link } from 'react-router-dom';",
         "import { pricing } from '../../content';",
         "import { AppStoreLink, usePastHeroCta } from '../../landing';",
+        "import { reedStanding, srcSet } from '../../assets/kit';",
         "import hero from '../../images/appScreenshots/workoutPlan.png';",
         "import { Hero } from './Hero';",
         "import './sticker.css';",
