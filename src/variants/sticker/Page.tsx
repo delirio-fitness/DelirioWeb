@@ -4,11 +4,10 @@ import { Link } from 'react-router-dom';
 import {
   captureCallReed,
   captureExerciseHistoryIris,
-  captureIMessageIris,
-  captureJournalLogged,
   captureProgramPushReed,
   captureWorkoutSetIris,
   captureWorkoutSetReedCamera,
+  captureWorkoutSetReedReverseFly,
   loopWorkoutSetIris,
 } from '../../assets/kit';
 import {
@@ -57,6 +56,7 @@ function Beat({
   wave,
   stage,
   stageClass,
+  note,
 }: {
   id: CapabilityId;
   accent: number;
@@ -65,6 +65,8 @@ function Beat({
   wave: ReactNode;
   stage: ReactNode;
   stageClass: string;
+  /** A line about the capture on the stage, printed with the beat's text. */
+  note?: string;
 }) {
   const capability = getCapability(id);
   const titleId = `sticker-beat-${id}`;
@@ -80,6 +82,7 @@ function Beat({
         <div className="sticker-beat-text">
           <p>{capability.description}</p>
           {'condition' in capability && capability.condition && <p className="sticker-fine">{capability.condition}</p>}
+          {note && <p className="sticker-fine">{note}</p>}
         </div>
       </div>
       {wave}
@@ -191,11 +194,12 @@ export default function StickerPage() {
             ground="violet"
             flip
             stageClass="sticker-stage--form"
+            note={labels.sampleCamera}
             wave={<Wave into="cream" shape={2} />}
             stage={(
               <>
                 <span className="sticker-disc" aria-hidden="true" />
-                <Phone capture={captureWorkoutSetReedCamera} />
+                <Phone capture={captureWorkoutSetReedReverseFly} />
                 <Figure art={figures.formFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
                 <Bubble coach={bubbles.form.coach} text={bubbles.form.text} className="sticker-stage-bubble" />
               </>
@@ -208,11 +212,12 @@ export default function StickerPage() {
             accent={2}
             ground="cream"
             stageClass="sticker-stage--logging"
+            note={labels.sampleCamera}
             wave={<Wave into="violet" shape={0} flip />}
             stage={(
               <>
                 <span className="sticker-disc" aria-hidden="true" />
-                <Phone capture={captureJournalLogged} />
+                <Phone capture={captureWorkoutSetReedCamera} />
                 <Bubble text={bubbles.logSaid.text} className="sticker-stage-bubble sticker-bubble--said" />
                 <Bubble
                   coach={bubbles.logEcho.coach}
@@ -273,7 +278,6 @@ export default function StickerPage() {
                 <div className="sticker-channel sticker-channel--imessage">
                   <div className="sticker-stage sticker-stage--texts" data-sticker-reveal="">
                     <span className="sticker-disc" aria-hidden="true" />
-                    <Phone capture={captureIMessageIris} />
                     <Figure art={figures.textsFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
                     <span className="sticker-tag sticker-tag--plus">{pricing.planName}</span>
                   </div>

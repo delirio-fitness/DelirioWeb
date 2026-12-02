@@ -14,16 +14,19 @@
 export const bubbles = {
   /** Iris, mid-set, over the real split squat loop. The store frame's own line. */
   voice: { coach: 'iris', text: 'Two more. Drive through your front heel.' },
-  /** Reed, watching the camera on a back squat. The store frame's own line. */
-  form: { coach: 'reed', text: 'Chest up. Sit back a little more.' },
-  /** The lifter, out loud. Matches the first logged set in the journal capture beside it. */
-  logSaid: { text: '137.5 for 10.' },
+  /** Reed, watching the camera on the bent-over reverse fly beside him. */
+  form: { coach: 'reed', text: 'Keep your back flat. Lead with the elbows.' },
+  /**
+   * The lifter, out loud: the content layer's own example, beside a back squat
+   * set of 10 reps whose weight is not entered yet, so nothing on screen disagrees.
+   */
+  logSaid: { text: '135 for 10.' },
   /** Reed saying the numbers back, which is what the app does. */
-  logEcho: { coach: 'reed', text: '137.5 for 10. Logged.' },
+  logEcho: { coach: 'reed', text: '135 for 10. Logged.' },
   /** Iris on the next session, matching the history capture's "stay at 102.5 lb" target. */
   tracking: { coach: 'iris', text: 'Same weight as last time. Go for one more rep.' },
-  /** Reed setting up a three-day plan; the capture beside it is a push-pull-legs split. */
-  plan: { coach: 'reed', text: 'Three days a week? Push, pull, legs.' },
+  /** Reed explaining the plan beside him: a push-pull-legs split with a rest day, as a cycle. */
+  plan: { coach: 'reed', text: 'Push, pull, legs, rest. Then round again.' },
 } as const;
 
 export const labels = {
@@ -39,6 +42,8 @@ export const labels = {
   footerNav: 'Footer',
   /** Home link on the wordmark. */
   home: 'Delirio home',
+  /** Under a capture whose camera tile holds the preview's fixture photo. */
+  sampleCamera: 'In the app screen shown here, the camera view is a sample image.',
   /** Subheading in the pricing section above requirements. */
   whatYouNeed: 'What you need',
   /** Copyright line in the footer, after the year and the brand name. */

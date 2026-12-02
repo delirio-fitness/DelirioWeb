@@ -747,11 +747,19 @@
   max-width: 38ch;
 }
 
+/* iMessage has no screen to show (no capture of it is fit to publish): the coach
+   alone, centred on the disc, with the Delirio Plus tag beside her. */
+.sticker-page .sticker-stage.sticker-stage--texts .sticker-stage-figure {
+  left: 50%;
+  rotate: -2deg;
+  translate: -50% 0;
+}
+
 .sticker-page .sticker-stage--texts .sticker-tag--plus {
   position: absolute;
-  right: calc(var(--sticker-phone-right) + var(--sticker-phone-w) - 70px);
+  right: 8%;
   rotate: -7deg;
-  top: 22px;
+  top: 22%;
   z-index: 3;
 }
 
