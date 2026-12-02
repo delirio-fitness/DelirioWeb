@@ -454,11 +454,17 @@
   transform: translateY(-50%);
 }
 
-.screen-page .screen-pin[data-coach='iris'] .screen-pin-dot,
+.screen-page .screen-pin[data-coach='iris'] .screen-pin-dot {
+  background: var(--screen-iris);
+}
+
+/* Numerals on Iris's colour use her lighter tint with dark digits: 6.7:1,
+   where white on her 500 is 4.4:1. */
 .screen-page .screen-pin[data-coach='iris'] .screen-pin-badge,
 .screen-page .screen-key li[data-coach='iris'] .screen-key-number {
-  border-color: var(--screen-iris);
-  background: var(--screen-iris);
+  border-color: var(--screen-iris-text);
+  background: var(--screen-iris-text);
+  color: var(--screen-ink);
 }
 
 .screen-page .screen-pin[data-coach='reed'] .screen-pin-dot,
