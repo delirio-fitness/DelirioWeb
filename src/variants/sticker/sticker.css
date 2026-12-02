@@ -677,6 +677,31 @@
   right: 30px;
 }
 
+/* Form: the beat is flipped, but Reed points only to the viewer's right, so
+   inside the stage he stands left of the phone, his fingertip at its edge. */
+.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-phone {
+  left: auto;
+  right: var(--sticker-phone-right);
+  rotate: 4deg;
+}
+
+.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-figure {
+  left: -16px;
+  right: auto;
+  rotate: 0deg;
+}
+
+.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-bubble {
+  left: 0;
+  right: auto;
+  rotate: -3deg;
+}
+
+.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-bubble::after {
+  left: 30px;
+  right: auto;
+}
+
 /* Logging: no figure; the visitor's line and the coach saying it back. */
 .sticker-page .sticker-stage.sticker-stage--logging .sticker-bubble--said {
   max-width: none;
@@ -747,8 +772,13 @@
   max-width: 38ch;
 }
 
-/* iMessage has no screen to show (no capture of it is fit to publish): the coach
-   alone, centred on the disc, with the Delirio Plus tag beside her. */
+/* iMessage has no screen to show (no capture of it is fit to publish): Iris,
+   reading the phone in her hands, stands alone and larger on the disc, with the
+   Delirio Plus tag at her shoulder. */
+.sticker-page .sticker-channel .sticker-stage.sticker-stage--texts {
+  --sticker-figure-h: 440px;
+}
+
 .sticker-page .sticker-stage.sticker-stage--texts .sticker-stage-figure {
   left: 50%;
   rotate: -2deg;
@@ -756,10 +786,10 @@
 }
 
 .sticker-page .sticker-stage--texts .sticker-tag--plus {
+  left: calc(50% + 52px);
   position: absolute;
-  right: 8%;
   rotate: -7deg;
-  top: 22%;
+  top: 16%;
   z-index: 3;
 }
 
@@ -1434,6 +1464,15 @@
     width: 440px;
   }
 
+  .sticker-page .sticker-channel .sticker-stage.sticker-stage--texts {
+    --sticker-figure-h: 520px;
+  }
+
+  /* Reed's point is short: on the wider phone stage, bring him in to the phone's edge. */
+  .sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-figure {
+    left: 72px;
+  }
+
   .sticker-page .sticker-contact-more {
     grid-template-columns: 1fr 1fr;
   }
@@ -1622,6 +1661,11 @@
     right: -10px;
   }
 
+  .sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-figure {
+    left: -10px;
+    right: auto;
+  }
+
   .sticker-page .sticker-stage .sticker-stage-bubble {
     font-size: 21px;
     max-width: 250px;
@@ -1669,6 +1713,10 @@
 
   .sticker-page .sticker-channel .sticker-stage .sticker-disc {
     width: 480px;
+  }
+
+  .sticker-page .sticker-channel .sticker-stage.sticker-stage--texts {
+    --sticker-figure-h: 560px;
   }
 
   .sticker-page .sticker-stage.sticker-stage--calls .sticker-phone {

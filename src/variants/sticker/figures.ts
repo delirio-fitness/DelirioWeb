@@ -1,16 +1,16 @@
 import {
-  irisFlex,
-  irisHandOnHip,
+  irisCallingOut,
+  irisCelebrating,
+  irisCheckingPhone,
   irisHandOnHipAnklesCrossed,
-  irisStreetCropHoodie,
   irisThumbsUp,
   irisWaistUp,
   reedArmsFolded,
-  reedArmsFoldedAnkleCrossed,
   reedHeadListening,
-  reedStanding,
+  reedOnPhone,
+  reedPointing,
   reedStreetBomber,
-  reedThreeQuarter,
+  reedThumbsUp,
   reedWaistUp,
   type CoachArt,
   type CoachHead,
@@ -20,8 +20,9 @@ import {
  * Which coach figure stands in each spot of the page, by role. Swap a spot by
  * changing one line here; the page reads nothing else.
  *
- * Six poses are commissioned and may arrive after this design: when one lands
- * in the kit, point the role named beside it at the new export.
+ * Six roles use the December gesture poses, which smile where the v3 set is
+ * neutral; each stage's CSS is fitted to its figure's silhouette, so a swap
+ * here needs a look at that stage too.
  *
  * Rules kept here (see the kit README): one Reed folded-arm pose per view; the
  * waist-up figures only appear together, never beside a full body or a head;
@@ -32,23 +33,23 @@ export const figures = {
   heroReed: reedArmsFolded,
   /** Hero, right. Store frame 01's Iris. */
   heroIris: irisThumbsUp,
-  /** "Coached through every set". New pose: Iris, hand cupped to her mouth, calling out. */
-  voiceFigure: irisHandOnHip,
-  /** "Form checks on camera". New pose: Reed pointing to one side (at the phone). */
-  formFigure: reedThreeQuarter,
-  /** "Every lift and record tracked". New pose: Iris with both arms raised, celebrating. */
-  trackingFigure: irisFlex,
+  /** "Coached through every set": Iris calling out, hand beside her mouth. */
+  voiceFigure: irisCallingOut,
+  /** "Form checks on camera": Reed pointing at the phone. He points to the viewer's right only. */
+  formFigure: reedPointing,
+  /** "Every lift and record tracked": Iris with both fists raised, celebrating. */
+  trackingFigure: irisCelebrating,
   /** "A plan built around you". Reed in street clothes: the plan fits a life outside the gym. */
   planFigure: reedStreetBomber,
-  /** iMessage. New pose: Iris texting on a phone. */
-  textsFigure: irisStreetCropHoodie,
-  /** Calls. New pose: Reed holding a phone to his ear. */
-  callsFigure: reedStanding,
+  /** iMessage: Iris looking at the phone in her hands. */
+  textsFigure: irisCheckingPhone,
+  /** Calls: Reed with a phone to his ear. */
+  callsFigure: reedOnPhone,
   /** Coach cards: waist-up, sitting on the bottom edge of each card. */
   coachIris: irisWaistUp,
   coachReed: reedWaistUp,
-  /** Closing ask, left. New pose: Reed with a thumbs-up and an open smile. */
-  closingReed: reedArmsFoldedAnkleCrossed,
+  /** Closing ask, left: Reed with a thumbs-up and an open smile. */
+  closingReed: reedThumbsUp,
   /** Closing ask, right. */
   closingIris: irisHandOnHipAnklesCrossed,
 } as const satisfies Record<string, CoachArt>;
