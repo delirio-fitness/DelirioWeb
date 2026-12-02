@@ -5,7 +5,7 @@ import { copy } from './copy';
 import { Device, type Pin } from './Device';
 import { usePrefersReducedMotion } from './hooks';
 
-// Nothing points at the weight: the take's 142.5 lb is seeded test data.
+// Placed on the December take's first frame; the same places hold through the loop.
 const PINS: readonly Pin[] = [
   { x: 97.5, y: 14.7, label: copy.hero.pins.progress },
   { x: 96, y: 72.7, label: copy.hero.pins.coach, coach: 'iris' },
@@ -16,7 +16,7 @@ const PINS: readonly Pin[] = [
 const POSTER_PRIORITY = { fetchpriority: 'high' } as Record<string, string>;
 
 /**
- * The six-second coached-set loop, in a phone body.
+ * The coached-set loop (one 9.7 s rep cycle), in a phone body.
  *
  * The poster is an ordinary `<img>`, so it paints first at its own priority and
  * is the page's largest paint. The video is attached only after `load`, so it

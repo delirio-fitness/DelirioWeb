@@ -669,6 +669,18 @@
   max-width: var(--screen-device-w);
 }
 
+/* Tablet: the call and chat captures side by side, the other channels under them. */
+@media (min-width: 680px) and (max-width: 899px) {
+  .screen-page .screen-channels {
+    grid-template-columns: repeat(2, var(--screen-device-w));
+    column-gap: 48px;
+  }
+
+  .screen-page .screen-channel-list {
+    grid-column: 1 / -1;
+  }
+}
+
 .screen-page .screen-channel .screen-stage {
   margin: 0;
 }
@@ -738,10 +750,26 @@
   margin-top: 144px;
 }
 
+.screen-page .screen-coaches-body {
+  display: grid;
+  gap: 56px;
+  margin-top: 48px;
+}
+
+/* the app's own coach picker, before the two coaches are introduced in words */
+.screen-page .screen-coaches-picker {
+  --screen-device-w: min(70vw, 280px);
+  width: var(--screen-device-w);
+  margin: 0 auto;
+}
+
+.screen-page .screen-coaches-picker .screen-stage {
+  margin: 0;
+}
+
 .screen-page .screen-coach-grid {
   display: grid;
   gap: 64px;
-  margin-top: 56px;
 }
 
 .screen-page .screen-coach[data-coach='iris'] {
@@ -1299,18 +1327,30 @@
     font-size: 19px;
   }
 
-  /* channels: the call capture, and the other three in words beside it */
+  /* channels: the call and chat captures, and the other two in words beside them */
   .screen-page .screen-channels {
-    --screen-device-w: 300px;
-    grid-template-columns: var(--screen-device-w) minmax(0, 1fr);
-    gap: 80px;
-    align-items: center;
+    --screen-device-w: 280px;
+    grid-template-columns: var(--screen-device-w) var(--screen-device-w) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
     margin-top: 56px;
+  }
+
+  /* coaches: the picker beside the two coaches */
+  .screen-page .screen-coaches-body {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    margin-top: 56px;
+  }
+
+  .screen-page .screen-coaches-picker {
+    margin: 0;
   }
 
   .screen-page .screen-coach-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 64px;
+    gap: 48px;
   }
 
   .screen-page .screen-coach-ring {

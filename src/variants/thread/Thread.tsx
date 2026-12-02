@@ -81,7 +81,9 @@ function Lines({ lines, mood, medium }: { lines: readonly Line[]; mood: Mood; me
               {index === 0 ? (
                 <span className="thread-speaker">
                   {name}
-                  {spoken && who === 'you' && <span className="thread-said-tag">, {copy.week.spokenTag}</span>}
+                  {spoken && who === 'you' && (
+                    <span className="thread-said-tag">, {line.typed ? copy.week.typedTag : copy.week.spokenTag}</span>
+                  )}
                   <span className="thread-sr">: </span>
                 </span>
               ) : (

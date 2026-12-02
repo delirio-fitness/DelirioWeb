@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   captureCallReed,
+  captureChatIrisLogged,
   captureExerciseHistoryIris,
   captureProgramPushReed,
   captureWorkoutSetIris,
@@ -300,13 +301,21 @@ export default function StickerPage() {
               </div>
 
               <div className="sticker-contact-more">
-                {[chat, notifications].map((item) => (
-                  <div className="sticker-channel-card" key={item.id}>
-                    <h3>{item.name}</h3>
-                    <p>{item.description}</p>
-                    <p className="sticker-chip">{item.availabilityNote}</p>
+                {/* The chat, shown in the app: a preview render of a sample conversation, and the card says so. */}
+                <div className="sticker-channel-card sticker-channel-card--chat">
+                  <Phone capture={captureChatIrisLogged} className="sticker-chat-phone" sizes="(max-width: 899px) 200px, 220px" />
+                  <div className="sticker-channel-card-text">
+                    <h3>{chat.name}</h3>
+                    <p>{chat.description}</p>
+                    <p className="sticker-chip">{chat.availabilityNote}</p>
+                    <p className="sticker-fine">{labels.sampleChat}</p>
                   </div>
-                ))}
+                </div>
+                <div className="sticker-channel-card">
+                  <h3>{notifications.name}</h3>
+                  <p>{notifications.description}</p>
+                  <p className="sticker-chip">{notifications.availabilityNote}</p>
+                </div>
               </div>
               <p className="sticker-fine sticker-contact-fine">{contact.condition} {coachContact.control}</p>
             </div>

@@ -27,10 +27,10 @@ instead. If something you need is missing, say so; do not draw or generate it.
 |---|---|---|---|
 | Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedOnPhone`, `reedPointing`, `reedThumbsUp`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisCallingOut`, `irisCheckingPhone`, `irisCelebrating`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–51 KB small, 78–139 KB large |
 | Coach heads | `reedHeadNeutral`, `reedHeadHappy`, `reedHeadListening`, `reedHeadOnPhone`, and the same four for Iris; all in `coachHeads` | `heads/` | 256 and 640 square — 7–10 KB / 19–31 KB |
-| App captures | 20 November app screens; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–24 KB / 15–53 KB |
-| Product loop | `loopWorkoutSetIris` | `video/` | 600x1304, 6.0 s, silent: mp4 291 KB, webm 219 KB, poster 28 KB |
+| App captures | 31 December app screens, including six chat threads and the coach picker; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–34 KB / 15–75 KB |
+| Product loop | `loopWorkoutSetIris` | `video/` | 600x1304, 9.7 s, silent: mp4 391 KB, webm 319 KB, poster 28 KB |
 
-Every image is WebP (alpha where the art has it). The whole kit is about 8.6 MB on disk; no page
+Every image is WebP (alpha where the art has it). The whole kit is about 9.5 MB on disk; no page
 should ship more than a handful of it.
 
 ## Coach art
@@ -84,36 +84,45 @@ up to about 900 CSS px tall at 2x.
 
 ## App captures
 
-See `captures/README.md` for each file's source, capture date, kind and app version. In short:
-real captures from 2026-11-20/21 of a 2.4.0 development build (the same screens shipped in 2.5.0 and
-are unchanged through 2.6.0), all **dark mode** — the app is dark-only. `source: 'simulator'` files
-have a real 9:41 status bar; `source: 'preview'` files are SwiftUI preview renders with no status bar.
-Frame them in CSS.
+See `captures/README.md` for each file's source, capture date, kind and app version, and the rules
+for using them. In short: captures from 2026-12-02 of a 2.6.0 (build 27) Debug build, taken after
+the app's seeded data was rewritten, all **dark mode** — the app is dark-only. Every number is
+plausible and agrees across screens, so a pin or caption may point at a weight where that is the
+natural thing to say. `source: 'simulator'` files have a real 9:41 status bar; `source: 'preview'`
+files are SwiftUI preview renders with no status bar. Frame them in CSS.
 
 - They are not catalog assets: nothing will tell you when a screen goes out of date. **Some bake in
-  dates** — results ("Wednesday, November 18"), check-in review ("Nov 20, 2026"), the profile's
-  November calendar, history chart dates — and these age first.
-- The two Reed workout captures with the camera on show a fixture image in the camera tile (preview
-  data, not a real camera feed), as the store's "checks your form on camera" frame does. Wherever
-  one is shown, say beside it that the camera view is a sample image.
-- **Seeded test data**: the Iris workout captures and the loop show 142.5 lb in each hand for split
-  squats, and `captureJournalLogged` a 137.5 lb goblet squat followed by 41.25 lb sets. Until they
-  are re-captured, nothing on a page may point at, caption or repeat those numbers.
-- **Injury talk**: `captureWorkoutCallIris` (a caution about a knee) and `captureCheckInReviewReed`
-  (the user's note about a knee) are kept for the record; keep them off pages.
-- **Removed, and not to come back** (claims audit, 2026-12-01): the iMessage thread
-  (`screenshot_imessage-coach-thread_v1`, a coach discussing a user's shoulder) and the three chat
-  renders (rescheduling, which the app no longer does; a workout streak; the coach guessing at the
-  cause of back pain). There is no chat or iMessage capture fit to publish: show those channels in
-  words until the app is re-captured.
+  dates** — results ("Wednesday, December 2"), check-in review ("Dec 2, 2026"), the profile's week
+  strip, "Nov 28" and the chart dates in the bench history — and these age first.
+- **The chat captures are preview renders of sample conversations** written as fixtures
+  (`captureChat*`, `captureWorkoutCallVoiceLogReed`, `captureCheckInNoteReed`): the app's real chat
+  screen, not a member's messages. Show one as what the chat looks like, with a caption that says
+  the conversation is a sample. The two Iris in-call captures are simulator captures whose coach
+  lines are the live staging coach's, on a debug profile.
+- The two Reed workout captures with the camera on show a fixture image in the camera tile (a
+  different person, not a real camera feed), as the store's "checks your form on camera" frame does.
+  Wherever one is shown, say beside it that the camera view is a sample image.
+- **Keep off pages**: `captureResultsRecords` (a "Form Score" whose basis is unconfirmed) and
+  `captureCheckInNoteReed` (a workout done on another day than planned, which reads as
+  rescheduling). `captureProfileIris` shows the edge of a form score under its tab bar; keep it off
+  too unless that is settled.
+- Iris's captures are one profile (Full Body A, Full Body B, rest; split squats 20 lb each, bench
+  65 lb), Reed's another (push, pull, legs, rest; bench 135 lb). `captureCallReed` asks about
+  yesterday's pull day, so it fits only beside a push, pull, legs plan; `captures/README.md` lists
+  the other pairs that disagree.
+- **iMessage has no capture**: the November thread (`screenshot_imessage-coach-thread_v1`, a coach
+  discussing a user's shoulder) was removed in the 2026-12-01 claims audit and not replaced. Show
+  iMessage in words.
 
 ## Product loop
 
-6.0 s cut (9.5–15.5 s) of the real simulator take behind the App Store preview video
-(`v3-workout-cfr.mp4`): Iris coaching a Bulgarian split squat set, the dumbbell model mid-rep. The cut
-points were chosen by frame difference so the rep loops without a jump; only the top-left session
-clock steps back (0:14 to 0:08) at the seam. No audio track at all, so `autoplay muted` is honest.
-H.264 High (`+faststart`) and VP9, 30 fps; the poster is the first frame.
+9.7 s cut (12.1–21.8 s) of the December simulator take `dec-workout-cfr.mp4` (2026-12-02, 2.6.0):
+Iris coaching set 1 of 3 of a Bulgarian split squat, 20 lb each for 11 reps, the dumbbell model
+mid-rep. 9.7 s is one whole rep cycle of the demonstration video, and a frame-difference search over
+the set found this the cleanest seam while Iris is on screen (no shorter window loops without a
+visible jump); at the seam the top-left session clock steps back (0:19 to 0:10) and the set timer
+from 1:55 to 2:00. No audio track at all, so `autoplay muted` is honest. H.264 High (`+faststart`,
+CRF 26) and VP9 (CRF 36), 30 fps; the poster is the first frame.
 
 ## Rebuilding
 

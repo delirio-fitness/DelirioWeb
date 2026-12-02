@@ -837,6 +837,28 @@
   font-size: 24px;
 }
 
+/* The chat card carries the app's chat screen: the phone first, then the words. */
+.sticker-page .sticker-channel-card--chat {
+  gap: 22px;
+  justify-items: stretch;
+}
+
+.sticker-page .sticker-chat-phone {
+  justify-self: center;
+  rotate: -2deg;
+  width: min(200px, 62%);
+}
+
+.sticker-page .sticker-channel-card-text {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.sticker-page .sticker-channel-card-text > p:not(.sticker-chip) {
+  max-width: 38ch;
+}
+
 /* Only the Plus line is a sticker; the other availability notes are plain
    print with a small marker, so nothing here looks like a button. */
 .sticker-page .sticker-channel-card .sticker-chip,
@@ -1474,6 +1496,7 @@
   }
 
   .sticker-page .sticker-contact-more {
+    align-items: start;
     grid-template-columns: 1fr 1fr;
   }
 
@@ -1721,6 +1744,22 @@
 
   .sticker-page .sticker-stage.sticker-stage--calls .sticker-phone {
     left: 40px;
+  }
+
+  /* The chat card: its phone beside its words; Notifications beside the card. */
+  .sticker-page .sticker-contact-more {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .sticker-page .sticker-channel-card--chat {
+    align-items: center;
+    column-gap: 32px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    padding: 28px 28px 28px 32px;
+  }
+
+  .sticker-page .sticker-chat-phone {
+    width: 100%;
   }
 
   /* Coaches: side by side. */
