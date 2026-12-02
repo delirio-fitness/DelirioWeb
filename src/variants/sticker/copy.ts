@@ -17,13 +17,16 @@ export const bubbles = {
   /** Reed, watching the camera on the bent-over reverse fly beside him. */
   form: { coach: 'reed', text: 'Keep your back flat. Lead with the elbows.' },
   /**
-   * The lifter, out loud: the content layer's own example, beside a back squat
-   * set of 10 reps whose weight is not entered yet, so nothing on screen disagrees.
+   * The lifter, out loud: the content layer's own example, beside the back squat
+   * capture, which shows that set: 135 lb for 10 reps.
    */
   logSaid: { text: '135 for 10.' },
   /** Reed saying the numbers back, which is what the app does. */
   logEcho: { coach: 'reed', text: '135 for 10. Logged.' },
-  /** Iris on the next session, matching the history capture's "stay at 102.5 lb" target. */
+  /**
+   * Iris on the next session, matching the history capture: "Stay at 65 lb", and
+   * next time 11, 10 and 9 after 10, 9 and 8, one more rep on each set.
+   */
   tracking: { coach: 'iris', text: 'Same weight as last time. Go for one more rep.' },
   /** Reed explaining the plan beside him: a push-pull-legs split with a rest day, as a cycle. */
   plan: { coach: 'reed', text: 'Push, pull, legs, rest. Then round again.' },
@@ -44,6 +47,8 @@ export const labels = {
   home: 'Delirio home',
   /** Under a capture whose camera tile holds the preview's fixture photo. */
   sampleCamera: 'In the app screen shown here, the camera view is a sample image.',
+  /** Under the chat capture, a preview render of a fixture conversation. */
+  sampleChat: 'The app’s chat, showing a sample conversation, not a member’s messages.',
   /** Under every beat that carries a speech bubble: the lines in them are written, not quoted. */
   exampleBubble: 'Speech bubbles show example lines, written for this page.',
   /** Subheading in the pricing section above requirements. */
