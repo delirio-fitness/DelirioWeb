@@ -13,7 +13,6 @@ export const copy = {
     primaryLabel: 'Primary',
     footerLabel: 'Site',
     followLabel: 'Follow Delirio',
-    homeLabel: 'Delirio, back to the top',
   },
 
   hero: {
@@ -85,9 +84,5 @@ export const copy = {
     requirementsTitle: 'What you need',
     /** Wraps the content layer's "about $2.50 a month" into a sentence. */
     approxMonthly: (approx: string) => `That is ${approx}.`,
-  },
-
-  faq: {
-    label: 'Questions',
   },
 } as const;
