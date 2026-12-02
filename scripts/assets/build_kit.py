@@ -13,8 +13,9 @@ the repo path and the exact transform, ready for
 `delirio-assets pin <id> --file <path> --derived-by "<transform>"` from the repo root.
 
 Coach art goes through scripts/assets/coach_art.py; the app captures and the loop are
-not catalog assets (the catalog has no November captures and no video kind), so they
-are converted from the app repo's work directory and recorded in captures/README.md.
+not catalog assets (the catalog has no such captures and no video kind), so they are
+converted from the app repo's work directory (CAPTURE_DIR) and recorded in captures/README.md.
+Captures are only resized and converted: no crop, no retouching.
 """
 import argparse
 import json
@@ -101,70 +102,99 @@ HEADS = [
     ("irisHeadOnPhone", "iris", "coach-iris_head-effect-idle-phone_v2", "on-phone", "Iris glancing at a phone held in her hand."),
 ]
 
-# name, file stem, source file in work-2026-11/captures, kind, captured, coach, screen, alt
+# Where the captures and the take live in the DelirioApp checkout (a gitignored work directory).
+CAPTURE_DIR = "screenshots/work-2026-12-captures"
+
+# name, file stem, source file in CAPTURE_DIR, kind, captured, coach, screen, alt.
+# Alt text says what each image actually shows, numbers included: the December set's data is
+# plausible and consistent, so nothing here has to be talked around.
 CAPTURES = [
-    ("captureHomeReed", "home-reed", "sim-home-reed.png", "simulator", "2026-11-20", "reed", "home",
-     "Delirio home screen with today's plan, a Legs workout, and a blue Start Workout button."),
-    ("captureHomeIris", "home-iris", "sim-home-iris.png", "simulator", "2026-11-20", "iris", "home",
-     "Delirio home screen with today's plan, Full Body A, and a purple Start Workout button."),
-    ("captureProgramPushReed", "program-push-reed", "sim-program-push-reed.png", "simulator", "2026-11-20", "reed", "program",
-     "The Program tab on a push-pull-legs split, showing the Push day's exercises with sets, reps and rest."),
-    ("captureProgramFullBodyIris", "program-full-body-iris", "sim-program-fullbodyA-iris.png", "simulator", "2026-11-20", "iris", "program",
-     "The Program tab showing Full Body A: Bulgarian squat, bench press, lat pulldown and crunch."),
-    ("capturePlanOverviewIris", "plan-overview-iris", "preview-program-reveal-overview-iris.png", "preview", "2026-11-20", "iris", "plan-reveal",
-     "A newly built training plan, Ember Studio, laid out day by day with exercise photos."),
-    ("capturePlanKickoffReed", "plan-kickoff-reed", "preview-program-reveal-kickoff-reed.png", "preview", "2026-11-20", "reed", "plan-reveal",
+    ("captureHomeReed", "home-reed", "sim-home-reed.png", "simulator", "2026-12-02", "reed", "home",
+     "Delirio home screen showing today's plan, Legs, 33 minutes, with a blue Start Workout button."),
+    ("captureHomeIris", "home-iris", "sim-home-iris.png", "simulator", "2026-12-02", "iris", "home",
+     "Delirio home screen showing today's plan, Full Body A, 24 minutes, with a purple Start Workout button."),
+    ("captureProgramPushReed", "program-push-reed", "sim-program-push-reed.png", "simulator", "2026-12-02", "reed", "program",
+     "The Program tab on a push, pull, legs and rest cycle, showing the Push day: bench press, push-up, pike push-up and front raise, each with its sets, reps and rest."),
+    ("captureProgramFullBodyIris", "program-full-body-iris", "sim-program-fullbodyA-iris.png", "simulator", "2026-12-02", "iris", "program",
+     "The Program tab on a Full Body A, Full Body B and rest cycle, showing Full Body A: Bulgarian squat, bench press, lat pulldown and crunch, each with its sets, reps and rest."),
+    ("capturePlanOverviewIris", "plan-overview-iris", "preview-program-reveal-overview-iris.png", "preview", "2026-12-02", "iris", "plan-reveal",
+     "A new training plan, Three-Day Strength, laid out day by day with exercise photos: a lower-body day built around the squat, then an upper-body day."),
+    ("capturePlanKickoffReed", "plan-kickoff-reed", "preview-program-reveal-kickoff-reed.png", "preview", "2026-12-02", "reed", "plan-reveal",
      "Reed in a blue ring above the line 'We start with Lower Body. Let's make it count.' and an I'm Ready button."),
-    ("captureWorkoutSetReedCamera", "workout-set-reed-camera", "preview-workout-active-set-coach-talking-reed.png", "preview", "2026-11-20", "reed", "workout-set",
-     "A back squat set in progress with the camera on: the lifter's own camera view in the corner, Reed speaking, and a set timer."),
-    ("captureWorkoutSetReedReverseFly", "workout-set-reed-reverse-fly", "preview-workout-active-set-female-reed.png", "preview", "2026-11-20", "reed", "workout-set",
-     "A bent-over reverse fly set in progress, with the camera view in the corner and the rep and weight dials."),
-    ("captureWorkoutSetIris", "workout-set-iris", "sim-workout-active-set-iris.png", "simulator", "2026-11-20", "iris", "workout-set",
-     "A Bulgarian split squat set in progress with Iris coaching: the reps and weight for the set, and a running set timer."),
-    ("captureRestReed", "rest-reed", "preview-workout-rest-target-reed.png", "preview", "2026-11-20", "reed", "rest",
-     "The rest timer at 1:29, with the next set's target, bench press 135 lb for 10, and a note on what unlocks a heavier weight."),
-    ("captureRestIris", "rest-iris", "sim-workout-rest-iris.png", "simulator", "2026-11-20", "iris", "rest",
-     "The rest timer at 1:27 between Bulgarian split squat sets, with the next set's target and the set just done, waiting to be logged."),
-    ("captureWorkoutCallIris", "workout-call-iris", "sim-workout-incall-chat-iris-3.png", "simulator", "2026-11-20", "iris", "workout-call",
-     "The transcript of Iris coaching during a workout call: the target for the set, a caution to stop if the left knee complains, and cues to stay tall and drive through the front foot."),
-    ("captureJournalLogged", "journal-logged", "preview-journal-logged-lb.png", "preview", "2026-11-21", None, "journal",
-     "The workout journal with goblet squat sets logged by weight, reps and effort."),
-    ("captureLogRecap", "log-recap", "preview-log-recap-lb.png", "preview", "2026-11-20", None, "log-recap",
-     "Log Your Sets: a recap asking the user to confirm the weights and reps for unlogged sets."),
-    ("captureResultsRecords", "results-records", "preview-results-two-records.png", "preview", "2026-11-21", None, "results",
-     "Push Day results: 32 minutes, 1,160 lb volume, a form score of 87, and two new records."),
-    ("captureExerciseHistoryIris", "exercise-history-iris", "sim-exercise-history-bench-iris.png", "simulator", "2026-11-20", "iris", "exercise-history",
-     "Bench press history: last time against next time, and a three-month progress chart of the top set."),
-    ("captureCallReed", "call-reed", "preview-coach-call-reed.png", "preview", "2026-11-20", "reed", "call",
-     "A voice call with Reed asking how Thursday's session felt, with mute, speaker and end-call buttons."),
-    ("captureCheckInForm", "check-in-form", "preview-checkin-form.png", "preview", "2026-11-20", None, "check-in",
-     "A weekly check-in asking 'How has your training been?' with answers from Great to Rough."),
-    ("captureCheckInReviewReed", "check-in-review-reed", "preview-checkin-detail-review-reed.png", "preview", "2026-11-20", "reed", "check-in",
-     "Reed's review of a weekly check-in, suggesting an extra set on squats and bench, above the user's answers."),
-    ("captureProfileIris", "profile-iris", "sim-profile-iris.png", "simulator", "2026-11-20", "iris", "profile",
-     "The profile screen with workout, minute, calorie and rep totals, a November calendar, and check-ins."),
+    ("captureWorkoutSetReedCamera", "workout-set-reed-camera", "preview-workout-active-set-coach-talking-reed.png", "preview", "2026-12-02", "reed", "workout-set",
+     "A back squat set in progress with the camera on: 135 lb for 10 reps, set 1 of 3, a camera view in the corner showing a sample image, Reed speaking, and the set timer."),
+    ("captureWorkoutSetReedReverseFly", "workout-set-reed-reverse-fly", "preview-workout-active-set-female-reed.png", "preview", "2026-12-02", "reed", "workout-set",
+     "A bent-over reverse fly set in progress with the camera on: 10 lb each for 10 reps, set 1 of 3, with a camera view in the corner showing a sample image."),
+    ("captureWorkoutSetIris", "workout-set-iris", "sim-workout-active-set-iris.png", "simulator", "2026-12-02", "iris", "workout-set",
+     "A Bulgarian split squat set in progress, set 1 of 3: 11 reps at 20 lb each, with the set timer running."),
+    ("captureRestReed", "rest-reed", "preview-workout-rest-target-reed.png", "preview", "2026-12-02", "reed", "rest",
+     "The rest timer at 1:29 between bench press sets: the next set's target, 135 lb for 10, a note that all three sets at 12 unlocks 140 lb, and set 1, 135 lb for 11, ready to log."),
+    ("captureRestIris", "rest-iris", "sim-workout-rest-iris.png", "simulator", "2026-12-02", "iris", "rest",
+     "The rest timer at 1:26 between Bulgarian split squat sets, with Iris speaking: the next set's target, 20 lb each for 9, one more rep than last time, and set 2, 20 lb each for 10, ready to log."),
+    ("captureWorkoutCallIris", "workout-call-iris", "sim-workout-incall-chat-iris.png", "simulator", "2026-12-02", "iris", "workout-call",
+     "The in-call chat during a workout with Iris: her spoken cues for a Bulgarian split squat set, written out, starting with twenty pounds each for eleven reps."),
+    ("captureWorkoutCallLoggedIris", "workout-call-logged-iris", "sim-workout-incall-logged-iris.png", "simulator", "2026-12-02", "iris", "workout-call",
+     "The in-call chat during a workout with Iris: her cues for the set, then '20 for 11' typed in, and Iris logging twenty pounds each for eleven reps and saying it back."),
+    ("captureWorkoutCallVoiceLogReed", "workout-call-voice-log-reed", "preview-workout-incall-voice-log-reed.png", "preview", "2026-12-02", "reed", "workout-call",
+     "The in-call chat with Reed: '135 for 10' said out loud and Reed saying it back, then a typed question about squat depth and his answer."),
+    ("captureJournalLogged", "journal-logged", "preview-journal-logged-lb.png", "preview", "2026-12-02", "reed", "journal",
+     "The workout journal on goblet squats, set 1 of 3: 50 lb for 12 logged at 70% effort, two more sets at 50 lb to go, and bench press next at 135 lb for 10."),
+    ("captureLogRecap", "log-recap", "preview-log-recap-lb.png", "preview", "2026-12-02", "reed", "log-recap",
+     "Log Your Sets: 18 sets not logged yet, with goblet squats at 50 lb for 10 and lat pulldowns at 120 lb for 12, 11 and 10 waiting to be confirmed."),
+    ("captureLogRecapShort", "log-recap-short", "preview-log-recap-short-lb.png", "preview", "2026-12-02", "reed", "log-recap",
+     "Log Your Sets: 6 sets not logged yet, lat pulldowns at 120 lb for 12, 11 and 10 and bench press at 135 lb for 11, 10 and 9, waiting to be confirmed."),
+    ("captureResultsRecords", "results-records", "preview-results-two-records.png", "preview", "2026-12-02", "reed", "results",
+     "Push Day results for Wednesday, December 2: 32 minutes, 4,365 lb volume, 163 calories, a form score of 87, and two new records, a 135 lb bench press and the most volume in a workout."),
+    ("captureExerciseHistoryIris", "exercise-history-iris", "sim-exercise-history-bench-iris.png", "simulator", "2026-12-02", "iris", "exercise-history",
+     "Bench press history: last time 65 lb for 10, 9 and 8, next time 65 lb for 11, 10 and 9, and a chart of the top set rising from 55 to 65 lb."),
+    ("captureCallReed", "call-reed", "preview-coach-call-reed.png", "preview", "2026-12-02", "reed", "call",
+     "A voice call with Reed, two minutes in, his caption asking how pull day went yesterday, with mute, speaker and end-call buttons."),
+    ("captureCheckInForm", "check-in-form", "preview-checkin-form.png", "preview", "2026-12-02", None, "check-in",
+     "A check-in asking 'How has your training been?' with answers from Great to Rough."),
+    ("captureCheckInNoteReed", "check-in-note-reed", "preview-checkin-note.png", "preview", "2026-12-02", "reed", "check-in",
+     "A check-in page asking 'Anything Reed should know?', with the user's note that Thursday ran late at work, so they did that workout on Saturday."),
+    ("captureCheckInReviewReed", "check-in-review-reed", "preview-checkin-detail-review-reed.png", "preview", "2026-12-02", "reed", "check-in",
+     "Reed's review of a check-in: two solid weeks, and since the workouts felt too easy, an offer to add a set to split squats and bench, above the user's answers and note."),
+    ("captureProfileIris", "profile-iris", "sim-profile-iris.png", "simulator", "2026-12-02", "iris", "profile",
+     "The profile screen with totals of 6 workouts, 197 minutes, 985 calories and 756 reps, this week's calendar, and the start of the sessions list."),
+    ("captureChatIrisSwap", "chat-iris-swap", "preview-chat-iris-swap.png", "preview", "2026-12-02", "iris", "chat",
+     "The chat with Iris: the only bench at the gym is taken, so the user asks to swap the split squats, and Iris swaps them for reverse lunges for today, same 3 sets of 10."),
+    ("captureChatIrisLogged", "chat-iris-logged", "preview-chat-iris-logged.png", "preview", "2026-12-02", "iris", "chat",
+     "The chat with Iris: after a morning workout she notes kettlebell deadlifts at 35, up from 30 last time, and when asked what's next, says a rest day, then Full Body A."),
+    ("captureChatIrisMissed", "chat-iris-missed", "preview-chat-iris-missed.png", "preview", "2026-12-02", "iris", "chat",
+     "The chat with Iris: the user missed a morning workout, Iris says Full Body A is still next, and changes the weekday workout reminder from 7 to 6:30."),
+    ("captureChatReedShorten", "chat-reed-shorten", "preview-chat-reed-shorten.png", "preview", "2026-12-02", "reed", "chat",
+     "The chat with Reed: with about 20 minutes free, the user asks to cut legs down, and Reed keeps split squats and sumo deadlifts and drops goblet squats and glute bridges for today."),
+    ("captureChatReedLogged", "chat-reed-logged", "preview-chat-reed-logged.png", "preview", "2026-12-02", "reed", "chat",
+     "The chat with Reed: bench at 135 for 10, 9 and 8, up from 130 last time, and the same weight next time with one more rep on the last set."),
+    ("captureChatReedNext", "chat-reed-next", "preview-chat-reed-next.png", "preview", "2026-12-02", "reed", "chat",
+     "The chat with Reed: pull day done, and Reed says legs is next, split squats, sumo deadlifts, goblet squats and glute bridges, about 45 minutes."),
+    ("captureCoachPicker", "coach-picker", "preview-pickcoach-selection.png", "preview", "2026-12-02", None, "coach-picker",
+     "Meet Your Coach, the app's coach picker: Reed, steady, direct, dependable, and Iris, warm, patient, no judgement, each with a line in their own words and buttons to hear them or start with them."),
 ]
-# Removed 2026-12-01 after the claims audit, so no page can pick them up again:
-# captureIMessageIris (catalog screenshot_imessage-coach-thread_v1: the coach
-# discussing a user's shoulder and when to load a movement again) and the three
-# chat preview renders: captureChatIrisReschedule (rescheduling, which the app no
-# longer does), captureChatReedProgress (a workout streak, which the app does not
-# show) and captureChatReedForm (the coach guessing at the cause of back pain).
+# Not in the kit: the December results, session-detail and profile-session captures beyond
+# `results-records` (they show a "Form Score" whose basis is unconfirmed), the tall session-detail
+# render, and the November iMessage thread and chat renders removed after the 2026-12-01 claims
+# audit (a shoulder conversation, rescheduling, a streak, the coach guessing at back pain).
 
 LOOP = {
     "name": "loopWorkoutSetIris",
     "stem": "loop-workout-set-iris",
-    "source": "video/takes/v3-workout-cfr.mp4",
-    "start": 9.5,
-    "duration": 6.0,
+    "source": "video/takes/dec-workout-cfr.mp4",
+    # One whole rep cycle (9.7 s), at the seam a frame-difference search over the set found cleanest
+    # while Iris is on screen: the body region changes across the seam by about an eighth of an
+    # ordinary frame-to-frame step. No shorter window loops without a visible jump.
+    "start": 12.1,
+    "duration": 9.7,
     "width": 600,
-    "alt": "A Bulgarian split squat set in progress in the Delirio app, with Iris coaching.",
+    # A notch above the November cut's CRF (24/34), to keep a 9.7 s loop light enough to autoplay
+    # on cellular; the numbers and the figure stay sharp at 600 px.
+    "crf_h264": 26,
+    "crf_vp9": 36,
+    "alt": "A Bulgarian split squat set in progress in the Delirio app, 20 lb each for 11 reps, with Iris coaching.",
 }
 
-CAPTURE_VERSION = {
-    "2026-11-20": "2.4.0 (development build, 2026-11-20, the day 2.4.0 was submitted)",
-    "2026-11-21": "2.4.0 (development build, 2026-11-21)",
-}
+APP_VERSION = "2.6.0 (build 27), Debug build of DelirioApp PR #429"
 
 
 def run(cmd: list[str]) -> None:
@@ -222,67 +252,94 @@ def build_captures(app: Path, masters: Path, pins: list) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for _, stem, src, *_ in CAPTURES:
         for w in CAPTURE_WIDTHS:
-            run(["cwebp", *cwebp_args(w), str(app / "screenshots/work-2026-11/captures" / src), "-o", str(out_dir / f"{stem}-{w}.webp")])
+            run(["cwebp", *cwebp_args(w), str(app / CAPTURE_DIR / src), "-o", str(out_dir / f"{stem}-{w}.webp")])
     write_capture_readme()
 
 
 def write_capture_readme() -> None:
     rows = []
     for name, stem, src, kind, date, coach, screen, _ in CAPTURES:
-        rows.append(f"| `{stem}-{{400,800}}.webp` | `{name}` | `screenshots/work-2026-11/captures/{src}` | {date} | "
+        rows.append(f"| `{stem}-{{400,800}}.webp` | `{name}` | `{CAPTURE_DIR}/{src}` | {date} | "
                     f"{'simulator capture (real 9:41 status bar)' if kind == 'simulator' else 'SwiftUI preview render (no status bar)'} | "
-                    f"{CAPTURE_VERSION[date]} | {coach or '-'} |")
+                    f"{APP_VERSION} | {coach or '-'} |")
     text = f"""# App captures
 
 Real captures of the Delirio iOS app (dark mode; the app is dark-only), converted to WebP at
 {CAPTURE_WIDTHS[0]} and {CAPTURE_WIDTHS[1]} px wide from 1206x2622 PNGs. Built by
-`scripts/assets/build_kit.py` (cwebp `{' '.join(cwebp_args(0)[:-2])} -resize <width> 0`).
+`scripts/assets/build_kit.py` (cwebp `{' '.join(cwebp_args(0)[:-3])} -resize <width> 0`).
 
 **These are not catalog assets** (CLAUDE.md: app screenshots are not catalog assets in this repo),
 so the lockfile does not track them and `delirio-assets check` will never say they are out of date.
-This table is their only record. Sources are in the DelirioApp repo (gitignored work directory):
-`/Users/amiralsad/Projects/DelirioApp/screenshots/work-2026-11/captures/`.
+This table is their only record. Sources are in the DelirioApp repo (gitignored work directory),
+whose own `README.md` says how each file was produced:
+`/Users/amiralsad/Projects/DelirioApp/{CAPTURE_DIR}/`.
 
-- **simulator capture**: taken from the iOS simulator, with a clean 9:41 status bar baked in.
-- **preview render**: a SwiftUI preview rendered with seeded fixture data (the ui-snapshots
-  pipeline). No status bar; put one in the frame if the layout needs it.
+- **simulator capture**: taken from the iOS simulator (iPhone 17, iOS 27.2) on a debug profile's
+  seeded data, with a clean 9:41 status bar baked in. Where a coach speaks, the words are the live
+  staging coach's.
+- **preview render**: a SwiftUI preview rendered with fixture data (the ui-snapshots pipeline).
+  No status bar; put one in the frame if the layout needs it.
 
-App version: every capture was taken from a development build carrying MARKETING_VERSION 2.4.0
-(bumped in DelirioApp #402, committed 2026-11-20 03:29 -0500, during the capture session). The
-same UI shipped in 2.5.0 (2026-11-22) and, per the commit log, no change through 2.6.0
-(2026-11-25) touched these screens visually; the one caveat is #413, which reworked the Exercise
-History chart's measure picker (`exercise-history-iris`).
+App version: every file was captured on 2026-12-02 from DelirioApp 2.6.0 (build 27), a Debug build
+of the `marketing-capture-fixtures` branch (DelirioApp PR #429), after the debug-profile and preview
+fixture data was rewritten so every screen shows numbers a real person could have. The two coaches'
+data agree across screens: Iris's profile trains Full Body A, Full Body B and a rest day (split
+squats 20 lb each, bench 65 lb), Reed's push, pull, legs and a rest day (bench 135 lb, goblet squat
+50 lb).
 
-Dates are baked into some screens and will age: "Wednesday, November 18" (results), "Nov 20, 2026"
-(check-in review), the November calendar on the profile, and dates in the history chart.
+Dates are baked into some screens and will age: "Wednesday, December 2" (results), "Dec 2, 2026"
+(check-in review), the week strip on the profile (titled "November 2026" while it runs Nov 29 to
+Dec 5, which is how the app labels it), "Nov 28" and the dates in the history chart.
+
+Four December sources are byte-for-byte the November files they replace (`sim-home-iris.png`,
+`sim-home-reed.png`, `sim-program-fullbodyA-iris.png`, `preview-checkin-form.png`): those screens
+carry no data the rewrite touched. The capture README dates every file 2026-12-02, and this table
+follows it.
+
+What the pages may and may not do with them:
+
+- **Every `chat` capture, `workout-call-voice-log-reed` and `check-in-note-reed` show sample
+  conversations**, written as preview fixtures: the real chat screen, not a real member's messages.
+  Show them as what the chat looks like, with a caption that says the conversation is a sample;
+  never call them real conversations.
+- **The camera view in `workout-set-reed-camera` and `workout-set-reed-reverse-fly` is a sample
+  image** (a different person in a different gym). Wherever one is shown, say so beside it.
+- **Keep `results-records` off pages**: it shows a "Form Score" whose basis has not been confirmed.
+  The profile's sessions list starts with one too, just under the tab bar in `profile-iris`.
+- **Keep `check-in-note-reed` off pages**: the user's note about doing Thursday's workout on
+  Saturday reads as rescheduling.
+- **Don't pair what disagrees**: `home-reed` estimates legs at 33 minutes while `chat-reed-next`
+  says about 45; `chat-iris-swap` swaps split squats because the only bench is taken while Full Body
+  A also has bench press; `call-reed` asks about yesterday's pull day, so it belongs only beside a
+  push, pull, legs plan.
 
 | Files | Manifest name | Source | Captured | Kind | App version | Coach |
 |---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
-Removed after the claims audit (2026-12-01), and not to be re-added: the iMessage thread (catalog
-`screenshot_imessage-coach-thread_v1`; the coach discussing a user's shoulder) and the chat
-renders `chat-iris-reschedule` (rescheduling, which the app no longer does), `chat-reed-progress`
-(a workout streak) and `chat-reed-form` (the coach guessing at the cause of back pain).
+The product loop (`video/loop-workout-set-iris.*`) is cut from `{CAPTURE_DIR}/{LOOP['source']}`, the
+same day and build: {LOOP['start']} s to {round(LOOP['start'] + LOOP['duration'], 2)} s, one whole rep cycle,
+silent.
 
-Seeded test data shows in some screens and must not be pointed at, captioned or repeated on a
-page: `workout-set-iris`, `rest-iris`, `workout-call-iris` and the product loop show 142.5 lb in
-each hand for split squats, and `journal-logged` a 137.5 lb goblet squat followed by 41.25 lb sets.
-`workout-call-iris` and `check-in-review-reed` also carry talk about a knee: keep them off pages.
+Not in the kit: the December session-detail and profile-session captures (a "Form Score" again),
+and the November iMessage thread (catalog `screenshot_imessage-coach-thread_v1`; the coach
+discussing a user's shoulder) and chat renders removed after the claims audit of 2026-12-01
+(rescheduling, a workout streak, the coach guessing at the cause of back pain). There is no
+iMessage capture: show iMessage in words.
 """
     (KIT / "captures/README.md").write_text(text)
 
 
 def build_loop(app: Path) -> None:
-    src = app / "screenshots/work-2026-11" / LOOP["source"]
+    src = app / CAPTURE_DIR / LOOP["source"]
     out = KIT / "video"
     out.mkdir(parents=True, exist_ok=True)
     stem = out / LOOP["stem"]
     common = ["ffmpeg", "-v", "error", "-y", "-ss", str(LOOP["start"]), "-i", str(src), "-t", str(LOOP["duration"]),
               "-an", "-vf", f"scale={LOOP['width']}:-2:flags=lanczos,format=yuv420p"]
-    run(common + ["-c:v", "libx264", "-profile:v", "high", "-preset", "veryslow", "-crf", "24", "-g", "60",
+    run(common + ["-c:v", "libx264", "-profile:v", "high", "-preset", "veryslow", "-crf", str(LOOP["crf_h264"]), "-g", "60",
                   "-movflags", "+faststart", "-tag:v", "avc1", "-map_metadata", "-1", f"{stem}.mp4"])
-    run(common + ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "34", "-row-mt", "1", "-deadline", "good",
+    run(common + ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", str(LOOP["crf_vp9"]), "-row-mt", "1", "-deadline", "good",
                   "-cpu-used", "1", "-g", "60", "-map_metadata", "-1", f"{stem}.webm"])
     run(["ffmpeg", "-v", "error", "-y", "-ss", str(LOOP["start"]), "-i", str(src), "-frames:v", "1",
          "-vf", f"scale={LOOP['width']}:-2:flags=lanczos", f"{stem}-poster.png"])
@@ -497,7 +554,7 @@ def contact_sheet() -> None:
     caps = [(KIT / f"captures/{s}-400.webp", s) for _, s, *_ in CAPTURES]
     for i in range(0, len(caps), 12):
         label_row("App captures, 400/800 px wide" if i == 0 else "", caps[i:i + 12], (40, 40, 40), 300)
-    label_row("Product loop poster (6 s, silent)", [(KIT / f"video/{LOOP['stem']}-poster.webp", LOOP["stem"])], (40, 40, 40), 300)
+    label_row(f"Product loop poster ({LOOP['duration']} s, silent)", [(KIT / f"video/{LOOP['stem']}-poster.webp", LOOP["stem"])], (40, 40, 40), 300)
     H = sum(r.height for r in rows)
     sheet = Image.new("RGB", (W, H))
     y = 0

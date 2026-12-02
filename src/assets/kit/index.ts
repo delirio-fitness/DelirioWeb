@@ -126,10 +126,16 @@ import img_rest_iris_400 from './captures/rest-iris-400.webp';
 import img_rest_iris_800 from './captures/rest-iris-800.webp';
 import img_workout_call_iris_400 from './captures/workout-call-iris-400.webp';
 import img_workout_call_iris_800 from './captures/workout-call-iris-800.webp';
+import img_workout_call_logged_iris_400 from './captures/workout-call-logged-iris-400.webp';
+import img_workout_call_logged_iris_800 from './captures/workout-call-logged-iris-800.webp';
+import img_workout_call_voice_log_reed_400 from './captures/workout-call-voice-log-reed-400.webp';
+import img_workout_call_voice_log_reed_800 from './captures/workout-call-voice-log-reed-800.webp';
 import img_journal_logged_400 from './captures/journal-logged-400.webp';
 import img_journal_logged_800 from './captures/journal-logged-800.webp';
 import img_log_recap_400 from './captures/log-recap-400.webp';
 import img_log_recap_800 from './captures/log-recap-800.webp';
+import img_log_recap_short_400 from './captures/log-recap-short-400.webp';
+import img_log_recap_short_800 from './captures/log-recap-short-800.webp';
 import img_results_records_400 from './captures/results-records-400.webp';
 import img_results_records_800 from './captures/results-records-800.webp';
 import img_exercise_history_iris_400 from './captures/exercise-history-iris-400.webp';
@@ -138,10 +144,26 @@ import img_call_reed_400 from './captures/call-reed-400.webp';
 import img_call_reed_800 from './captures/call-reed-800.webp';
 import img_check_in_form_400 from './captures/check-in-form-400.webp';
 import img_check_in_form_800 from './captures/check-in-form-800.webp';
+import img_check_in_note_reed_400 from './captures/check-in-note-reed-400.webp';
+import img_check_in_note_reed_800 from './captures/check-in-note-reed-800.webp';
 import img_check_in_review_reed_400 from './captures/check-in-review-reed-400.webp';
 import img_check_in_review_reed_800 from './captures/check-in-review-reed-800.webp';
 import img_profile_iris_400 from './captures/profile-iris-400.webp';
 import img_profile_iris_800 from './captures/profile-iris-800.webp';
+import img_chat_iris_swap_400 from './captures/chat-iris-swap-400.webp';
+import img_chat_iris_swap_800 from './captures/chat-iris-swap-800.webp';
+import img_chat_iris_logged_400 from './captures/chat-iris-logged-400.webp';
+import img_chat_iris_logged_800 from './captures/chat-iris-logged-800.webp';
+import img_chat_iris_missed_400 from './captures/chat-iris-missed-400.webp';
+import img_chat_iris_missed_800 from './captures/chat-iris-missed-800.webp';
+import img_chat_reed_shorten_400 from './captures/chat-reed-shorten-400.webp';
+import img_chat_reed_shorten_800 from './captures/chat-reed-shorten-800.webp';
+import img_chat_reed_logged_400 from './captures/chat-reed-logged-400.webp';
+import img_chat_reed_logged_800 from './captures/chat-reed-logged-800.webp';
+import img_chat_reed_next_400 from './captures/chat-reed-next-400.webp';
+import img_chat_reed_next_800 from './captures/chat-reed-next-800.webp';
+import img_coach_picker_400 from './captures/coach-picker-400.webp';
+import img_coach_picker_800 from './captures/coach-picker-800.webp';
 import img_loop_workout_set_iris_mp4 from './video/loop-workout-set-iris.mp4';
 import img_loop_workout_set_iris_webm from './video/loop-workout-set-iris.webm';
 import img_loop_workout_set_iris_poster from './video/loop-workout-set-iris-poster.webp';
@@ -533,8 +555,8 @@ export const captureHomeReed: AppCapture = {
   coach: 'reed',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "Delirio home screen with today's plan, a Legs workout, and a blue Start Workout button.",
+  captured: '2026-12-02',
+  alt: "Delirio home screen showing today's plan, Legs, 33 minutes, with a blue Start Workout button.",
   sm: { src: img_home_reed_400, width: 400, height: 870 },
   lg: { src: img_home_reed_800, width: 800, height: 1740 },
 };
@@ -544,8 +566,8 @@ export const captureHomeIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "Delirio home screen with today's plan, Full Body A, and a purple Start Workout button.",
+  captured: '2026-12-02',
+  alt: "Delirio home screen showing today's plan, Full Body A, 24 minutes, with a purple Start Workout button.",
   sm: { src: img_home_iris_400, width: 400, height: 870 },
   lg: { src: img_home_iris_800, width: 800, height: 1740 },
 };
@@ -555,8 +577,8 @@ export const captureProgramPushReed: AppCapture = {
   coach: 'reed',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "The Program tab on a push-pull-legs split, showing the Push day's exercises with sets, reps and rest.",
+  captured: '2026-12-02',
+  alt: "The Program tab on a push, pull, legs and rest cycle, showing the Push day: bench press, push-up, pike push-up and front raise, each with its sets, reps and rest.",
   sm: { src: img_program_push_reed_400, width: 400, height: 870 },
   lg: { src: img_program_push_reed_800, width: 800, height: 1740 },
 };
@@ -566,8 +588,8 @@ export const captureProgramFullBodyIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "The Program tab showing Full Body A: Bulgarian squat, bench press, lat pulldown and crunch.",
+  captured: '2026-12-02',
+  alt: "The Program tab on a Full Body A, Full Body B and rest cycle, showing Full Body A: Bulgarian squat, bench press, lat pulldown and crunch, each with its sets, reps and rest.",
   sm: { src: img_program_full_body_iris_400, width: 400, height: 870 },
   lg: { src: img_program_full_body_iris_800, width: 800, height: 1740 },
 };
@@ -577,8 +599,8 @@ export const capturePlanOverviewIris: AppCapture = {
   coach: 'iris',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A newly built training plan, Ember Studio, laid out day by day with exercise photos.",
+  captured: '2026-12-02',
+  alt: "A new training plan, Three-Day Strength, laid out day by day with exercise photos: a lower-body day built around the squat, then an upper-body day.",
   sm: { src: img_plan_overview_iris_400, width: 400, height: 870 },
   lg: { src: img_plan_overview_iris_800, width: 800, height: 1740 },
 };
@@ -588,7 +610,7 @@ export const capturePlanKickoffReed: AppCapture = {
   coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
+  captured: '2026-12-02',
   alt: "Reed in a blue ring above the line 'We start with Lower Body. Let's make it count.' and an I'm Ready button.",
   sm: { src: img_plan_kickoff_reed_400, width: 400, height: 870 },
   lg: { src: img_plan_kickoff_reed_800, width: 800, height: 1740 },
@@ -599,8 +621,8 @@ export const captureWorkoutSetReedCamera: AppCapture = {
   coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A back squat set in progress with the camera on: the lifter's own camera view in the corner, Reed speaking, and a set timer.",
+  captured: '2026-12-02',
+  alt: "A back squat set in progress with the camera on: 135 lb for 10 reps, set 1 of 3, a camera view in the corner showing a sample image, Reed speaking, and the set timer.",
   sm: { src: img_workout_set_reed_camera_400, width: 400, height: 870 },
   lg: { src: img_workout_set_reed_camera_800, width: 800, height: 1740 },
 };
@@ -610,8 +632,8 @@ export const captureWorkoutSetReedReverseFly: AppCapture = {
   coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A bent-over reverse fly set in progress, with the camera view in the corner and the rep and weight dials.",
+  captured: '2026-12-02',
+  alt: "A bent-over reverse fly set in progress with the camera on: 10 lb each for 10 reps, set 1 of 3, with a camera view in the corner showing a sample image.",
   sm: { src: img_workout_set_reed_reverse_fly_400, width: 400, height: 870 },
   lg: { src: img_workout_set_reed_reverse_fly_800, width: 800, height: 1740 },
 };
@@ -621,8 +643,8 @@ export const captureWorkoutSetIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A Bulgarian split squat set in progress with Iris coaching: the reps and weight for the set, and a running set timer.",
+  captured: '2026-12-02',
+  alt: "A Bulgarian split squat set in progress, set 1 of 3: 11 reps at 20 lb each, with the set timer running.",
   sm: { src: img_workout_set_iris_400, width: 400, height: 870 },
   lg: { src: img_workout_set_iris_800, width: 800, height: 1740 },
 };
@@ -632,8 +654,8 @@ export const captureRestReed: AppCapture = {
   coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "The rest timer at 1:29, with the next set's target, bench press 135 lb for 10, and a note on what unlocks a heavier weight.",
+  captured: '2026-12-02',
+  alt: "The rest timer at 1:29 between bench press sets: the next set's target, 135 lb for 10, a note that all three sets at 12 unlocks 140 lb, and set 1, 135 lb for 11, ready to log.",
   sm: { src: img_rest_reed_400, width: 400, height: 870 },
   lg: { src: img_rest_reed_800, width: 800, height: 1740 },
 };
@@ -643,8 +665,8 @@ export const captureRestIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "The rest timer at 1:27 between Bulgarian split squat sets, with the next set's target and the set just done, waiting to be logged.",
+  captured: '2026-12-02',
+  alt: "The rest timer at 1:26 between Bulgarian split squat sets, with Iris speaking: the next set's target, 20 lb each for 9, one more rep than last time, and set 2, 20 lb each for 10, ready to log.",
   sm: { src: img_rest_iris_400, width: 400, height: 870 },
   lg: { src: img_rest_iris_800, width: 800, height: 1740 },
 };
@@ -654,41 +676,74 @@ export const captureWorkoutCallIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "The transcript of Iris coaching during a workout call: the target for the set, a caution to stop if the left knee complains, and cues to stay tall and drive through the front foot.",
+  captured: '2026-12-02',
+  alt: "The in-call chat during a workout with Iris: her spoken cues for a Bulgarian split squat set, written out, starting with twenty pounds each for eleven reps.",
   sm: { src: img_workout_call_iris_400, width: 400, height: 870 },
   lg: { src: img_workout_call_iris_800, width: 800, height: 1740 },
 };
 
-export const captureJournalLogged: AppCapture = {
-  screen: 'journal',
-  coach: null,
+export const captureWorkoutCallLoggedIris: AppCapture = {
+  screen: 'workout-call',
+  coach: 'iris',
+  source: 'simulator',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The in-call chat during a workout with Iris: her cues for the set, then '20 for 11' typed in, and Iris logging twenty pounds each for eleven reps and saying it back.",
+  sm: { src: img_workout_call_logged_iris_400, width: 400, height: 870 },
+  lg: { src: img_workout_call_logged_iris_800, width: 800, height: 1740 },
+};
+
+export const captureWorkoutCallVoiceLogReed: AppCapture = {
+  screen: 'workout-call',
+  coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-21',
-  alt: "The workout journal with goblet squat sets logged by weight, reps and effort.",
+  captured: '2026-12-02',
+  alt: "The in-call chat with Reed: '135 for 10' said out loud and Reed saying it back, then a typed question about squat depth and his answer.",
+  sm: { src: img_workout_call_voice_log_reed_400, width: 400, height: 870 },
+  lg: { src: img_workout_call_voice_log_reed_800, width: 800, height: 1740 },
+};
+
+export const captureJournalLogged: AppCapture = {
+  screen: 'journal',
+  coach: 'reed',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The workout journal on goblet squats, set 1 of 3: 50 lb for 12 logged at 70% effort, two more sets at 50 lb to go, and bench press next at 135 lb for 10.",
   sm: { src: img_journal_logged_400, width: 400, height: 870 },
   lg: { src: img_journal_logged_800, width: 800, height: 1740 },
 };
 
 export const captureLogRecap: AppCapture = {
   screen: 'log-recap',
-  coach: null,
+  coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "Log Your Sets: a recap asking the user to confirm the weights and reps for unlogged sets.",
+  captured: '2026-12-02',
+  alt: "Log Your Sets: 18 sets not logged yet, with goblet squats at 50 lb for 10 and lat pulldowns at 120 lb for 12, 11 and 10 waiting to be confirmed.",
   sm: { src: img_log_recap_400, width: 400, height: 870 },
   lg: { src: img_log_recap_800, width: 800, height: 1740 },
 };
 
-export const captureResultsRecords: AppCapture = {
-  screen: 'results',
-  coach: null,
+export const captureLogRecapShort: AppCapture = {
+  screen: 'log-recap',
+  coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-21',
-  alt: "Push Day results: 32 minutes, 1,160 lb volume, a form score of 87, and two new records.",
+  captured: '2026-12-02',
+  alt: "Log Your Sets: 6 sets not logged yet, lat pulldowns at 120 lb for 12, 11 and 10 and bench press at 135 lb for 11, 10 and 9, waiting to be confirmed.",
+  sm: { src: img_log_recap_short_400, width: 400, height: 870 },
+  lg: { src: img_log_recap_short_800, width: 800, height: 1740 },
+};
+
+export const captureResultsRecords: AppCapture = {
+  screen: 'results',
+  coach: 'reed',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "Push Day results for Wednesday, December 2: 32 minutes, 4,365 lb volume, 163 calories, a form score of 87, and two new records, a 135 lb bench press and the most volume in a workout.",
   sm: { src: img_results_records_400, width: 400, height: 870 },
   lg: { src: img_results_records_800, width: 800, height: 1740 },
 };
@@ -698,8 +753,8 @@ export const captureExerciseHistoryIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "Bench press history: last time against next time, and a three-month progress chart of the top set.",
+  captured: '2026-12-02',
+  alt: "Bench press history: last time 65 lb for 10, 9 and 8, next time 65 lb for 11, 10 and 9, and a chart of the top set rising from 55 to 65 lb.",
   sm: { src: img_exercise_history_iris_400, width: 400, height: 870 },
   lg: { src: img_exercise_history_iris_800, width: 800, height: 1740 },
 };
@@ -709,8 +764,8 @@ export const captureCallReed: AppCapture = {
   coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A voice call with Reed asking how Thursday's session felt, with mute, speaker and end-call buttons.",
+  captured: '2026-12-02',
+  alt: "A voice call with Reed, two minutes in, his caption asking how pull day went yesterday, with mute, speaker and end-call buttons.",
   sm: { src: img_call_reed_400, width: 400, height: 870 },
   lg: { src: img_call_reed_800, width: 800, height: 1740 },
 };
@@ -720,10 +775,21 @@ export const captureCheckInForm: AppCapture = {
   coach: null,
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "A weekly check-in asking 'How has your training been?' with answers from Great to Rough.",
+  captured: '2026-12-02',
+  alt: "A check-in asking 'How has your training been?' with answers from Great to Rough.",
   sm: { src: img_check_in_form_400, width: 400, height: 870 },
   lg: { src: img_check_in_form_800, width: 800, height: 1740 },
+};
+
+export const captureCheckInNoteReed: AppCapture = {
+  screen: 'check-in',
+  coach: 'reed',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "A check-in page asking 'Anything Reed should know?', with the user's note that Thursday ran late at work, so they did that workout on Saturday.",
+  sm: { src: img_check_in_note_reed_400, width: 400, height: 870 },
+  lg: { src: img_check_in_note_reed_800, width: 800, height: 1740 },
 };
 
 export const captureCheckInReviewReed: AppCapture = {
@@ -731,8 +797,8 @@ export const captureCheckInReviewReed: AppCapture = {
   coach: 'reed',
   source: 'preview',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "Reed's review of a weekly check-in, suggesting an extra set on squats and bench, above the user's answers.",
+  captured: '2026-12-02',
+  alt: "Reed's review of a check-in: two solid weeks, and since the workouts felt too easy, an offer to add a set to split squats and bench, above the user's answers and note.",
   sm: { src: img_check_in_review_reed_400, width: 400, height: 870 },
   lg: { src: img_check_in_review_reed_800, width: 800, height: 1740 },
 };
@@ -742,24 +808,101 @@ export const captureProfileIris: AppCapture = {
   coach: 'iris',
   source: 'simulator',
   theme: 'dark',
-  captured: '2026-11-20',
-  alt: "The profile screen with workout, minute, calorie and rep totals, a November calendar, and check-ins.",
+  captured: '2026-12-02',
+  alt: "The profile screen with totals of 6 workouts, 197 minutes, 985 calories and 756 reps, this week's calendar, and the start of the sessions list.",
   sm: { src: img_profile_iris_400, width: 400, height: 870 },
   lg: { src: img_profile_iris_800, width: 800, height: 1740 },
 };
 
+export const captureChatIrisSwap: AppCapture = {
+  screen: 'chat',
+  coach: 'iris',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The chat with Iris: the only bench at the gym is taken, so the user asks to swap the split squats, and Iris swaps them for reverse lunges for today, same 3 sets of 10.",
+  sm: { src: img_chat_iris_swap_400, width: 400, height: 870 },
+  lg: { src: img_chat_iris_swap_800, width: 800, height: 1740 },
+};
 
-export const appCaptures: readonly AppCapture[] = [captureHomeReed, captureHomeIris, captureProgramPushReed, captureProgramFullBodyIris, capturePlanOverviewIris, capturePlanKickoffReed, captureWorkoutSetReedCamera, captureWorkoutSetReedReverseFly, captureWorkoutSetIris, captureRestReed, captureRestIris, captureWorkoutCallIris, captureJournalLogged, captureLogRecap, captureResultsRecords, captureExerciseHistoryIris, captureCallReed, captureCheckInForm, captureCheckInReviewReed, captureProfileIris];
+export const captureChatIrisLogged: AppCapture = {
+  screen: 'chat',
+  coach: 'iris',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The chat with Iris: after a morning workout she notes kettlebell deadlifts at 35, up from 30 last time, and when asked what's next, says a rest day, then Full Body A.",
+  sm: { src: img_chat_iris_logged_400, width: 400, height: 870 },
+  lg: { src: img_chat_iris_logged_800, width: 800, height: 1740 },
+};
+
+export const captureChatIrisMissed: AppCapture = {
+  screen: 'chat',
+  coach: 'iris',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The chat with Iris: the user missed a morning workout, Iris says Full Body A is still next, and changes the weekday workout reminder from 7 to 6:30.",
+  sm: { src: img_chat_iris_missed_400, width: 400, height: 870 },
+  lg: { src: img_chat_iris_missed_800, width: 800, height: 1740 },
+};
+
+export const captureChatReedShorten: AppCapture = {
+  screen: 'chat',
+  coach: 'reed',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The chat with Reed: with about 20 minutes free, the user asks to cut legs down, and Reed keeps split squats and sumo deadlifts and drops goblet squats and glute bridges for today.",
+  sm: { src: img_chat_reed_shorten_400, width: 400, height: 870 },
+  lg: { src: img_chat_reed_shorten_800, width: 800, height: 1740 },
+};
+
+export const captureChatReedLogged: AppCapture = {
+  screen: 'chat',
+  coach: 'reed',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The chat with Reed: bench at 135 for 10, 9 and 8, up from 130 last time, and the same weight next time with one more rep on the last set.",
+  sm: { src: img_chat_reed_logged_400, width: 400, height: 870 },
+  lg: { src: img_chat_reed_logged_800, width: 800, height: 1740 },
+};
+
+export const captureChatReedNext: AppCapture = {
+  screen: 'chat',
+  coach: 'reed',
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "The chat with Reed: pull day done, and Reed says legs is next, split squats, sumo deadlifts, goblet squats and glute bridges, about 45 minutes.",
+  sm: { src: img_chat_reed_next_400, width: 400, height: 870 },
+  lg: { src: img_chat_reed_next_800, width: 800, height: 1740 },
+};
+
+export const captureCoachPicker: AppCapture = {
+  screen: 'coach-picker',
+  coach: null,
+  source: 'preview',
+  theme: 'dark',
+  captured: '2026-12-02',
+  alt: "Meet Your Coach, the app's coach picker: Reed, steady, direct, dependable, and Iris, warm, patient, no judgement, each with a line in their own words and buttons to hear them or start with them.",
+  sm: { src: img_coach_picker_400, width: 400, height: 870 },
+  lg: { src: img_coach_picker_800, width: 800, height: 1740 },
+};
+
+
+export const appCaptures: readonly AppCapture[] = [captureHomeReed, captureHomeIris, captureProgramPushReed, captureProgramFullBodyIris, capturePlanOverviewIris, capturePlanKickoffReed, captureWorkoutSetReedCamera, captureWorkoutSetReedReverseFly, captureWorkoutSetIris, captureRestReed, captureRestIris, captureWorkoutCallIris, captureWorkoutCallLoggedIris, captureWorkoutCallVoiceLogReed, captureJournalLogged, captureLogRecap, captureLogRecapShort, captureResultsRecords, captureExerciseHistoryIris, captureCallReed, captureCheckInForm, captureCheckInNoteReed, captureCheckInReviewReed, captureProfileIris, captureChatIrisSwap, captureChatIrisLogged, captureChatIrisMissed, captureChatReedShorten, captureChatReedLogged, captureChatReedNext, captureCoachPicker];
 
 
 // ---------------------------------------------------------------- product loop
 
 export const loopWorkoutSetIris: ProductLoop = {
   coach: 'iris',
-  alt: "A Bulgarian split squat set in progress in the Delirio app, with Iris coaching.",
+  alt: "A Bulgarian split squat set in progress in the Delirio app, 20 lb each for 11 reps, with Iris coaching.",
   width: 600,
   height: 1304,
-  durationSeconds: 6.0,
+  durationSeconds: 9.7,
   mp4: img_loop_workout_set_iris_mp4,
   webm: img_loop_workout_set_iris_webm,
   poster: { src: img_loop_workout_set_iris_poster, width: 600, height: 1304 },
