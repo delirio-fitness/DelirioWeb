@@ -1,0 +1,44 @@
+/**
+ * Every string the sticker design authors itself, in one place for review.
+ *
+ * Product claims, prices and facts are NOT here: they come from `src/content`.
+ * What is here is small: labels, alt text for compositions, and illustrative
+ * lines in the coaches' voices for speech bubbles. Those lines illustrate a
+ * moment; they never claim a result, a price, a credential, or a personal
+ * experience, and they say nothing medical or about nutrition or medication.
+ */
+
+/** Lines spoken in speech bubbles. Each names who says it, for screen readers. */
+export const bubbles = {
+  /** Iris, mid-set, over the real split squat loop. The store frame's own line. */
+  voice: { coach: 'iris', text: 'Two more. Drive through your front heel.' },
+  /** Reed, watching the camera on a back squat. The store frame's own line. */
+  form: { coach: 'reed', text: 'Chest up. Sit back a little more.' },
+  /** The lifter, out loud. Matches the first logged set in the journal capture beside it. */
+  logSaid: { text: '137.5 for 10.' },
+  /** Reed saying the numbers back, which is what the app does. */
+  logEcho: { coach: 'reed', text: '137.5 for 10. Logged.' },
+  /** Iris on the next session, matching the history capture's "stay at 102.5 lb" target. */
+  tracking: { coach: 'iris', text: 'Same weight as last time. Go for one more rep.' },
+  /** Reed setting up a three-day plan; the capture beside it is a push-pull-legs split. */
+  plan: { coach: 'reed', text: 'Three days a week? Push, pull, legs.' },
+} as const;
+
+export const labels = {
+  /** Prefix for a speech bubble, read by screen readers only: "Iris says:". */
+  says: 'says:',
+  /** Prefix for the visitor's own spoken line, screen readers only. */
+  youSay: 'You say:',
+  /** The video's control. */
+  pauseVideo: 'Pause video',
+  playVideo: 'Play video',
+  /** The landmark labels. */
+  headerNav: 'Sections',
+  footerNav: 'Footer',
+  /** Home link on the wordmark. */
+  home: 'Delirio home',
+  /** Subheading in the pricing section above requirements. */
+  whatYouNeed: 'What you need',
+  /** Copyright line in the footer, after the year and the brand name. */
+  rights: 'All rights reserved.',
+} as const;
