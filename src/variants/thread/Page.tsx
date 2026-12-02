@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import {
   brand,
@@ -92,8 +92,43 @@ function ChapterThread({ exchange, mood }: { exchange: Parameters<typeof Thread>
   );
 }
 
-function Header() {
-  const pastHeroCta = usePastHeroCta(0.62);
+/**
+ * Where, in viewport heights scrolled, the hero's download button has slid
+ * under the sticky header: the moment the header's own button takes over, so
+ * the page never shows two download asks and never none. The hero's button sits
+ * at a different depth on a phone and on a desktop, so it is measured rather
+ * than guessed, and again on resize.
+ */
+function useHeroCtaFraction(ask: RefObject<HTMLDivElement>): number {
+  const [fraction, setFraction] = useState(0.5);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const button = ask.current?.querySelector('a');
+      const rect = button?.getBoundingClientRect();
+      // No layout (a test environment, a hidden tab): keep the default.
+      if (!rect || !rect.height || !window.innerHeight) return;
+      const header = document.querySelector('.thread-page .thread-header')?.getBoundingClientRect().height ?? 0;
+      const bottom = rect.bottom + window.scrollY;
+      setFraction(Math.max(0.05, (bottom - header) / window.innerHeight));
+    };
+    const request = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+    request();
+    window.addEventListener('resize', request, { passive: true });
+    document.fonts?.ready.then(request).catch(() => {});
+    return () => {
+      window.removeEventListener('resize', request);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [ask]);
+  return fraction;
+}
+
+function Header({ heroCtaFraction }: { heroCtaFraction: number }) {
+  const pastHeroCta = usePastHeroCta(heroCtaFraction);
   return (
     <header className="thread-header">
       <div className="thread-header-inner">
@@ -113,7 +148,7 @@ function Header() {
   );
 }
 
-function Hero() {
+function Hero({ ask }: { ask: RefObject<HTMLDivElement> }) {
   return (
     <section className="thread-hero" aria-labelledby="thread-hero-title">
       <div className="thread-hero-copy">
@@ -121,7 +156,7 @@ function Hero() {
         <p className="thread-lead">
           <strong>{positioning.statement}</strong> {positioning.summary}
         </p>
-        <div className="thread-ask">
+        <div className="thread-ask" ref={ask}>
           <AppStoreLink className="thread-button thread-button-big">{calls.download}</AppStoreLink>
           <p className="thread-ask-terms">
             <strong>{freeWeek.headline}</strong> {freeWeek.terms}
@@ -486,12 +521,14 @@ function Footer() {
 }
 
 export default function ThreadPage() {
+  const heroAsk = useRef<HTMLDivElement>(null);
+  const heroCtaFraction = useHeroCtaFraction(heroAsk);
   return (
     <div className="thread-page">
       <a className="thread-skip" href="#main-content">{calls.skipToContent}</a>
-      <Header />
+      <Header heroCtaFraction={heroCtaFraction} />
       <main id="main-content">
-        <Hero />
+        <Hero ask={heroAsk} />
         <Product />
         <Coaches />
         <Week />
