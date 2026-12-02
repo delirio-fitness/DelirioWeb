@@ -4,22 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#6A3CCD">
     <title>Page Not Found | Delirio</title>
     <link rel="icon" type="image/svg+xml" href="/faviocn.svg">
     <!--
       Served by Netlify for any URL that matches no file and no redirect. It is
       a static file outside React, like app.html, so it carries its own styles
       and makes no third-party request. Links are root-relative because this
-      page is served at whatever path was mistyped. A plain link to /app is
-      correct here: AppStoreLink only exists inside the React tree.
+      page is served at whatever path was mistyped.
+
+      There is deliberately no download link here: every store link on the site
+      goes through AppStoreLink so it reports its conversion, and that only
+      exists inside the React tree. The home page carries the download ask.
+
+      The brand mark is a hand-copy of public/faviocn.svg (as in app.html);
+      update it by hand whenever that file changes. Colours are the sticker
+      design's: violet #6A3CCD, cream #F7F2E8, yellow #FFD640.
     -->
     <style>
       *, *::before, *::after { box-sizing: border-box; }
       html, body { margin: 0; min-height: 100%; }
       body {
-        background: #000;
+        background: #6a3ccd;
         color: #fff;
         display: flex;
         flex-direction: column;
@@ -30,78 +37,84 @@
       }
       header { padding: 20px; }
       .brand {
-        color: #fff;
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        text-decoration: none;
+        align-items: center;
+        border-radius: 12px;
+        display: inline-flex;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
       }
+      .brand svg { display: block; height: 36px; width: auto; }
       main {
         flex: 1;
         margin: 0 auto;
         max-width: 34rem;
-        padding: 12vh 20px 64px;
+        padding: 10vh 20px 64px;
         width: 100%;
       }
       .code {
-        color: rgba(255, 255, 255, 0.64);
+        color: #ffd640;
         font-size: 0.875rem;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: 0.08em;
         margin: 0 0 12px;
         text-transform: uppercase;
       }
       h1 {
-        font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
-        font-weight: 750;
-        letter-spacing: -0.015em;
-        line-height: 1.1;
+        font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
         margin: 0 0 16px;
       }
-      p { margin: 0 0 32px; color: rgba(255, 255, 255, 0.82); }
-      .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-      .actions a {
+      p { margin: 0 0 32px; color: rgba(255, 255, 255, 0.9); }
+      .home {
         align-items: center;
-        border: 1px solid #fff;
+        background: #f7f2e8;
         border-radius: 999px;
+        box-shadow: 0 6px 0 rgba(24, 10, 60, 0.34);
+        color: #111114;
         display: inline-flex;
-        font-weight: 600;
+        font-weight: 700;
         justify-content: center;
-        min-height: 48px;
-        padding: 12px 24px;
+        min-height: 52px;
+        padding: 12px 28px;
         text-decoration: none;
       }
-      .primary { background: #fff; color: #000; }
-      .secondary { background: transparent; color: #fff; }
-      .primary:hover { background: rgba(255, 255, 255, 0.86); }
-      .secondary:hover { background: rgba(255, 255, 255, 0.12); }
+      .home:hover { background: #fff; }
       a:focus-visible {
-        outline: 3px solid #fff;
+        outline: 3px solid #ffd640;
         outline-offset: 3px;
       }
       footer {
-        color: rgba(255, 255, 255, 0.64);
+        color: rgba(255, 255, 255, 0.9);
         font-size: 0.875rem;
         padding: 20px;
       }
-      footer a { color: inherit; }
+      footer a {
+        align-items: center;
+        color: inherit;
+        display: inline-flex;
+        min-height: 44px;
+      }
       @media (max-width: 420px) {
-        .actions a { width: 100%; }
+        .home { width: 100%; }
       }
     </style>
   </head>
   <body>
     <header>
-      <a class="brand" href="/">Delirio</a>
+      <a class="brand" href="/" aria-label="Delirio home">
+        <svg viewBox="0 0 497.7888 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M238.0000 0.0000Q309.2324 0.0000 359.0951 16.7606Q408.9577 33.5211 439.5458 72.9577Q470.1338 112.3944 483.9613 179.9296Q497.7888 247.4648 497.7888 350.0000Q497.7888 452.5352 483.9613 520.0704Q470.1338 587.6056 439.5458 627.0423Q408.9577 666.4789 359.0951 683.2394Q309.2324 700.0000 238.0000 700.0000Q168.4437 700.0000 110.2007 697.0423Q51.9577 694.0845 0.0000 690.1408L0.0000 412.0009L150.0021 412.0009L150.0021 580.0032C150.0021 591.0494 158.9562 600.0035 170.0024 600.0035L200.0028 600.0035C223.2796 600.0035 242.8417 584.0977 248.4130 562.5623C248.6317 561.7166 248.8289 560.8624 249.0039 560.0000C249.6594 556.7698 250.0035 553.4265 250.0035 550.0028L250.0035 520.0024C250.0035 508.9562 258.9576 500.0021 270.0038 500.0021L275.0039 500.0021C302.6183 500.0021 325.0046 477.6158 325.0046 450.0014L325.0046 249.9986C325.0046 222.3842 302.6183 199.9979 275.0039 199.9979L270.0038 199.9979C258.9576 199.9979 250.0035 191.0438 250.0035 179.9976L250.0035 149.9972C250.0035 146.2240 249.5856 142.5483 248.7934 139.0141C248.6749 138.4854 248.5481 137.9599 248.4130 137.4377C242.8417 115.9023 223.2796 99.9965 200.0028 99.9965L170.0024 99.9965C158.9562 99.9965 150.0021 108.9506 150.0021 119.9968L150.0021 286.9991L0.0000 286.9991L0.0000 9.8592Q52.7958 5.9155 110.2007 2.9577Q167.6056 0.0000 238.0000 0.0000Z" fill="#f7f2e8"/>
+        </svg>
+      </a>
     </header>
     <main>
       <p class="code">Error 404</p>
       <h1>Page not found</h1>
       <p>The page you requested does not exist. It may have moved, or the link may have a typo.</p>
-      <div class="actions">
-        <a class="primary" href="/">Go to the home page</a>
-        <a class="secondary" href="/app">Download the app</a>
-      </div>
+      <a class="home" href="/">Go to the home page</a>
     </main>
     <footer>
       <a href="/support">Support</a>

@@ -1,267 +1,315 @@
 # Delirio Web
 
-Production marketing landing page for Delirio, an AI fitness coaching iOS app. The site describes
-the coaching experience, introduces the two AI coaches, hosts legal pages, presents subscription
-pricing, and routes acquisition to the App Store.
+Production marketing site for Delirio, an AI fitness coaching iOS app. It explains the product,
+introduces the two AI coaches, states the price, hosts the legal pages, and hands visitors to the
+App Store. It addresses a United States audience; its prices are the US storefront's, in dollars.
 
-## Stack
+The site has **no backend of its own and asks the visitor for nothing.** Its one server-side piece
+is `netlify/functions/conversion.mts`, which reports two ad conversions to Meta. It runs no coaching
+and collects no email.
 
-- React 18 + TypeScript (strict)
-- Vite 6 (`@vitejs/plugin-react-swc`)
-- Tailwind v4 — pre-compiled stylesheet checked in at `src/index.css`; no PostCSS or runtime config
-- `react-router-dom` v7 for client-side routing
-- Netlify hosting (build dir `build/`)
+Stack: React 18 + TypeScript (strict), Vite 6, `react-router-dom` v7, Jest + React Testing Library +
+`jest-axe`, Netlify (publish directory `build/`). Every public route is prerendered to static HTML.
+`docs/architecture.md` maps the directories.
 
-The site has **no backend of its own** and stores nothing about a visitor. Its one server-side
-piece is `netlify/functions/conversion.mts`, which reports ad conversions to Meta. It used to run
-live voice and text coaching from the browser (see **No coaching from the website**) and, later, a
-Firestore-backed waitlist (see **The waitlist is gone**); neither remains.
+## How a request becomes a page
 
-## Entry chain
+Routes: `/` (the landing page, in one of three designs), `/support`, `/terms-of-service`,
+`/privacy-policy`, `/data-deletion`, and `/app` / `/app/<token>` (the static download interstitial
+`public/app.html`, not React).
 
-```
-index.html → src/main.tsx → src/App.tsx → src/pages/Landing.tsx
-```
+`npm run build` prerenders `build/index.html` (the default design), `build/<route>/index.html` for each
+legal page, and `build/landing/<id>.html` for **every** design, the default included — each landing
+document with `/`'s title and canonical URL, so search engines see one page. On Netlify, `public/_redirects` then
+decides what file a URL gets, first match wins:
 
-Legal routes wrap their content in `src/components/LandingLegalShell.tsx`, which renders the current
-Design 3 navigation and footer around the page body.
+- `/app/*` and `/app` → `app.html` (200 rewrites).
+- `/  v=<id>  /landing/<id>.html  200!`, one line per design, so `/?v=thread` is served thread's own
+  markup and images. The match is literal, so an unknown `?v=` falls through to `/` and the default.
+  `200!` is required because `/` exists as a file.
+- `/terms`, `/privacy` and the retired SEO-guide paths → 301s.
 
-## Routes
+**There is no SPA catch-all**, so an unknown URL is a real 404 — and so is a route added to `App.tsx`
+but not to the route lists in `scripts/prerender.mjs` and `scripts/test-seo.mjs`. `npm run test:seo`
+fails if a design has no rewrite line or a line has no document.
 
-- `/` — Landing
-- `/terms-of-service` — Terms (legal shell)
-- `/privacy-policy` — Privacy policy (legal shell)
-- `/terms` and `/privacy` 301-redirect to the new paths.
-- `/app` is the branded download link, and **the whole acquisition path** — every CTA on the site
-  points here, and so should anything pasted off-site. It is a static interstitial
-  (`public/app.html`), not a React route: it paints, hands off to the App Store, then sends the
-  tab to `/` when the user returns. The App Store URL itself lives in that file, nowhere else.
-  In the React tree, reach it only through `AppStoreLink` — see **Download, not waitlist**.
+In the browser, `src/main.tsx` captures attribution, starts Clarity and GA4, preloads the assigned
+design's chunk, then renders `App.tsx → pages/Landing.tsx → LandingFrame → variants/<id>/Page.tsx`.
+Wherever the rewrite does not apply (`npm run dev`, `vite preview`, a rule that fails, a tab that
+remembers another design), `/` is served; its inline head script (`landingPendingHeadMarkup` in
+`src/config/experiment.ts`) sees the visit belongs to another design and hides `#root` until React has
+rendered it — a brief blank rather than a flash of the wrong page.
 
-Redirects are defined in `public/_redirects` (first match wins, SPA catch-all `/*` stays last),
-**not** `netlify.toml` — see **Non-obvious things** and `docs/deployment.md`. None of them run
-under `npm run dev`; only a Netlify-served build applies them.
+**`_redirects` does not run under `npm run dev` or `vite preview`.** Rewrites and redirects can only
+be verified on a Netlify-served deploy; `docs/deployment.md` has the checks.
 
-## Landing experiment
+## Product facts come from `src/content`, and nowhere else
 
-`/` renders one of two acquisition cells, selected by `?v=`:
+Every word, price and fact a page states about the product lives in `src/content/` as typed data —
+positioning, capabilities, coaches, contact channels, the free week, pricing, requirements, FAQ,
+navigation, button labels. Pages render it and never restate it. The FAQPage structured data in
+`src/config/seo.ts` is generated from the same FAQ items.
 
-- `?v=b` (**or no param — this is what `delirio.fit` serves**) — `HeroFocus`, a centred hero
-  built around a single oversized button.
-- `?v=a` — `HeroV3`, the standard hero, with one arrow-led `DOWNLOAD THE APP`. Opt-in now.
+**Prices are never typed out.** `src/config/product.ts` holds the four constants (founding and
+standard, monthly and yearly), which must match App Store Connect; `src/content/pricing.ts` derives
+every figure and sentence from them. Jest does not mock `config/product`, so a test that asserts a
+price asserts the real one.
 
-Hero only; everything below it is identical in both cells. The letters did **not** move when B
-became the default — `?v=b` still means what it always meant, and every fallback resolves through
-`DEFAULT_LANDING_VARIANT` rather than a literal `'a'`, so they followed the default on their own.
-`HeroExperiment` returns `HeroFocus` as its terminal branch for the same reason: a cell that goes
-unrecognised should land on the shipped page.
+Two decisions the owner made on 2026-12-01:
 
-### Nothing has run yet, which is why the letters could be reassigned
+- **The standard rate is stated in a plain sentence beside the founding price** ("The standard rate is
+  $29.99 a month."). No strikethrough, no percent-off or "save" figure, no date or deadline.
+- **The site addresses a United States audience.**
 
-No ad has pointed at this site and no `landing_*` figure exists in Events Manager. Both cells
-start from zero, so the letters carry no history — worth knowing before reading any of the
-experiment scaffolding as though it has produced data.
+What the product does and does not do, and so what the site may not claim, is in
+`docs/claims-ledger.md`. `src/content/content.test.ts` fails on a banned claim anywhere in the content
+layer; the contract's `retired-claims` and `prices` rules fail a design that writes one around it.
 
-There were three cells. The original A and B were the *same* `HeroV3` with the button drawn
-label-first or arrow-first — a test of arrow placement, far too subtle to spend on. The clearer
-treatment survived and took the letter A; the old C became B. The `label-first` rendering,
-`HeroV3Cta`, and ~25 `d3-hero-questionnaire-*` CSS rules were deleted with the cell they served,
-so `?hero=v3` no longer reaches that button either.
+**App captures and scripted conversations are claims too.** A capture on the page must not show injury
+or pain talk, rescheduling, streaks, or anything else the product does not do, and no caption may call
+fixture data or a sample camera image "real". A scripted line or conversation is marked as an example
+where it appears: `thread` tags every exchange "Example", and `sticker` says under every beat that its
+speech bubbles are example lines written for the page. The redesign's first draft broke all of these and no test catches them, so look at
+every capture at full size before using it.
 
-A stale `?v=c` falls through to the default cell rather than resolving to nothing. That matters
-only for a pasted link now, but `experiment.test.ts` pins it so the failure stays a known landing.
+The FAQ, pricing and legal pages describe voice coaching, calls and texting. That is the *app*, and it
+is correct — do not "fix" it because the website itself runs no coaching.
 
-Choosing B as the default was decided the same way, and for the same reason: nothing had run, so
-it was a judgement about which page to serve rather than a result. **Tests that want to prove a
-cell was actually read must pin `a`** — asking for `b` and getting it passes just as happily with
-the URL and the session store both ignored, which is how the default flip quietly gutted four of
-them.
+## Landing designs
 
-`src/config/experiment.ts` resolves the cell, remembers it in `sessionStorage` for the tab, and
-publishes it as `window.delirioLandingVariant` and `data-landing-variant` on `.d3-page` — that is
-where ad tracking reads the assignment from. `?hero=v1|v2|v2.3|v3` still pins a saved hero
-composition for design review and beats `?v=`.
+`/` renders one of three complete designs, each a directory under `src/variants/`: **`sticker`, the
+default** (what bare `delirio.fit` serves and what the build prerenders into `/`), and `screen` and
+`thread`, opt-in by `?v=<id>`. `src/config/experiment.ts` resolves the design, remembers it in
+`sessionStorage` for the tab, and publishes it as `window.delirioLandingVariant`; `LandingFrame` puts
+it on `data-landing-variant` (a `display: contents` wrapper); every conversion carries it to Meta as
+`content_category: landing_<id>`. Any other value, including the retired `a`, `b`, `c` and `classic`,
+gets the default, and a design whose chunk fails to load renders the default rather than a blank page.
+Every fallback goes through `DEFAULT_LANDING_VARIANT`, never a literal.
 
-The cells now differ only in hero layout, since both carry the same single `DOWNLOAD THE APP` and
-`store_click` is what either would be read on. A 30-second timer used to auto-open the waitlist
-gate in both cells; it went with the gate, and the page now interrupts nobody.
+`experiment.ts` records that no ad had pointed here and no `landing_*` figure existed in Events
+Manager when the ids were last reassigned. Once a design has carried real traffic, give a new design a
+new id rather than reusing an old one.
+
+- **`src/variants/README.md`** is the rulebook. In short: everything a design needs lives in its
+  directory and **a design edits nothing outside it**; its CSS is scoped under `.<id>-page`, with an
+  `<id>-` prefix on every class, keyframes and font family; it makes no third-party request; it imports
+  only from `src/content`, `src/landing`, `src/assets/kit`, static assets and a few packages.
+- **`src/variants/rules.test.ts`** checks the CSS, request and import rules against every design's
+  source, and that no design names the App Store URL. Staying inside its own directory is on the
+  author and the reviewer.
+- **`src/landing/`** is what designs share: `AppStoreLink`, `useAskOnScreen`, `usePastHeroCta`,
+  `headerCtaVisibility`, and `LandingFrame`, which reports the page view and lands on `#section` for
+  every design.
+- **`src/landing/contract.tsx`** is the suite each `Page.test.tsx` runs
+  (`describeLandingContract('<id>', Page)`). Its rules cannot be skipped: a design that cannot pass one
+  changes, the rule does not. Most rules in this file are enforced there, by the name given below.
+- **`src/variants/registry.ts`** imports the default eagerly and the others lazily, each its own chunk;
+  `registry.test.tsx` holds it to that and checks every design has a directory and runs the contract.
+
+**To change the default:** `DEFAULT_LANDING_VARIANT` in `experiment.ts` plus the eager import in
+`registry.ts` (`registry.test.tsx` fails until they agree). The prerender, head script, `_redirects` and
+`test:seo` follow. Tests that prove a `?v=` was read must pin a **non-default** design — asking for the
+default and getting it passes with the URL and the session store both ignored — so move them off the
+new default.
+
+**To add a design:** the id in `LANDING_VARIANTS` (and in the list `experiment.test.ts` pins), a loader
+and lazy entry in `registry.ts`, `src/variants/<id>/Page.tsx` (default export, one root element with
+class `<id>-page`), a `Page.test.tsx` running the contract, and `/  v=<id>  /landing/<id>.html  200!`
+in `public/_redirects`. Preview at `http://localhost:3000/?v=<id>`.
 
 ## Download, not waitlist
 
-The app is back on the App Store, so the site's job is a handoff: explain the product, then send
-people to `/app`. **Every acquisition surface links to the App Store, and nothing collects
-anything from a visitor.**
+The site's job is a handoff: explain the product, then send people to the App Store through `/app`.
+**Every acquisition surface links there, and nothing on the site collects anything from a visitor.**
 
-| Surface | Now |
-|---|---|
-| Landing header | `DOWNLOAD` → `/app`, **only past the hero** (below) |
-| Legal-page header (`LandingHeader`) | `DOWNLOAD` → `/app`, no `sectionPrefix` — it leaves the site |
-| Hero, both cells | one `DOWNLOAD THE APP` → `/app` |
-| Plan journey, chapter 02 | `DOWNLOAD THE APP` → `/app` |
-| Both plan cards (`PlanCard`) | no CTA — cards otherwise unchanged |
-| Footer feature slot | `AppStoreBadge` — Apple's artwork → `/app` |
+`/app` is the branded download link, for off-site use too. `app.html` paints, hands off to the App
+Store, and sends the tab to `/` if the visitor returns (iOS intercepts the App Store navigation, and a
+bare redirect left a white tab behind). The Apple URL lives in `public/app.html` and, as `downloadUrl`
+in the structured data, in `src/config/seo.ts` — never in a link the page renders.
+
+Per-source attribution for off-site links is Apple's own App Store Connect Campaigns, not tracking
+in this repo: `/app/<token>` (e.g. `/app/iris`) and full `?pt=…&ct=…` links both work, and a campaign
+must exist in App Store Connect before its link is handed out. How `app.html` expands them, and its
+edge cases, are in `docs/deployment.md`.
 
 ### `AppStoreLink` is the only way to the store, and that is the point
 
-Every link above renders through `src/components/landing/AppStoreLink.tsx`, which sets the href,
-`target="_blank"`, `data-cta="store"`, and fires `recordQualifiedAction('store_click')` on click.
-`AppStoreBadge` wraps it rather than building its own anchor.
+Every store link renders through `src/components/landing/AppStoreLink.tsx` (designs import it from
+`src/landing`). It sets `href="/app"`, `target="_blank"`, `rel="noopener noreferrer"` and
+`data-cta="store"`, and after hydration rewrites the href to `/app/<campaign>` when the visit's
+first-touch `utm_campaign` is a valid campaign token (`src/config/appStoreCampaigns.ts`). On click it
+records Clarity's organic-search handoff, GA4's `app_store_handoff`, and the `store_click` conversion.
 
-**Do not paste `APP_STORE_URL` into a bare `<a>`.** A store link with no conversion attached hands
-the visitor to Apple and reports nothing, which is indistinguishable in Events Manager from a link
-nobody clicked — the exact failure that got the previous `useStoreClickTracking` deleted rather
-than left half-wired. `Landing.test.tsx` pins it: every `[href="/app"]` on the page must carry
-`data-cta`, and no other element may carry `data-cta` at all.
+**Do not paste `APP_STORE_URL` into a bare `<a>`.** A store link with no conversion attached reports
+nothing, which in Events Manager is indistinguishable from a link nobody clicked. Enforced by the
+contract's `store-links` (every store link carries `data-cta="store"`, nothing else does, and only
+`AppStoreLink` produces `/app/<campaign>`), by `rules.test.ts`, and by `LandingLegalShell.test.tsx`.
 
-Both hero CTAs and the plan-journey CTA became `<a>` elements where they used to be `<button>`.
-Their CSS already carried `inline-flex` and `text-decoration: none`, so only `.d3-plan-live-quiz a`
-needed those added — an `<a>` will not centre its label or honour `min-height` without them.
+### No waitlist and no email field, without redoing the privacy work
 
-### The waitlist is gone, and it is not coming back behind a flag
+A form that collects an email — a waitlist, a newsletter box, a "which coach suits you" quiz — is not a
+component to add: it needs the Clarity mask and a test pinning it, a privacy-policy change, a decision
+about the conversion payload (**What is in the payload**), and it puts every conversion after it under
+the question rule. The contract's `no-questions` fails a design with any form, input, choice or
+editable element; `no-quiz` and `content.test.ts` keep the word "quiz" off the site. Nothing on the
+page interrupts the visitor either: no timed pop-up or gate.
 
-While the app was in App Store review, every download CTA pointed at a six-question waitlist gate
-that collected an email. **All of it is deleted, not disabled**: `WaitlistModal`, `WaitlistSteps`,
-`WaitlistClaim`, `WishlistSignup`, `waitlistQuestions.ts`, `waitlistOrder.ts` (`?wo=`),
-`wishlistSubmission.ts`, `feedbackSubmission.ts`, `browserFeedbackId.ts`, the 30-second auto-open
-timer, and ~120 `d3-questionnaire-*` / `d3-wishlist-*` CSS rules. All recoverable from git.
-
-Consequences worth knowing:
-
-- **The site writes to Firestore from nowhere.** `wishlist2` still exists and may hold records
-  from the period the gate ran — the privacy policy and `/data-deletion` say so rather than
-  claiming otherwise, because nothing here has deleted them. `firestore.rules` was left untouched:
-  it governs the whole Delirio project (`users`, `workouts`, entitlements, messaging locks), not
-  just this site, so pruning the website block is a separate, deliberate deploy.
-- **`src/services/firebaseClient.ts` now has no importer.** Kept as the project-level bootstrap
-  along with the `vite.config.ts` defines and `secrets/firebase.js` loading. It is dead weight
-  today; deleting it means unwiring the build and the MSW credential test too, which is a decision
-  rather than a tidy-up.
-- `?wo=` and `?wl=` are inert. `?v=` still works and still selects the hero.
-- `id="wishlist"` does not exist and `Landing.tsx` no longer special-cases `/#wishlist`. A stale
-  link carrying that hash finds no target, so the visitor lands at the top of the page — which is
-  where a download CTA is anyway. `Landing.test.tsx` pins that it renders normally rather than
-  throwing.
-- The word "quiz" is still absent from every user-facing string, and tests still assert it.
-  `d3-plan-live-quiz` and `d3-hero-questionnaire-action` keep their class names — pure churn.
+Records from the waitlist the site once ran may still be in Firestore (`wishlist2`). The privacy policy
+and `/data-deletion` say so, because nothing here has deleted them.
 
 ### The header CTA is hidden until the hero's is gone
 
-There is no header button at the top of the page. It appears once `pastHeroCta` trips — half a
-viewport, roughly where the hero's own button leaves the screen — so the page shows exactly one
-download CTA at any scroll position, never two and never none.
+Each design has three store links: header, hero and closing section. **The page shows exactly one
+download ask at any scroll position, never two and never none**: the header's shows only while no part
+of the hero's or the closing section's is on screen. All three designs decide that with
+`useAskOnScreen`, which measures the hero and closing links' boxes against the header bar's bottom edge
+on scroll, resize and page-height changes; scroll depth and intersection observers lag the layout and
+were what let two asks show at once. Fade the header link with `opacity` only: a transition on
+`visibility` keeps it visible beside the in-page ask for the length of the fade.
 
-It stays **mounted** the whole time and hides with `visibility`, because `.d3-header` is
-`justify-content: space-between`: unmounting it slides the nav and the hamburger sideways every
-time it appears. For the same reason the hiding cannot be left to the stylesheet alone — it also
-carries `aria-hidden` and `tabIndex={-1}`, so a keyboard or screen-reader user cannot reach a
-control nobody can see. Changing any one of those three needs the other two changed with it.
+The header link stays **mounted** and hides with `visibility`, because a `justify-content:
+space-between` header slides its nav sideways when a child unmounts. Since it stays in the DOM, it also
+carries `aria-hidden` and `tabIndex={-1}`, so no keyboard or screen-reader user reaches a control
+nobody can see. **Change one of the three and the other two change with it** — which is why they come
+only from `headerCtaVisibility`. The contract's `header-cta` checks them at the top and far down the
+page; that there is never a second ask or none in between is something only a browser shows, by
+sampling every 10 px of scroll at 390, 820 and 1440 wide and counting visible `[data-cta]` links.
 
+The legal pages differ: one download link, always visible, and the privacy policy's "a download link
+was chosen" depends on it going through `AppStoreLink`.
 
 ## No coaching from the website
 
-The site used to run the real product in the browser: pick Iris or Reed, then hold a live voice
-conversation (Pipecat + Daily, real microphone) or a text one (REST to the chat engine). **That
-feature did not work reliably, and it is gone — deleted, not hidden behind a flag.** Nothing on
-the site now connects to a coaching backend; there is no coach to select and no session to start.
+The site does not run the product: no coach to pick, no voice or text session, nothing that connects to
+a coaching backend. An earlier in-browser demo did not work reliably and was deleted.
 
-`#coaches` still exists and is still in the nav and footer. It now resolves to
-`CoachIntroSection` — an editorial section that introduces Iris and Reed and asks nothing of the
-visitor. It contains **zero buttons and zero links**, and a test in `Landing.test.tsx` asserts
-that; adding an interactive element there is a decision, not a tidy-up.
+Each design's `#coaches` introduces Reed and Iris and **contains no button and no link** (the
+contract's `coaches-ask-nothing`). Adding an interactive element there is a decision, not a tidy-up.
 
-Removed outright, all recoverable from git:
+## Legal pages
 
-| Gone | Was |
-|---|---|
-| `useVoiceSession`, `usePipecatFrequencyListener` | live voice session + mic frequency meter |
-| `useTextChat` | REST chat, via the `/api/chat` dev proxy in `vite.config.ts` |
-| `SessionStudio`, `VoiceFrequencyWaveform` | the coach picker, mode tabs, and both stages |
-| `ConfirmDialog` | "switching coaches ends your session" guard |
-| `utils/pipecatConfig.ts` | backend URLs + `generateDiscoveryId` |
-| `@pipecat-ai/client-js`, `@pipecat-ai/daily-transport` | uninstalled from `package.json` |
-| `START VOICE SESSION` in `PlanToLiveGuidance` chapter 01 | `.d3-voice-cta` |
-| ~180 `coach-trial__*` / `d3-dialog` / `d3-voice-cta` CSS rules | `design3.css`, now `coach-intro__*` |
+`src/components/LandingLegalShell.tsx` frames Terms, Privacy, Support and Data deletion with its own
+neutral skip link, header and footer, styled by `src/styles/legal.css` (everything under `.legal-page`,
+tokens included). It depends on no landing design, so changing the default cannot unset a legal page.
+Pages pass plain semantic markup, not Tailwind utilities (`LandingLegalShell.test.tsx` checks):
+`src/index.css` is a pre-compiled Tailwind build holding only some of them. `docs/styling.md` covers
+the global stylesheets.
 
-Two consequences that are easy to miss:
+## Ad conversion tracking
 
-- **The FAQ, pricing, Terms, and Privacy Policy still describe voice and text coaching, correctly**
-  — the *app* does both. Only the website demo was retired. Do not "fix" that copy.
-- Cards in the coach section take their height from `align-items: stretch`, not `height: 100%`.
-  The row is itself a flex item, so a percentage height resolves against an indefinite parent and
-  silently collapses each card to its own content — which is how it broke the first time.
+**There is no Meta pixel on this site, and one must not be added back.** `fbevents.js` is
+closed-source, runs with full DOM access, reports the URL and title of every page it loads on, collects
+the text of what visitors click, and — with one checkbox in Events Manager, *Automatic Advanced
+Matching* — scrapes form fields and sends them hashed. None of that is controllable from this repo, and
+Meta can change it server-side without us deploying anything.
 
-## Commands
+Conversions go over the Conversions API instead. The browser posts a trigger slug to
+`/.netlify/functions/conversion`; the function looks up everything else and builds the payload. Meta
+learns a conversion happened on a given ad click and nothing else about the site or the visitor.
 
-```
-npm run dev         # vite dev server on :3000
-npm run build       # vite build → build/
-npm run preview     # serve build/
-npm run typecheck   # tsc --noEmit (strict)
-npm run lint        # eslint src
-npm run format      # prettier --write src
-npm test            # Jest + React Testing Library
-npm run test:watch  # interactive Jest watch mode
-npm run test:coverage
-```
+| Trigger | Standard event | `value` | `Delirio*` twin | Fired from |
+|---|---|---|---|---|
+| `page_view` | `PageView` | — | **no** | `useLandingPageView`, via `LandingFrame`. `/` only |
+| `store_click` | `Lead` | 4 | `DelirioStoreClick` | `AppStoreLink`, every store link on the site |
 
-Jest covers component behavior and integration journeys. Browser testing remains required for
-responsive layout, real microphone permission, audio, contrast, and motion.
+The table lives **on the server** (`TRIGGERS` in `conversion.mts`), so the public endpoint cannot be
+told what a conversion is worth. A normal visit sends both triggers, in that order.
 
-## Verifying changes
+**`store_click` is where this site's funnel ends.** Everything after it — the install and what happens
+in the app — is reported by the Meta SDK inside the iOS app, against the same dataset; do not try to
+reconstruct any of it here. `Lead`
+because that is what this honestly is: an intent signal from a web page, not an install. It is also the
+only place a download intent is attributable to a creative.
 
-Before reporting any code change as done:
+**`page_view` is the deliberate exception.** No twin: `PageView` is unambiguous, and a twin would double
+the noisiest row in the dataset. No `value`, and so no `currency`: a page load carries no intent. It is
+model input, not a target — pointing an ad set at it buys traffic and nothing else — and it is the one
+signal that survives Meta's health-and-wellness restrictions.
 
-1. `npm run typecheck` — must pass.
-2. `npm run lint` — must not introduce new errors. Existing warning count is in **Lint state**
-   below; don't increase it without reason.
-3. **Browser-test the change.** Start `npm run dev` and use the `playwright-cli` skill
-   (defined at `.claude/skills/playwright-cli/`) to drive a real browser against
-   `http://localhost:3000`. Visit the affected route, exercise the changed flow end-to-end,
-   and check the console (`playwright-cli console`) for new errors or warnings. Typecheck and
-   lint confirm code correctness; only the browser confirms feature correctness. If you
-   genuinely cannot exercise the flow in a browser (e.g. it depends on a backend you can't
-   reach), say so explicitly rather than claiming success.
-4. **Test mobile first.** This is a marketing site for an iOS app — the majority of real
-   traffic will land on a phone. Any UI change must be checked at a phone viewport before
-   it's reported as done; desktop alone is not enough. Sanity-check at least these two
-   viewports, and add a tablet width if the change touches a breakpoint:
-   ```
-   playwright-cli resize 390 844    # iPhone-class — REQUIRED for any UI change
-   playwright-cli resize 1440 900   # desktop
-   playwright-cli resize 820 1180   # iPad-class — when touching responsive breakpoints
-   ```
-   Watch for: text overflow, tap targets <44px, horizontal scroll, content hidden behind the
-   sticky header, hero/section padding collapsing, and image mockups overlapping copy.
+**`page_view` must never go through `recordQualifiedAction`.** That function's
+`delirio:qualified-actions` storage decides `firstOfVisit` by its *length*, and the server sends `Lead`
+only when that is true. A page view precedes every CTA, so sharing the key would mark `store_click`
+not-first and `Lead` would silently stop — the twin climbing while the optimizable event sits at zero.
+Hence the separate `delirio:page-view` key and the hard-coded `firstOfVisit: false`, pinned by
+`conversionEvents.test.ts` and the contract's `conversions`.
 
-### playwright-cli artifacts
+### The rule that shapes the table
 
-All `playwright-cli` output — screenshots, PDFs, traces, videos, snapshot YAMLs, console
-logs — must land inside `.playwright-cli/` (gitignored). Auto-named files (snapshots,
-console logs) already go there; for screenshots and PDFs you **must** pass the path
-explicitly or they fall into the repo root:
+**No conversion may fire at or after a question about the visitor.** An event that only fires for
+people who answered such a question discloses health through its *timing* — the payload need not carry
+the answer, and renaming the event changes nothing, because the correlation is the disclosure. This is
+the GoodRx/BetterHelp fact pattern, and Washington's My Health My Data Act carries a private right of
+action. Nothing asks a question today; anything that asks the visitor about themselves inherits the
+rule from the moment it is added. `conversionEvents.test.ts` pins `quiz_completed`,
+`questionnaire_email_submitted` and the retired triggers as names the union must keep refusing.
 
-```
-playwright-cli screenshot --filename=.playwright-cli/hero.png
-playwright-cli screenshot e5 --filename=.playwright-cli/hero-cta.png
-playwright-cli pdf --filename=.playwright-cli/page.pdf
-```
+- The trigger union has exactly one member. A second needs a reason beyond "we could measure it", and
+  this rule is the first thing it has to clear. Cheap actions (scroll depth, section views) stay out.
+- **`Lead` counts qualified visitors, not actions**: only the visit's first qualifying action gets it.
+  With one trigger that is always true; the guard is what makes a second trigger safe.
+- **Each trigger fires at most once per visit** (`sessionStorage`, under the two separate keys), so the
+  hero link then the closing link is one `Lead`. Both events of a trigger share one `event_id`.
+- `DelirioStoreClick` buys readable reporting, never velocity: an ad set counts only the event it
+  optimizes on (about 50 a week to leave learning), and Meta has priors for `Lead`, none for our name.
+- `value` is an intent score, not revenue. Do not compute ROAS from it.
 
-Never write playwright artifacts to the repo root or anywhere else under version control.
+### What is in the payload
 
-### Session hygiene
+`user_data`: IP, user-agent, and `fbc` — the ad click ID, rebuilt server-side as
+`fb.1.<clickTime>.<fbclid>` from what `src/utils/attribution.ts` stored on the landing URL.
+`custom_data`: the trigger, its `value`, the design, the five `utm_*` fields. **No email, no name, no
+phone, no external ID, no page path, no title, no referrer.** `event_source_url` is the bare origin.
 
-- Always run `playwright-cli close` when done — don't leave headless browsers around.
-- Stop the dev server when done (kill the background `vite` process you started).
-- Don't reuse a stale browser session across unrelated tasks. If `playwright-cli` returns
-  "browser is not open," start fresh with `playwright-cli open <url>` rather than guessing.
+**Changing the payload means changing the privacy policy in the same PR.** Its "Advertising,
+Attribution, and Tracking" section lists this payload and says no email is sent "in any form"; a
+published policy that is false in a checkable way is the FTC Section 5 hook the GoodRx and BetterHelp
+orders turned on. Re-adding a hashed email in particular is a decision with three problems to solve:
+Meta normalises by trim and lowercase only (stripping Gmail dots or `+suffixes` silently matches
+nothing); the endpoint is public behind an `Origin` check a `curl` forges, so the function would have
+to verify the address against a real record; and the policy has to name the practice.
+
+Attribution is captured in `main.tsx` before render and held for the tab, first touch winning:
+react-router drops the query string on internal navigation. `npm run dev` and Jest log every conversion
+as `[delirio-ads] <trigger>` and post nothing.
+
+### Google Analytics 4 runs here
+
+`src/modules/googleAnalytics` loads GA4 from `main.tsx` on every page, Google Signals and ad
+personalization off. It measures page visits and, once per tab, an `app_store_handoff` event (source,
+medium, campaign key) from `AppStoreLink`. It is intended — it measures organic-search and Google Ads
+handoffs — and the privacy policy discloses it.
+
+Its ID is the Firebase web config's `measurementId`, which `vite.config.ts` defines into the bundle as
+`__FIREBASE_WEB_CONFIG__` (from the `FIREBASE_*` build variables in production; from the gitignored
+`secrets/firebase.js` in dev when it exists), unless `VITE_GA4_MEASUREMENT_ID` overrides it. **So those
+defines are live, not dead weight.** Without a valid `G-…` ID, GA4 does not load.
+
+### Microsoft Clarity runs here
+
+`src/modules/clarity` loads Clarity from `main.tsx` for every visitor, dev included — session replay
+and heatmaps. It sends nothing to Meta. `src/services/organicMeasurement.ts` adds a coarse
+`acquisition_channel` tag and, for organic-search visitors, an `organic_search_app_store_handoff`
+event, never the URL, campaign or referrer. The project ID is committed in
+`src/modules/clarity/config.ts`, so turning Clarity off needs a deploy. Because it is third-party code
+with full DOM access:
+
+- **The site has no form, text box or choice control, so replay has nothing a visitor typed or chose.**
+  Clarity masks input *contents* only; an option's `name`, `value` and label are ordinary DOM that replay
+  reconstructs. **Anything that asks the visitor a question needs `data-clarity-mask="True"` on its
+  subtree root, plus a test pinning it** — nothing else would notice its absence.
+- **The privacy policy's "Analytics on this website" paragraph** says there is nothing typeable to
+  record. Adding an input makes that false in a checkable way.
 
 ## Environment variables
 
 ```
-VITE_APP_STORE_URL         # Where download CTAs point (default: /app, the branded interstitial).
-                           # Read by config/product.ts, whose only consumer is AppStoreLink.
-VITE_CLARITY_PROJECT_ID    # Optional override for the Clarity project ID committed in
-                           # src/modules/clarity/config.ts. Unset in the Netlify build.
+VITE_APP_STORE_URL         # Where store links point (default /app). Read in config/runtime.ts.
+VITE_GA4_MEASUREMENT_ID    # Optional GA4 override.
+VITE_CLARITY_PROJECT_ID    # Optional override for the committed Clarity ID. Unset in the Netlify build.
+FIREBASE_*                 # API_KEY, AUTH_DOMAIN, PROJECT_ID, STORAGE_BUCKET, MESSAGING_SENDER_ID,
+                           # APP_ID, MEASUREMENT_ID: Firebase web config (public), read by vite.config.ts
+                           # for production builds, and in dev when secrets/firebase.js is absent.
+FIREBASE_APPCHECK_SITE_KEY # Optional; see App Check below.
 ```
 
 Ad reporting is configured **server-side only**, and the names are deliberately not `VITE_`-prefixed:
@@ -272,250 +320,123 @@ META_CAPI_ACCESS_TOKEN     # System-user token from Events Manager. A SECRET.
 META_TEST_EVENT_CODE       # Optional. Routes events to Test Events. UNSET IN PRODUCTION.
 ```
 
-All three are read in `netlify/functions/conversion.mts` and never reach the bundle. **Never prefix
-any of them with `VITE_`** — Vite inlines every `VITE_*` variable into client JavaScript at build
-time, which would publish a token that can write to the live dataset to anyone who opens devtools.
+All three are read in `conversion.mts` and never reach the bundle. **Never prefix any of them with
+`VITE_`** — Vite inlines every `VITE_*` variable into client JavaScript, which would publish a token
+that can write to the live dataset to anyone who opens devtools.
 
-`META_TEST_EVENT_CODE` is the only way to watch an event arrive: Events Manager's Test Events panel
-shows nothing for events that do not carry a code, so without it a working integration and a broken
-one look identical from the browser. Take the `TEST…` code from that panel, set it, redeploy,
-exercise the flow, then **unset it and redeploy again** — Meta excludes test events from attribution
-and optimization, so a code left in place reports nothing while the function still answers
-`reported: true` on every call. The function logs `[delirio-ads] META_TEST_EVENT_CODE is set` on
-every request it handles and adds `test: true` to its response, because the failure is otherwise
-invisible until someone notices the dataset sitting at zero.
+`META_TEST_EVENT_CODE` is the only way to watch an event arrive: Test Events shows nothing for events
+without a code, so from the browser a working integration and a broken one look identical. Take the
+`TEST…` code from that panel, set it, redeploy, exercise the flow, then **unset it and redeploy again**
+— Meta excludes test events from attribution and optimization, so a code left in place reports nothing
+while the function still answers `reported: true`. It logs `[delirio-ads] META_TEST_EVENT_CODE is set`
+on every request and adds `test: true` to its response, because the failure is otherwise invisible.
 
-Product pricing and acquisition configuration live in `src/config/product.ts`.
+## Assets
 
-`VITE_CHAT_ENGINE_URL` and `VITE_PIPECAT_BACKEND_URL` were removed with the coaching demo, and
-`VITE_META_PIXEL_ID` went with the browser pixel. Nothing reads them; setting them does nothing.
+**Brand and coach art comes from the shared asset catalog, not from this repo.** Every such file is
+recorded in `.delirio-assets.lock` — that file, not this one, is the list — and `delirio-assets check`
+reports when the catalog has moved on (see the `delirio-assets` skill). Do not hand-edit those files or
+paste a replacement in; re-fetch, or re-derive and `pin`.
 
-## Ad conversion tracking
-
-**There is no Meta pixel on this site, and one must not be added back.** `fbevents.js` is
-closed-source, runs with full DOM access, reports the URL and title of every page it loads on,
-collects the text of what visitors click, and — with one checkbox in Events Manager, *Automatic
-Advanced Matching* — scrapes form fields and sends them hashed. None of that is controllable from
-this repo, and Meta can change it server-side without us deploying anything. The waitlist that
-originally made this urgent is gone; the reasoning is not conditional on it.
-
-Conversions are reported from `netlify/functions/conversion.mts` over the Conversions API instead.
-The browser posts a trigger slug to `/.netlify/functions/conversion`; the function looks up
-everything else and builds the payload. Meta learns a conversion happened on a given ad click and
-nothing else about the site or the visitor.
-
-### Microsoft Clarity runs here
-
-`src/modules/clarity` loads Clarity from `main.tsx` for every visitor — session replay and
-heatmaps. It is **not** an advertising script and sends nothing to Meta, but it is third-party code
-with full DOM access, so two things stay true:
-
-- **The site has no form, no text box, and no radio group, so there is nothing here for replay to
-  capture that a visitor typed or chose.** That is what retired the `data-clarity-mask="True"` on
-  the old `WaitlistModal` backdrop — the mask existed because Clarity's default masking covers
-  input *contents* only, while an option's `name`, `value`, and sibling `<span>` are ordinary DOM
-  that replay reconstructs perfectly. **Anything added here that asks the visitor a question needs
-  that mask back, on the subtree root, plus a test pinning it** — nothing else would notice its
-  absence, because Clarity would simply start recording.
-- **The privacy policy has an "Analytics on this website" paragraph** naming Microsoft and saying
-  the recording exists. It now says there is nothing typeable to record; adding an input makes that
-  false in a checkable way.
-
-Note the project ID is committed in `config.ts` rather than read from `VITE_CLARITY_PROJECT_ID`, so
-turning Clarity off needs a deploy.
-
-| Trigger | Standard event | `value` | `Delirio*` twin | Fired from |
-|---|---|---|---|---|
-| `page_view` | `PageView` | — | **no** | `Landing.tsx`, on mount. `/` only |
-| `store_click` | `Lead` | 4 | yes | `AppStoreLink.tsx`, from every download CTA on the site |
-
-A normal visit sends both, in that order.
-
-**`store_click` is where this site's funnel ends.** The install, the trial, and the subscription
-are reported by the Meta SDK inside the iOS app, against the same dataset — do not try to
-reconstruct any of them from the website. `Lead` rather than an install-shaped event because that
-is what this honestly is: an intent signal from a web page, not a confirmed install. Point install
-campaigns at the app's own events.
-
-**`page_view` is the exception to two things that hold for the others**, and both exceptions are
-deliberate rather than oversights — see the trigger table in `netlify/functions/conversion.mts`:
-
-- **No `Delirio*` twin.** The custom names exist to make Events Manager readable where a standard
-  name is ambiguous; `PageView` is not, and this is by far the highest-volume trigger, so a twin
-  would double the noisiest row in the dataset to restate its own name.
-- **No `value`.** `value` is an intent score and a page load carries none. The function omits
-  `currency` with it, so a trigger with a null `value` sends neither.
-
-It is also the only trigger that is **input rather than a target**: every visitor does it, so
-pointing an ad set at it buys traffic and nothing else. It exists because Meta otherwise hears only
-from the few percent who click through to the store and has no picture of the rest. It is
-additionally the one signal that survives Meta's health-and-wellness restrictions, which cut mid-
-and lower-funnel events and leave upper-funnel ones alone.
-
-**`page_view` must never be routed through `recordQualifiedAction`.** That function's
-`delirio:qualified-actions` storage decides `firstOfVisit` by its *length*, and the server sends the
-standard `Lead` only when that is true. A page view precedes every CTA by definition, so sharing the
-key would flag `store_click` as `false` and `Lead` would silently stop reporting — the twin climbing
-in Events Manager while the optimizable event sits at zero. Hence the separate `delirio:page-view`
-key and the hard-coded `firstOfVisit: false`, both pinned by tests.
-
-### The rule that still shapes the table
-
-**No conversion may fire at or after a question about the visitor.** An event that only fires for
-people who answered such a question discloses health through its *timing* — the payload does not
-have to carry the answer, and renaming the event changes nothing, because the correlation is the
-disclosure. This is the GoodRx/BetterHelp fact pattern, and Washington's My Health My Data Act
-carries a private right of action.
-
-Nothing on the site asks a question today, so nothing currently tests this. **It is written down
-because it is not a fact about the questions that are gone.** It was written when the waitlist's
-third question asked about GLP-1 titration stage, survived that question being softened, and
-survives the whole gate being deleted — it governs *where* an event may fire, not how sensitive
-this month's wording happens to be. Anything that asks the visitor about themselves again inherits
-it from the moment it is added, and `conversionEvents.test.ts` pins `quiz_completed` and
-`questionnaire_email_submitted` as names the trigger union must keep refusing.
-
-Consequences that look like bugs but are not:
-
-- The trigger union has exactly one member. That is the shape to keep: a second trigger needs a
-  reason beyond "we could measure it", and this rule is the first thing it has to clear.
-- `voice_demo_started` and `text_demo_engaged` went with the coaching demo; `waitlist_started` and
-  `email_submitted` went with the gate. All four are pinned as refused.
-
-### Reading the numbers
-
-- **`Lead` counts qualified visitors, not actions.** The browser flags the visit's first qualifying
-  action as `firstOfVisit`, and only that one gets `Lead`. With one trigger in the union that flag
-  is always true, so the guard is currently a no-op — it is kept because it is what makes adding a
-  second trigger safe rather than something that quietly doubles the `Lead` count.
-- `store_click` also sends `DelirioStoreClick` — good for reporting, weak to optimize on, since
-  Meta has cross-advertiser priors for `Lead` and none for a name we invented. **Sending both does
-  not make the learning phase end sooner.** An ad set counts only the one event it optimizes on —
-  roughly 50 a week to leave learning — so the second name buys reporting, never velocity.
-- **`store_click` is the only place a download intent is attributable to a creative.** The App
-  Store console knows installs happened but not which ad produced them; the Meta SDK in the app
-  covers the install itself. This event is what connects a creative to someone choosing to go.
-- **Each trigger fires at most once per visit**, tracked in `sessionStorage` — under two separate
-  keys, and they must stay separate. See the `page_view` note above for what merging them breaks.
-  Once-per-visit is also why a visitor who clicks the hero button and then the footer badge is one
-  `Lead`, not two.
-- `value` is an intent score, not revenue. Do not compute ROAS from it. The table lives **on the
-  server** so the public endpoint cannot be told what a conversion is worth.
-- Where a trigger sends both a standard and a `Delirio*` event, the two share one `event_id` as the
-  dedup key. `page_view` sends one event, so its ID is its own.
-- Cheap actions (scroll depth, section views) are deliberately not tracked. `page_view` is not a
-  counterexample — it is not reported as an *action*, and it is never something an ad set optimizes
-  toward.
-
-### What is in the payload
-
-`user_data` carries IP, user-agent, and `fbc` — the ad click ID, rebuilt server-side as
-`fb.1.<clickTime>.<fbclid>` from the `fbclid` and `capturedAt` that `attribution.ts` stored on the
-landing URL. **No email, no name, no phone, no external ID, no page path, no title, no referrer.**
-`event_source_url` is the bare origin, identical for every visitor.
-
-#### The hashed email is gone, and re-adding one is a decision
-
-`email_submitted` once carried `em`: SHA-256 of the waitlist address, lowercase hex. The site
-collects no address now, so the field, its `acceptsEmail` gate in the server trigger table, the
-`recordQualifiedAction` email overloads, the `ConversionBeacon.email` field, and the SHA-256 helper
-were all deleted rather than left inert. Recoverable from git.
-
-What went with it, and what a future re-add would have to re-solve:
-
-- **Normalisation is trim and lowercase, nothing else.** Stripping Gmail dots or `+suffixes`
-  produces a hash that matches nothing while looking correct from here, and the failure is silent —
-  the event posts, the function answers `reported: true`, and only the match rate moves.
-- **The endpoint is public and guarded only by an `Origin` check**, which a `curl` forges in one
-  line. Any caller could post an arbitrary address and have that person's matchable hash sent to
-  Meta under a signup they never made. This was raised in review (PR #6, 2026-08-09) and accepted
-  as a known risk on the grounds that the site was pre-launch; that acceptance expires with the
-  premise. Closing it means the function verifying the address against a real record, which needs
-  admin credentials in the Netlify environment.
-- **The privacy policy is part of the feature, not paperwork around it.** The hashed email had to
-  be named in the reported-actions list, in the collection section, and in "Do Not Sell or Share" —
-  and now the policy says plainly that no address is sent in any form. A published policy that is
-  false in a checkable way is the FTC Section 5 hook the GoodRx and BetterHelp orders turned on.
-  **Changing what goes in `user_data` means changing that copy in the same PR.**
-
-
-Attribution (`src/utils/attribution.ts`) is captured in `main.tsx` before render and held for the
-tab: react-router drops the query string on internal navigation, and the campaign is unrecoverable
-after that. First touch wins — a later visit with different parameters never overwrites it.
-
-`npm run dev` logs every event to the console as `[delirio-ads]` and posts nothing, since no
-function runs under Vite.
+- **`src/assets/kit/`** is what the designs draw from: coach figures (plain and as stickers), coach
+  heads, real app captures and a short product loop. Import it only through its manifest,
+  `src/assets/kit/index.ts` (every file's sizes and alt text); its `README.md` says what is there and
+  what must not be shown side by side. `scripts/assets/build_kit.py` generates it — rebuild, do not
+  edit. **App captures are not catalog assets**: the lockfile does not track them, nothing will say when
+  a screen goes stale, and `src/assets/kit/captures/README.md` is their only record.
+- **The site's identity is the app icon's violet, `#6A3CCD`.** The favicons, `public/logo.png`
+  (apple-touch-icon), `public/icon-512.png` (structured-data logo), `public/og-image.png` (social card)
+  and the wordmark in `src/assets/brand/` are catalog-derived and pinned; `scripts/assets/` derives
+  them. `public/faviocn.svg`, an older mark under a misspelt name, is pinned too.
+- The monograms inlined in `public/app.html` and `public/404.html` are **hand copies** of the catalog
+  mark, so those static pages paint without a second request. Nothing tracks them; update both by hand
+  when the mark changes. `404.html` deliberately has no link to `/app`: it sits outside React and
+  cannot attach the conversion a store link must carry.
 
 ## Non-obvious things
 
-- Tailwind v4 zero-config: `src/index.css` is the **pre-compiled** Tailwind output (the file
-  starts with `/*! tailwindcss v4.1.3 ... */`). Tailwind itself is not in `package.json`. To
-  regenerate, install `tailwindcss` and rebuild upstream of this repo, or hand-edit `index.css`.
-- Tokens (colors, spacing, typography) live in the `@layer theme` block at the top of
-  `src/index.css`. Custom utilities are in `@layer utilities`.
-- **`netlify.toml` is ignored in production.** Rules declared there silently return `200` and fall
-  through to the SPA catch-all, rendering a white page on any path that should redirect. `/terms`
-  and `/privacy` were broken this way for months. Put redirects in `public/_redirects`. `netlify
-  dev` honours `netlify.toml` locally, so it will *not* reproduce this — verify redirects against
-  the deployed site. Full write-up and suspected cause in `docs/deployment.md`.
-- The App Store listing URL is not in the TypeScript source. `APP_STORE_URL` is `/app`; the real
-  Apple URL lives in `public/app.html` (twice — the `<a id="store">` href and the `STORE`
-  constant). Its only importer is `AppStoreLink`, which is deliberate — see **Download, not
-  waitlist**.
-- **`/app` carries per-source campaign attribution for off-site links (Instagram bios and
-  similar) via Apple's own App Store Connect Campaigns, not any tracking in this repo.** Two
-  forms both work: a full App Store Connect link forwarded verbatim
-  (`/app?pt=...&ct=...&mt=8`), or the short form actually handed out,
-  `/app/<campaign token>` (e.g. `/app/iris`), expanded client-side in `app.html` using a
-  hardcoded `PROVIDER_TOKEN` — Apple's provider token is fixed forever per developer account
-  and isn't a secret, so only the campaign token varies per link. `public/_redirects` routes
-  both `/app` and `/app/*` to `app.html`; **the path-token match requires the slash**
-  (`/^\/app\/(.+)$/`) specifically so a direct hit on `/app.html` itself — which Netlify
-  serves as a literal static file, matching neither redirect rule — can't be misparsed into a
-  bogus campaign token. Results live in App Store Connect → Analytics → Campaigns, not
-  anywhere in this codebase; a new campaign needs 5 first-time downloads and up to 24h before
-  it shows data. The `<noscript>` fallback covers neither form (static meta-refresh to the
-  bare Apple URL), so a visitor with JavaScript fully disabled loses attribution — accepted,
-  since that's essentially never true for the browsers these links are shared in.
-- **Firestore rules are a separate deploy from the site**, and a mismatch is silent: the page
-  renders perfectly while every write returns `permission-denied`. Netlify never publishes
-  `firestore.rules`; that is `npx firebase-tools deploy --only firestore:rules --project
-  delirio-480110`, and the file governs the whole Delirio project (`users`, `workouts`,
-  entitlements, messaging locks), not just this site. **Diff against the live rules in the console
-  before every deploy** and reconcile rather than overwrite — it has drifted badly once already,
-  missing `lockedMessagingFields()`. Nothing on the website writes to Firestore any more, so this
-  matters for the app's sake now, not the site's.
-- **App Check is wired but inert, and unreachable.** `firebaseClient.ts` calls `initializeAppCheck`
-  only when `FIREBASE_APPCHECK_SITE_KEY` is set, and it is not set in the Netlify build. It also
-  has no importer at all now that the waitlist writers are gone. If App Check is ever wanted, set
-  the site key and redeploy **before** enabling enforcement in the console — enabling it first
-  denies every write instantly.
-- The current landing and legal shell use the `d3-*` namespace in `src/styles/design3.css`.
-- **Brand and coach art comes from the shared asset catalog, not from this repo.** Every such
-  file is recorded in `.delirio-assets.lock`, and `delirio-assets check` reports when the
-  catalog has moved past what is committed here — see the `delirio-assets` skill. Do not
-  hand-edit those files or paste a replacement in; re-fetch (or re-derive and `pin`) instead.
-  Currently pinned: `public/faviocn.svg` (`logo-brand_primary_black_v2`, the file name is an
-  old typo the favicon links still point at), `public/logo.png` (the apple-touch-icon, the
-  1024px app icon at `sips -z 180 180`), and the two coach heads under `src/images/emojis/`
-  at 960px. The monogram in `public/app.html` is a *hand-copy* of the same mark, inlined so
-  the interstitial paints without a second request — nothing tracks it, so it has to be
-  updated by hand whenever `faviocn.svg` is.
-  App screenshots, hero and planJourney imagery, and the Apple badges are not catalog assets.
-- Shared UI should be added only when it has a live consumer; do not retain speculative component libraries.
+- **`netlify.toml` is not applied in production** (found 2026-08-04): rules declared there returned
+  `200` instead of redirecting, and `/terms` and `/privacy` were broken for months. Redirects go in
+  `public/_redirects`. `netlify dev` honours `netlify.toml` locally, so it will not reproduce this.
+  Write-up and suspected cause in `docs/deployment.md`.
+- **Firestore rules are a separate deploy from the site**, and a mismatch is silent. Netlify never
+  publishes `firestore.rules`; that is `npx firebase-tools deploy --only firestore:rules --project
+  delirio-480110`, and the file governs the whole Delirio project (`users`, `workouts`, entitlements,
+  messaging locks). **Diff against the live rules in the console before every deploy** and reconcile
+  rather than overwrite — it has drifted once already, missing `lockedMessagingFields()`. The website
+  writes nothing to Firestore; its old `wishlist2` block is still in the file, and pruning it is a
+  separate, deliberate deploy.
+- **`src/services/firebaseClient.ts` has no importer**; it is kept as the project's Firebase bootstrap.
+  **App Check** is wired into it but inert until `FIREBASE_APPCHECK_SITE_KEY` is set (it is not, in the
+  Netlify build). If it is ever wanted, set the key and redeploy **before** enabling enforcement in the
+  console — enabling it first denies every write instantly.
+- **A new route** goes in `App.tsx`, the route lists in `scripts/prerender.mjs` and
+  `scripts/test-seo.mjs`, and `src/config/seo.ts`; in `public/sitemap.xml` only if it is indexed.
+- Shared UI is added only when it has a live consumer; do not keep speculative component libraries.
+
+## Commands
+
+```
+npm run dev           # vite dev server on :3000
+npm run build         # client build, server build, prerender → build/
+npm run test:seo      # after build: the documents, the ?v= rewrites, robots and sitemap
+npm run preview       # serve build/ (no _redirects: every ?v= takes the head-script path)
+npm run typecheck     # tsc --noEmit (strict)
+npm run lint          # eslint src
+npm run format        # prettier --write src
+npm test              # Jest + React Testing Library + jest-axe
+npm run test:watch
+npm run test:coverage
+npm run test:master   # scripts/test-master.sh <suite>: all, jest, ui, contracts, msw, unit, types, lint, build, seo, quality
+```
+
+Jest covers behaviour, the contract and accessibility semantics. Layout, scrolling (the one-ask rule),
+images, motion and contrast still need a browser.
+
+## Verifying changes
+
+Before reporting any code change as done:
+
+1. `npm run typecheck` — must pass.
+2. `npm run lint` — no new errors or warnings (see **Lint and test state**).
+3. `npm test` — must pass. If routes, the head, `_redirects`, the prerender or a design changed, also
+   `npm run build && npm run test:seo`.
+4. **Browser-test the change.** Start `npm run dev` and use the `playwright-cli` skill
+   (`.claude/skills/playwright-cli/`) to drive a real browser against `http://localhost:3000`. Visit the
+   affected route — for a landing change, each design it touches (`/?v=screen`, `/?v=thread`; the choice
+   sticks for the tab, `?v=sticker` goes back) — exercise the change end-to-end, and check
+   `playwright-cli console` for new errors or warnings. Typecheck and lint confirm code correctness;
+   only the browser confirms feature correctness. If you cannot exercise the flow in a browser, say so
+   rather than claiming success. On a machine without Google Chrome installed, `playwright-cli open`
+   needs `--browser chromium` (the owner's machine was one such on 2026-12-01).
+5. **Test mobile first.** Most real traffic lands on a phone. Check every UI change at a phone viewport;
+   desktop alone is not enough. Add a tablet width if the change touches a breakpoint:
+   ```
+   playwright-cli resize 390 844    # iPhone-class — REQUIRED for any UI change
+   playwright-cli resize 1440 900   # desktop
+   playwright-cli resize 820 1180   # iPad-class — when touching responsive breakpoints
+   ```
+   Watch for text overflow, tap targets under 44 px, horizontal scroll, content hidden behind the sticky
+   header, collapsing section padding, images overlapping copy, and any scroll position with two
+   download asks on screen, or none.
+
+All `playwright-cli` output must land inside `.playwright-cli/` (gitignored). Auto-named files already
+go there; screenshots and PDFs **must** be given the path, or they fall into the repo root:
+
+```
+playwright-cli screenshot --filename=.playwright-cli/hero.png
+playwright-cli pdf --filename=.playwright-cli/page.pdf
+```
+
+When done, run `playwright-cli close` and stop the `vite` process you started. Don't reuse a stale
+browser session across tasks; if `playwright-cli` says "browser is not open", start fresh with
+`playwright-cli open <url>`.
 
 ## Lint and test state
 
-`npm run lint` reports **5 warnings, 0 errors**: three unused price imports in `TermsServices.tsx`,
-one `set-state-in-effect` in `AnimatedNumber.tsx`, and one unused eslint-disable directive in
-`modules/clarity/clarity.ts`. Don't add to that count without reason.
+`npm run lint`: **0 errors, 2 warnings** — `react-hooks/set-state-in-effect` in
+`src/components/landing/AppStoreLink.tsx`, and an unused eslint-disable directive in
+`src/modules/clarity/clarity.ts`. Don't add to that count without reason.
 
-`npm test` has **one pre-existing failure**, `TermsServices.test.tsx` — it asserts copy
-(`$30 per month, billed monthly.`) that is not in the component. The test and the component
-disagree about production pricing copy; which one is right is a product question, not a
-mechanical fix, so it is left failing rather than papered over. Everything else passes.
-
-`npm run test:layout` is **stale and failing for reasons that predate the waitlist removal** — it
-asserts on `.d3-section-intro` and `.coach-trial__intro`, both deleted with the coaching demo. Its
-waitlist assertions were replaced with App Store badge ones so it no longer references deleted
-markup, but it needs a pass over its remaining selectors before it is worth running again.
+`npm test`: all pass. Of 19 suites, **one skips itself**: `src/test/firebaseCredentials.msw.test.ts`
+needs the gitignored `secrets/firebase.js`. `npm run build && npm run test:seo` pass.

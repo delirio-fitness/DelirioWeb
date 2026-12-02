@@ -45,4 +45,3 @@ export {
   type Section,
   type SectionId,
 } from './navigation';
-export { coachProfiles, type CoachProfile } from './landingContent';

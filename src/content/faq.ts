@@ -262,7 +262,7 @@ export const faqCategories: readonly FaqCategory[] = [
         id: 'nothing-sticks',
         question: 'I’ve tried a bunch of things and nothing sticks. Why would this be different?',
         answer:
-          'Delirio is built for the moments when consistency usually breaks: a busy week, a missed workout, not knowing what to do next. Your plan waits for you, your coach follows up, and the next workout is always ready. Nothing can guarantee a habit, but coming back is easier.',
+          'Delirio is built for the moments when consistency usually breaks: a busy week, a missed workout, not knowing what to do next. Your plan waits for you, your coach follows up if you had a reminder set, and the next workout is always ready. Nothing can guarantee a habit, but coming back is easier.',
       },
       {
         id: 'glp1',

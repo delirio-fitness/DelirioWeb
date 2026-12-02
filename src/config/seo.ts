@@ -16,14 +16,14 @@ const SITE_URL = 'https://delirio.fit';
 const HOME_TITLE = 'Delirio | AI Personal Trainer for iPhone';
 /** What it is, what the coach does, and the free week, in about 160 characters. */
 const HOME_DESCRIPTION = `${positioning.statement} ${positioning.summary} ${freeWeek.headline}`;
-const DEFAULT_IMAGE_PATH = '/logo.png';
+const DEFAULT_IMAGE_PATH = '/og-image.png';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Delirio',
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: `${SITE_URL}/icon-512.png`,
 };
 
 const softwareApplicationSchema = {

@@ -1,0 +1,1680 @@
+/* The `thread` design: the page told as a week with a coach.
+   Every selector starts with `.thread-page`; every class and keyframes name
+   with `thread-` (src/variants/rules.test.ts). Phone first; the wide layout
+   starts at 960px. */
+
+@font-face {
+  font-family: 'Thread Figtree';
+  src: url('./fonts/thread-figtree.woff2') format('woff2-variations'), url('./fonts/thread-figtree.woff2') format('woff2');
+  font-weight: 400 850;
+  font-style: normal;
+  font-display: swap;
+}
+
+.thread-page {
+  --thread-paper: #f8f3ea;
+  --thread-paper-2: #f1e8da;
+  --thread-card: #fffdf9;
+  --thread-ink: #23163d;
+  --thread-ink-2: #574c6b;
+  --thread-rule: rgba(35, 22, 61, 0.14);
+  --thread-violet: #6a3ccd;
+  --thread-violet-deep: #5229ad;
+  --thread-iris: #b92af8;
+  --thread-iris-ink: #8419b8;
+  --thread-iris-tint: #f4e3fd;
+  --thread-reed: #009df3;
+  --thread-reed-ink: #00649f;
+  --thread-reed-tint: #dcf0fc;
+  --thread-night: #1e1534;
+  --thread-night-2: #2b2047;
+  --thread-night-soft: #cfc6e2;
+  --thread-header-h: 60px;
+
+  background: var(--thread-paper);
+  color: var(--thread-ink);
+  font-family: 'Thread Figtree', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 18px;
+  font-weight: 420;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern', 'liga', 'calt';
+}
+
+.thread-page *,
+.thread-page *::before,
+.thread-page *::after {
+  box-sizing: border-box;
+}
+
+.thread-page p,
+.thread-page h1,
+.thread-page h2,
+.thread-page h3,
+.thread-page h4,
+.thread-page ul,
+.thread-page ol,
+.thread-page figure,
+.thread-page blockquote {
+  margin: 0;
+}
+
+.thread-page a {
+  color: inherit;
+}
+
+.thread-page img,
+.thread-page video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.thread-page a:focus-visible,
+.thread-page button:focus-visible,
+.thread-page summary:focus-visible {
+  outline: 3px solid var(--thread-violet);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.thread-page .thread-band a:focus-visible,
+.thread-page .thread-band button:focus-visible,
+.thread-page .thread-footer a:focus-visible,
+.thread-page .thread-free a:focus-visible {
+  outline-color: #fff;
+}
+
+.thread-page .thread-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.thread-page .thread-skip {
+  position: absolute;
+  left: 16px;
+  top: -200px;
+  z-index: 60;
+  padding: 12px 18px;
+  background: var(--thread-ink);
+  color: var(--thread-paper);
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.thread-page .thread-skip:focus {
+  top: 12px;
+}
+
+.thread-page .thread-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------------------------------------------------------------- type */
+
+.thread-page h1,
+.thread-page h2,
+.thread-page h3,
+.thread-page h4 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.thread-page h2 {
+  font-size: 36px;
+  line-height: 1.04;
+}
+
+.thread-page h3 {
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.thread-page h4 {
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.thread-page .thread-section-lead {
+  margin-top: 14px;
+  max-width: 34em;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-section {
+  scroll-margin-top: calc(var(--thread-header-h) + 8px);
+}
+
+.thread-page .thread-illustration-note {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--thread-ink-2);
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.thread-page .thread-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--thread-violet);
+  color: #fff;
+  font-weight: 750;
+  font-size: 16px;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.thread-page .thread-button:hover {
+  background: var(--thread-violet-deep);
+}
+
+.thread-page .thread-button:active {
+  transform: translateY(1px);
+}
+
+.thread-page .thread-button-big {
+  min-height: 60px;
+  padding: 0 32px;
+  font-size: 19px;
+  box-shadow: 0 14px 30px -14px rgba(106, 60, 205, 0.75);
+}
+
+/* ---------------------------------------------------------------- header */
+
+.thread-page .thread-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(248, 243, 234, 0.9);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  height: var(--thread-header-h);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.thread-page .thread-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  color: var(--thread-ink);
+}
+
+/* The brand's own DELIRIO wordmark (the D monogram doing double duty as the
+   first letter), from the asset catalog: src/assets/brand, 960x190, pinned in
+   .delirio-assets.lock. A mask, so it takes the colour of the text around it;
+   the display face stays for everything else. */
+.thread-page .thread-mark {
+  aspect-ratio: 960 / 190;
+  background-color: currentColor;
+  display: block;
+  height: 19px;
+  -webkit-mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+  mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
+}
+
+.thread-page .thread-footer .thread-mark {
+  height: 22px;
+}
+
+@media (forced-colors: active) {
+  .thread-page .thread-mark {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+.thread-page .thread-nav {
+  display: none;
+}
+
+.thread-page .thread-header-cta {
+  /* No visibility transition: it would keep the link visible for the length of
+     the fade, beside the in-page ask that replaced it. */
+  transition: opacity 0.2s ease, background-color 0.15s ease;
+}
+
+.thread-page .thread-header-cta[aria-hidden='true'] {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- hero */
+
+.thread-page .thread-hero {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 30px 20px 56px;
+}
+
+.thread-page .thread-hero h1 {
+  font-size: 52px;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  font-weight: 850;
+  max-width: 9em;
+}
+
+.thread-page .thread-lead {
+  margin-top: 18px;
+  max-width: 30em;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-lead strong {
+  display: block;
+  color: var(--thread-ink);
+  font-weight: 750;
+}
+
+.thread-page .thread-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.thread-page .thread-ask-terms {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-ask-terms strong {
+  color: var(--thread-ink);
+  font-weight: 750;
+}
+
+.thread-page .thread-hero-small {
+  margin-top: 14px;
+  max-width: 30em;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-hero-thread {
+  margin-top: 40px;
+}
+
+.thread-page .thread-hero-thread .thread-illustration-note {
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- the thread */
+
+/* Each exchange hangs on a stitched thread: the coach's heads sit on it like
+   beads, and each moment of the week is a knot tied into it. */
+
+.thread-page .thread-exchange {
+  position: relative;
+  max-width: 600px;
+}
+
+.thread-page .thread-exchange-iris {
+  --thread-stitch: var(--thread-iris);
+}
+
+.thread-page .thread-exchange-reed {
+  --thread-stitch: var(--thread-reed);
+}
+
+.thread-page .thread-exchange::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 8px;
+  bottom: 18px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--thread-stitch) 0 7px, transparent 7px 12px);
+  opacity: 0.55;
+}
+
+.thread-page .thread-divider {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  margin: 0 0 18px;
+  padding-left: 52px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-divider::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--thread-paper);
+  border: 3px solid var(--thread-stitch);
+}
+
+.thread-page .thread-band .thread-divider::before {
+  background: var(--thread-night);
+}
+
+.thread-page .thread-hero-thread .thread-divider::before {
+  background: var(--thread-card);
+}
+
+.thread-page .thread-divider-when {
+  font-weight: 750;
+  color: var(--thread-ink);
+}
+
+/* Every exchange is marked as an example where it starts, for a visitor who jumps in mid-page. */
+.thread-page .thread-divider-example {
+  align-self: center;
+  margin-right: 0.25em;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.thread-page .thread-lines {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.thread-page .thread-line {
+  position: relative;
+  display: flex;
+}
+
+.thread-page .thread-line-first {
+  margin-top: 10px;
+}
+
+.thread-page .thread-line:first-child {
+  margin-top: 0;
+}
+
+.thread-page .thread-line-coach {
+  padding-left: 52px;
+  justify-content: flex-start;
+}
+
+.thread-page .thread-line-you {
+  padding-left: 52px;
+  justify-content: flex-end;
+}
+
+.thread-page .thread-avatar {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--thread-card);
+  box-shadow: 0 0 0 2px var(--thread-paper), 0 0 0 3.5px var(--thread-coach-color, var(--thread-rule));
+}
+
+.thread-page .thread-line-iris {
+  --thread-coach-color: var(--thread-iris);
+  --thread-coach-ink: var(--thread-iris-ink);
+  --thread-coach-tint: var(--thread-iris-tint);
+}
+
+.thread-page .thread-line-reed {
+  --thread-coach-color: var(--thread-reed);
+  --thread-coach-ink: var(--thread-reed-ink);
+  --thread-coach-tint: var(--thread-reed-tint);
+}
+
+.thread-page .thread-bubble {
+  max-width: min(88%, 30em);
+  padding: 11px 16px 12px;
+  border-radius: 22px;
+  font-size: 18px;
+  line-height: 1.42;
+}
+
+.thread-page .thread-line-coach .thread-bubble {
+  background: var(--thread-coach-tint);
+  color: var(--thread-ink);
+  border-top-left-radius: 22px;
+  border-bottom-left-radius: 22px;
+}
+
+.thread-page .thread-line-coach.thread-line-first .thread-bubble {
+  border-top-left-radius: 6px;
+}
+
+.thread-page .thread-line-you .thread-bubble {
+  background: var(--thread-ink);
+  color: var(--thread-paper);
+}
+
+.thread-page .thread-line-you.thread-line-first .thread-bubble {
+  border-top-right-radius: 6px;
+}
+
+.thread-page .thread-speaker {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  color: var(--thread-coach-ink, var(--thread-ink-2));
+}
+
+.thread-page .thread-line-you .thread-bubble .thread-speaker {
+  color: #d9d0ec;
+}
+
+/* Spoken lines: no bubble, set larger, like words heard rather than read. */
+
+.thread-page .thread-exchange-voice .thread-lines,
+.thread-page .thread-exchange-call .thread-lines {
+  gap: 14px;
+}
+
+.thread-page .thread-said {
+  max-width: 30em;
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.thread-page .thread-line-coach .thread-said {
+  padding: 2px 0 4px 16px;
+  border-left: 3px solid var(--thread-coach-color);
+}
+
+.thread-page .thread-line-you .thread-said {
+  padding: 10px 18px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 22px 6px 22px 22px;
+  font-size: 19px;
+  font-weight: 560;
+  text-align: left;
+}
+
+.thread-page .thread-said .thread-speaker {
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+
+.thread-page .thread-said-tag {
+  font-weight: 500;
+}
+
+/* The incoming call. */
+
+.thread-page .thread-ring {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px -5px;
+  padding: 5px 22px 5px 5px;
+  border-radius: 999px;
+  background: var(--thread-night);
+  color: var(--thread-paper);
+  width: fit-content;
+}
+
+.thread-page .thread-ring-head {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.thread-page .thread-ring-head::before,
+.thread-page .thread-ring-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--thread-reed);
+}
+
+.thread-page .thread-ring-img {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--thread-reed-tint);
+}
+
+.thread-page .thread-ring-label {
+  font-size: 19px;
+  font-weight: 750;
+}
+
+/* ---------------------------------------------------------------- captures */
+
+.thread-page .thread-capture {
+  margin: 0 auto;
+  width: 260px;
+  max-width: 100%;
+}
+
+.thread-page .thread-phone {
+  position: relative;
+  padding: 8px;
+  border-radius: 46px;
+  background: #121016;
+  box-shadow:
+    inset 0 0 0 1.5px #3a3446,
+    0 1px 0 rgba(255, 255, 255, 0.5),
+    0 34px 60px -28px rgba(35, 22, 61, 0.55);
+}
+
+.thread-page .thread-phone img,
+.thread-page .thread-phone video {
+  width: 100%;
+  height: auto;
+  border-radius: 38px;
+  background: #000;
+}
+
+.thread-page .thread-phone-light img {
+  background: #f2f2f2;
+}
+
+.thread-page .thread-capture figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--thread-ink-2);
+  text-align: center;
+}
+
+.thread-page .thread-capture-kind {
+  display: block;
+  font-weight: 750;
+  color: var(--thread-ink);
+}
+
+.thread-page .thread-loop-toggle {
+  display: flex;
+  margin: 16px auto 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- chapters */
+
+.thread-page .thread-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'statement' 'before' 'aside' 'after';
+  row-gap: 26px;
+  padding: 64px 0;
+  scroll-margin-top: calc(var(--thread-header-h) + 8px);
+}
+
+.thread-page .thread-chapter + .thread-chapter {
+  border-top: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-statement {
+  grid-area: statement;
+  max-width: 34em;
+}
+
+.thread-page .thread-statement-text {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.thread-page .thread-statement-note {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-chapter-before {
+  grid-area: before;
+}
+
+.thread-page .thread-chapter-after {
+  grid-area: after;
+}
+
+.thread-page .thread-chapter-aside {
+  grid-area: aside;
+  padding: 8px 0;
+}
+
+.thread-page .thread-chapter-iris h3 {
+  --thread-chapter-mark: var(--thread-iris);
+}
+
+.thread-page .thread-chapter-reed h3 {
+  --thread-chapter-mark: var(--thread-reed);
+}
+
+.thread-page .thread-statement h3::before,
+.thread-page .thread-statement h4::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  background: var(--thread-chapter-mark, var(--thread-violet));
+}
+
+.thread-page .thread-imessage h4 {
+  --thread-chapter-mark: var(--thread-iris);
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+/* The dark band: the workout, where the coach is heard, not read. */
+
+.thread-page .thread-band {
+  background: var(--thread-night);
+  color: var(--thread-paper);
+  --thread-ink-2: var(--thread-night-soft);
+  --thread-rule: rgba(248, 243, 234, 0.16);
+}
+
+.thread-page .thread-band .thread-chapter {
+  padding: 72px 0;
+}
+
+.thread-page .thread-band .thread-divider-when,
+.thread-page .thread-band .thread-capture-kind {
+  color: var(--thread-paper);
+}
+
+.thread-page .thread-band .thread-line-iris {
+  --thread-coach-ink: #e2a6ff;
+  --thread-coach-color: #cf6bff;
+}
+
+.thread-page .thread-band .thread-line-reed {
+  --thread-coach-ink: #7ccfff;
+  --thread-coach-color: #39b6ff;
+}
+
+.thread-page .thread-band .thread-avatar {
+  box-shadow: 0 0 0 2px var(--thread-night), 0 0 0 3.5px var(--thread-coach-color);
+  background: var(--thread-night-2);
+}
+
+.thread-page .thread-band .thread-phone {
+  box-shadow: inset 0 0 0 1.5px #4a4260, 0 34px 60px -28px rgba(0, 0, 0, 0.8);
+}
+
+.thread-page .thread-band .thread-chapter-iris h3 {
+  --thread-chapter-mark: #cf6bff;
+}
+
+.thread-page .thread-band .thread-chapter-reed h3 {
+  --thread-chapter-mark: #39b6ff;
+}
+
+/* iMessage, in words, and the channel list close the week. */
+
+.thread-page .thread-imessage {
+  padding-bottom: 88px;
+}
+
+.thread-page .thread-channels {
+  padding-top: 8px;
+}
+
+.thread-page .thread-channels h4 {
+  font-size: 22px;
+}
+
+.thread-page .thread-channel-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.thread-page .thread-channels .thread-statement-note {
+  margin-top: 14px;
+}
+
+.thread-page .thread-channel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--thread-card);
+  border: 1px solid var(--thread-rule);
+  line-height: 1.4;
+}
+
+.thread-page .thread-channel-name {
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.thread-page .thread-channel-who {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-channel-plus {
+  background: var(--thread-iris-tint);
+  border-color: transparent;
+}
+
+.thread-page .thread-channel-plus .thread-channel-who {
+  color: var(--thread-iris-ink);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- product index */
+
+.thread-page .thread-product {
+  padding: 64px 0 56px;
+  background: var(--thread-paper-2);
+}
+
+.thread-page .thread-index {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  border-top: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-index li {
+  border-bottom: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-index a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 12px 34px 12px 0;
+  text-decoration: none;
+  position: relative;
+}
+
+.thread-page .thread-index a::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--thread-ink-2);
+  border-bottom: 2px solid var(--thread-ink-2);
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.thread-page .thread-index-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--thread-violet);
+}
+
+.thread-page .thread-index-headline {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.thread-page .thread-index a:hover .thread-index-headline {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------- coaches */
+
+.thread-page .thread-coaches {
+  padding: 72px 0 64px;
+}
+
+.thread-page .thread-coach-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 32px;
+  display: grid;
+  gap: 20px;
+}
+
+.thread-page .thread-coach {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-areas: 'figure words' 'desc desc';
+  column-gap: 18px;
+  padding: 22px 20px 22px 14px;
+  border-radius: 28px;
+  background: var(--thread-card);
+  border: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-coach-figure {
+  grid-area: figure;
+  width: 92px;
+  height: auto;
+  align-self: start;
+}
+
+.thread-page .thread-coach-words {
+  grid-area: words;
+  align-self: center;
+}
+
+.thread-page .thread-coach h3 {
+  font-size: 30px;
+}
+
+.thread-page .thread-coach-iris h3 {
+  color: var(--thread-iris-ink);
+}
+
+.thread-page .thread-coach-reed h3 {
+  color: var(--thread-reed-ink);
+}
+
+.thread-page .thread-coach-tagline {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.thread-page .thread-coach-quote {
+  margin-top: 14px;
+}
+
+.thread-page .thread-coach-quote p {
+  padding: 10px 14px 11px;
+  border-radius: 6px 20px 20px 20px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.thread-page .thread-coach-iris .thread-coach-quote p {
+  background: var(--thread-iris-tint);
+}
+
+.thread-page .thread-coach-reed .thread-coach-quote p {
+  background: var(--thread-reed-tint);
+}
+
+.thread-page .thread-coach-description {
+  grid-area: desc;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--thread-rule);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-coaches-small {
+  margin-top: 20px;
+  max-width: 40em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--thread-ink-2);
+}
+
+/* ---------------------------------------------------------------- the week */
+
+.thread-page .thread-week {
+  padding-top: 72px;
+  border-top: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-week-note {
+  margin-top: 16px;
+  max-width: 34em;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(35, 22, 61, 0.3);
+}
+
+/* ---------------------------------------------------------------- pricing */
+
+.thread-page .thread-pricing {
+  padding: 24px 0 72px;
+}
+
+.thread-page .thread-free {
+  padding: 36px 24px 32px;
+  border-radius: 32px;
+  background: var(--thread-violet);
+  color: #fff;
+}
+
+.thread-page .thread-free h2 {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.thread-page .thread-free-terms {
+  margin-top: 14px;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 750;
+}
+
+.thread-page .thread-free-details {
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.thread-page .thread-free-details li {
+  padding-left: 22px;
+  position: relative;
+}
+
+.thread-page .thread-free-details li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.thread-page .thread-free-after {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 16px;
+}
+
+.thread-page .thread-plans-title {
+  margin-top: 56px;
+}
+
+.thread-page .thread-plans-row {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.thread-page .thread-plans {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.thread-page .thread-includes-card {
+  padding: 24px 22px;
+  border-radius: 26px;
+  background: var(--thread-iris-tint);
+}
+
+.thread-page .thread-plan {
+  padding: 24px 22px;
+  border-radius: 26px;
+  background: var(--thread-card);
+  border: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-plan h4 {
+  font-size: 19px;
+}
+
+.thread-page .thread-plan-rate {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--thread-violet);
+}
+
+.thread-page .thread-plan-price {
+  margin-top: 14px;
+  line-height: 1;
+}
+
+.thread-page .thread-plan-amount {
+  font-size: 48px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums;
+}
+
+.thread-page .thread-plan-unit {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.thread-page .thread-plan-approx {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.thread-page .thread-plan-billing,
+.thread-page .thread-plan-standard {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-plan-billing {
+  margin-top: 12px;
+}
+
+.thread-page .thread-plan-note {
+  margin-top: 16px;
+  max-width: 40em;
+  font-size: 15px;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-includes-title {
+  font-size: 19px;
+}
+
+.thread-page .thread-includes {
+  list-style: none;
+  padding: 0;
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+  max-width: 40em;
+}
+
+.thread-page .thread-includes li {
+  position: relative;
+  padding-left: 30px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.thread-page .thread-includes li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.3em;
+  width: 7px;
+  height: 13px;
+  border-right: 2.5px solid var(--thread-violet);
+  border-bottom: 2.5px solid var(--thread-violet);
+  transform: rotate(45deg);
+}
+
+.thread-page .thread-fine {
+  margin-top: 24px;
+  max-width: 42em;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--thread-ink-2);
+}
+
+/* ---------------------------------------------------------------- requirements */
+
+.thread-page .thread-needs {
+  padding: 56px 0;
+  background: var(--thread-paper-2);
+}
+
+.thread-page .thread-needs h2 {
+  font-size: 30px;
+}
+
+.thread-page .thread-needs-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.thread-page .thread-needs-list li {
+  padding-left: 22px;
+  position: relative;
+}
+
+.thread-page .thread-needs-list li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--thread-violet);
+}
+
+.thread-page .thread-needs .thread-fine {
+  margin-top: 14px;
+}
+
+/* ---------------------------------------------------------------- FAQ */
+
+.thread-page .thread-faq {
+  padding: 72px 0 56px;
+}
+
+.thread-page .thread-faq-group {
+  margin-top: 40px;
+  max-width: 760px;
+}
+
+.thread-page .thread-faq-group h3 {
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  font-weight: 800;
+  color: var(--thread-violet);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--thread-ink);
+}
+
+.thread-page .thread-faq-item {
+  border-bottom: 1px solid var(--thread-rule);
+}
+
+.thread-page .thread-faq-item summary {
+  position: relative;
+  display: block;
+  min-height: 44px;
+  padding: 16px 40px 16px 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+}
+
+.thread-page .thread-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.thread-page .thread-faq-item summary::before,
+.thread-page .thread-faq-item summary::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 26px;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--thread-ink);
+  transition: transform 0.2s ease;
+}
+
+.thread-page .thread-faq-item summary::after {
+  transform: rotate(90deg);
+}
+
+.thread-page .thread-faq-item[open] summary::after {
+  transform: rotate(0deg);
+}
+
+.thread-page .thread-faq-answer {
+  padding: 0 0 20px;
+  max-width: 40em;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--thread-ink-2);
+}
+
+.thread-page .thread-faq-answer p + p {
+  margin-top: 10px;
+}
+
+.thread-page .thread-faq-answer a,
+.thread-page .thread-faq-contact a {
+  color: var(--thread-violet);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.thread-page .thread-faq-contact {
+  margin-top: 36px;
+  font-size: 17px;
+}
+
+.thread-page .thread-faq-contact a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+/* ---------------------------------------------------------------- closing */
+
+.thread-page .thread-closing {
+  padding: 64px 0 88px;
+  text-align: center;
+}
+
+.thread-page .thread-closing-heads {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.thread-page .thread-closing-head {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--thread-iris-tint);
+  box-shadow: 0 0 0 4px var(--thread-paper);
+}
+
+.thread-page .thread-closing-head + .thread-closing-head {
+  margin-left: -14px;
+  background: var(--thread-reed-tint);
+}
+
+.thread-page .thread-closing h2 {
+  font-size: 40px;
+  max-width: 12em;
+  margin: 0 auto;
+}
+
+.thread-page .thread-ask-center {
+  align-items: center;
+  margin-top: 28px;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.thread-page .thread-footer {
+  background: var(--thread-night);
+  color: var(--thread-paper);
+  padding: 48px 0 56px;
+  font-size: 16px;
+}
+
+.thread-page .thread-footer-inner {
+  display: grid;
+  gap: 28px;
+}
+
+.thread-page .thread-footer .thread-wordmark {
+  color: var(--thread-paper);
+  min-height: 0;
+}
+
+.thread-page .thread-footer-brand p + p {
+  margin-top: 6px;
+  color: var(--thread-night-soft);
+}
+
+.thread-page .thread-footer ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+.thread-page .thread-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 3px;
+}
+
+.thread-page .thread-footer-heading {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--thread-night-soft);
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes thread-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes thread-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The hero's three messages arrive once, in order, on load. */
+  .thread-page .thread-hero-exchange .thread-line {
+    animation: thread-arrive 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: 0.35s;
+  }
+
+  .thread-page .thread-hero-exchange .thread-line:nth-child(2) {
+    animation-delay: 1.15s;
+  }
+
+  .thread-page .thread-hero-exchange .thread-line:nth-child(3) {
+    animation-delay: 1.95s;
+  }
+
+  .thread-page .thread-ring-head::before {
+    animation: thread-ring 1.8s ease-out infinite;
+  }
+
+  .thread-page .thread-ring-head::after {
+    animation: thread-ring 1.8s ease-out 0.6s infinite;
+  }
+
+  /* In the week, each line settles in as it scrolls into view. Tied to the
+     scroll position, not to an observer, so a line on screen is always shown. */
+  @supports (animation-timeline: view()) {
+    .thread-page .thread-week .thread-line {
+      animation: thread-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- tablet and up */
+
+@media (min-width: 760px) {
+  .thread-page .thread-wrap,
+  .thread-page .thread-header-inner,
+  .thread-page .thread-hero {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .thread-page .thread-nav {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .thread-page .thread-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .thread-page .thread-nav a:hover {
+    background: rgba(35, 22, 61, 0.06);
+  }
+
+  .thread-page .thread-coach-list,
+  .thread-page .thread-plans {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .thread-page .thread-channel-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .thread-page .thread-index {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+    border-top: 0;
+  }
+
+  .thread-page .thread-index li:nth-child(-n + 2) {
+    border-top: 1px solid var(--thread-rule);
+  }
+
+  .thread-page .thread-footer-inner {
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  }
+
+  .thread-page .thread-footer ul {
+    flex-direction: column;
+  }
+
+  .thread-page .thread-footer a {
+    min-height: 36px;
+  }
+}
+
+/* ---------------------------------------------------------------- wide */
+
+@media (min-width: 960px) {
+  .thread-page {
+    font-size: 19px;
+  }
+
+  .thread-page h2 {
+    font-size: 54px;
+  }
+
+  .thread-page h3 {
+    font-size: 36px;
+  }
+
+  .thread-page .thread-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 72px;
+    align-items: center;
+    padding-top: 72px;
+    padding-bottom: 96px;
+  }
+
+  .thread-page .thread-hero h1 {
+    font-size: clamp(72px, 7.4vw, 108px);
+  }
+
+  .thread-page .thread-lead {
+    font-size: 22px;
+  }
+
+  .thread-page .thread-hero-thread {
+    margin-top: 0;
+    padding: 28px 28px 22px;
+    border: 0;
+    border-radius: 32px;
+    background: var(--thread-card);
+    box-shadow: 0 1px 0 var(--thread-rule), 0 40px 80px -48px rgba(35, 22, 61, 0.45);
+  }
+
+  .thread-page .thread-chapter {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-areas:
+      'statement aside'
+      'before aside'
+      'after aside';
+    grid-template-rows: auto auto 1fr;
+    column-gap: 96px;
+    row-gap: 30px;
+    padding: 96px 0;
+  }
+
+  .thread-page .thread-chapter-solo {
+    grid-template-columns: minmax(0, 640px);
+    grid-template-areas: 'statement' 'before' 'after';
+  }
+
+  .thread-page .thread-chapter-aside {
+    position: sticky;
+    top: calc(var(--thread-header-h) + 32px);
+    align-self: start;
+    padding: 0;
+  }
+
+  .thread-page .thread-capture {
+    width: 300px;
+  }
+
+  .thread-page .thread-band .thread-chapter {
+    padding: 104px 0;
+  }
+
+  .thread-page .thread-said {
+    font-size: 27px;
+  }
+
+  .thread-page .thread-product {
+    padding: 96px 0 88px;
+  }
+
+  .thread-page .thread-index {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .thread-page .thread-index li:nth-child(-n + 3) {
+    border-top: 1px solid var(--thread-rule);
+  }
+
+  .thread-page .thread-coaches {
+    padding: 104px 0 96px;
+  }
+
+  .thread-page .thread-coach {
+    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-areas: 'figure words' 'figure desc';
+    grid-template-rows: auto 1fr;
+    padding: 32px 32px 32px 20px;
+  }
+
+  .thread-page .thread-coach-figure {
+    width: 150px;
+  }
+
+  .thread-page .thread-coach-words {
+    align-self: start;
+  }
+
+  .thread-page .thread-week {
+    padding-top: 104px;
+  }
+
+  .thread-page .thread-imessage {
+    padding-top: 24px;
+  }
+
+  /* Beside the iMessage statement, the channel list takes the capture column. */
+  .thread-page .thread-imessage .thread-channels {
+    position: static;
+    padding-top: 0;
+  }
+
+  .thread-page .thread-imessage .thread-channel-list {
+    grid-template-columns: 1fr;
+  }
+
+  .thread-page .thread-free {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 64px;
+    padding: 56px 56px 48px;
+  }
+
+  .thread-page .thread-free h2 {
+    font-size: 64px;
+  }
+
+  .thread-page .thread-free-details {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+
+  .thread-page .thread-free-after {
+    grid-column: 1 / -1;
+  }
+
+  .thread-page .thread-plans-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .thread-page .thread-closing h2 {
+    font-size: 64px;
+  }
+
+  .thread-page .thread-faq-group h3 {
+    font-size: 16px;
+  }
+}

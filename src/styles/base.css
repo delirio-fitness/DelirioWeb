@@ -1,0 +1,22 @@
+/*
+ * The page-level baseline every page sits on, landing designs and legal pages
+ * alike. It is all that survives of the old landing page's design3.css: the
+ * three designs in src/variants were built against exactly these rules, on top
+ * of the Tailwind preflight in src/index.css.
+ *
+ * Nothing else belongs here. A design styles itself under its own root class,
+ * and the legal pages under `.legal-page` (src/styles/legal.css).
+ */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}

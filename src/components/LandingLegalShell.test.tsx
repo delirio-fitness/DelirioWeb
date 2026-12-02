@@ -1,10 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { axe, toHaveNoViolations } from 'jest-axe';
 import type { ComponentType } from 'react';
 import DataDeletion from './DataDeletion';
 import PrivacyPolicy from './PrivacyPolicy';
 import Support from './Support';
 import TermsServices from './TermsServices';
+
+expect.extend(toHaveNoViolations);
 
 const pages: [string, ComponentType][] = [
   ['/privacy-policy', PrivacyPolicy],
@@ -22,18 +25,56 @@ describe.each(pages)('legal page %s', (path, Page) => {
     );
   }
 
-  /**
-   * The header's own skip link points at `/#main-content` (the landing page)
-   * and legal.css hides it here, so the first one in the document must be the
-   * shell's, and it must stay on this page.
-   */
+  /** One skip link, first in the tab order, and it stays on this page. */
   it('skips to its own main content', () => {
     const { container } = renderPage();
-    const skip = screen.getAllByRole('link', { name: /skip to main content/i })[0];
+    const skip = screen.getByRole('link', { name: /skip to main content/i });
     expect(skip).toHaveAttribute('href', '#main-content');
     expect(skip).toHaveClass('legal-skip');
     expect(container.querySelector('a[href]')).toBe(skip);
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+  });
+
+  /**
+   * The frame is the shell's own: it must not depend on any landing design,
+   * whichever is the default.
+   */
+  it('frames the page with its own header and footer, borrowing no landing design', () => {
+    const { container } = renderPage();
+    expect(container.querySelector('[class*="d3-"], [class*="sticker-"], [class*="screen-"], [class*="thread-"]')).toBeNull();
+
+    const header = container.querySelector('header.legal-header');
+    expect(header).not.toBeNull();
+    expect(header!.querySelector('a[href="/"]')).toHaveAccessibleName('Delirio home');
+
+    const footer = screen.getByRole('contentinfo');
+    for (const name of ['Home', 'Support', 'Privacy', 'Terms', 'Data deletion']) {
+      expect(within(footer).getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(within(footer).getByRole('link', { name: 'contact@delirio.fit' })).toHaveAttribute('href', 'mailto:contact@delirio.fit');
+    expect(within(footer).getByRole('img', { name: 'Delirio' })).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { current: 'page' })).toHaveAttribute('href', path);
+  });
+
+  /**
+   * The privacy policy says the website records "that a download link was
+   * chosen", so these pages keep exactly one, and it goes through AppStoreLink
+   * (which is what sets data-cta and reports the click).
+   */
+  it('offers one download link, through AppStoreLink', () => {
+    const { container } = renderPage();
+    const store = container.querySelectorAll('a[href^="/app"]');
+    expect(store).toHaveLength(1);
+    expect(store[0]).toHaveAttribute('href', '/app');
+    expect(store[0]).toHaveAttribute('data-cta', 'store');
+    expect(store[0]).toHaveAttribute('target', '_blank');
+    expect(container.querySelectorAll('[data-cta]')).toHaveLength(1);
+    expect(store[0].closest('header')).not.toBeNull();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = renderPage();
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('has one h1 and every in-page link has a target', () => {

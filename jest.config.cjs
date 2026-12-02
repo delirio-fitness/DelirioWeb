@@ -1,7 +1,9 @@
 module.exports = {
   clearMocks: true,
   collectCoverageFrom: [
-    'src/components/landing/**/*.{ts,tsx}',
+    'src/components/**/*.{ts,tsx}',
+    'src/landing/**/*.{ts,tsx}',
+    'src/variants/**/*.{ts,tsx}',
     'src/hooks/**/*.{ts,tsx}',
     '!src/**/*.d.ts',
   ],
@@ -13,7 +15,7 @@ module.exports = {
     // reaches it as `.../config/runtime`.
     '^(?:.*\\/config|\\.)\\/runtime$': '<rootDir>/src/test/runtimeMock.cjs',
     '\\.(css|less|scss|sass)$': '<rootDir>/src/test/styleMock.cjs',
-    '\\.(png|jpe?g|gif|webp|svg|mp4|m4v)$': '<rootDir>/src/test/fileMock.cjs',
+    '\\.(png|jpe?g|gif|webp|avif|svg|mp4|m4v|webm|woff2?)$': '<rootDir>/src/test/fileMock.cjs',
   },
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testEnvironment: 'jsdom',

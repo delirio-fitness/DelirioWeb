@@ -1,5 +1,9 @@
-import irisAvatar from '../images/emojis/Iris/Iris_idle_return.png';
-import reedAvatar from '../images/emojis/Reed/Reed_idle_return.png';
+import { irisHeadNeutral, reedHeadNeutral } from '../assets/kit';
+
+// Through the kit's manifest, not by file name: the manifest is what records each
+// file's size and description, and what `build_kit.py` regenerates.
+const irisAvatar = irisHeadNeutral.lg.src;
+const reedAvatar = reedHeadNeutral.lg.src;
 
 /**
  * Reed and Iris, characterised the way the app characterises them (the coach
@@ -20,7 +24,7 @@ export interface Coach {
   description: string;
   /** What the coach says in their own voice on the picker. */
   quote: string;
-  /** Square, transparent-background character art. */
+  /** Square, transparent-background character art: the coach's neutral head from the asset kit, 640 px. */
   avatar: string;
   /** Alt text for `avatar`. */
   avatarAlt: string;
