@@ -44,7 +44,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * The six-second silent loop of a coached set. Until it is on screen (and
+ * The silent loop of a coached set (one 9.7 s rep cycle). Until it is on screen (and
  * always with reduced motion) it is its first frame as a still image, so the
  * page never waits on it; on screen it plays, off screen it pauses, and a
  * visible control plays or pauses it at any time.

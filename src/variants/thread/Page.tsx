@@ -24,9 +24,10 @@ import {
   type CoachId,
 } from '../../content';
 import {
-  captureCallReed,
+  captureChatIrisMissed,
   captureExerciseHistoryIris,
   captureProgramFullBodyIris,
+  captureWorkoutCallVoiceLogReed,
   captureWorkoutSetReedCamera,
   irisThumbsUp,
   reedArmsFolded,
@@ -305,11 +306,21 @@ function Week() {
         </Chapter>
       </div>
 
-      {/* Monday and Tuesday's workouts: the coach heard, not read. */}
+      {/* Monday and Tuesday's workouts: the coach heard, not read. Tuesday's set is
+          logged before the camera chapter, because the in-call chat capture beside
+          the logging chapter shows the call from its first line to the read-back. */}
       <div className="thread-band">
         <div className="thread-wrap">
           <Chapter capability="voice" anchor={chapters.voice.anchor} coach="iris" aside={<Loop caption={chapters.voice.captureCaption} />}>
             <ChapterThread exchange={chapters.voice.exchange} />
+          </Chapter>
+          <Chapter
+            capability="logging"
+            anchor={chapters.logging.anchor}
+            coach="reed"
+            aside={<Capture capture={captureWorkoutCallVoiceLogReed} caption={chapters.logging.captureCaption} />}
+          >
+            <ChapterThread exchange={chapters.logging.exchange} />
           </Chapter>
           <Chapter
             capability="form"
@@ -319,13 +330,18 @@ function Week() {
           >
             <ChapterThread exchange={chapters.form.exchange} />
           </Chapter>
-          <Chapter capability="logging" anchor={chapters.logging.anchor} coach="reed">
-            <ChapterThread exchange={chapters.logging.exchange} />
-          </Chapter>
         </div>
       </div>
 
       <div className="thread-wrap">
+        <Chapter
+          anchor={chapters.missed.anchor}
+          coach="iris"
+          aside={<Capture capture={captureChatIrisMissed} caption={chapters.missed.captureCaption} />}
+        >
+          <ChapterThread exchange={chapters.missed.exchange} />
+        </Chapter>
+
         <Chapter
           capability="tracking"
           anchor={chapters.tracking.anchor}
@@ -335,16 +351,8 @@ function Week() {
           <ChapterThread exchange={chapters.tracking.exchange} mood="happy" />
         </Chapter>
 
-        <Chapter anchor={chapters.missed.anchor} coach="reed">
-          <ChapterThread exchange={chapters.missed.exchange} />
-        </Chapter>
-
-        <Chapter
-          capability="contact"
-          anchor={chapters.contact.anchor}
-          coach="reed"
-          aside={<Capture capture={captureCallReed} caption={chapters.contact.callCaption} />}
-        >
+        {/* No capture: the only call capture asks about a pull day, which this week's plan does not have. */}
+        <Chapter capability="contact" anchor={chapters.contact.anchor} coach="reed">
           <ChapterThread exchange={chapters.contact.call} />
         </Chapter>
 
