@@ -127,8 +127,28 @@ function useHeroCtaFraction(ask: RefObject<HTMLDivElement>): number {
   return fraction;
 }
 
-function Header({ heroCtaFraction }: { heroCtaFraction: number }) {
-  const pastHeroCta = usePastHeroCta(heroCtaFraction);
+/**
+ * Whether the closing section's download button is on screen below the header.
+ * While it is, the header's button steps back, so the page still asks once.
+ * Without IntersectionObserver this stays false and the header keeps its button.
+ */
+function useOnScreen(target: RefObject<HTMLElement>): boolean {
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    const element = target.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), {
+      rootMargin: '-64px 0px 0px 0px',
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [target]);
+  return onScreen;
+}
+
+function Header({ heroCtaFraction, closingAsk }: { heroCtaFraction: number; closingAsk: RefObject<HTMLDivElement> }) {
+  const closingOnScreen = useOnScreen(closingAsk);
+  const pastHeroCta = usePastHeroCta(heroCtaFraction) && !closingOnScreen;
   return (
     <header className="thread-header">
       <div className="thread-header-inner">
@@ -458,7 +478,7 @@ function Faq() {
   );
 }
 
-function Closing() {
+function Closing({ ask }: { ask: RefObject<HTMLDivElement> }) {
   return (
     <section className="thread-section thread-closing" aria-labelledby="thread-closing-title">
       <div className="thread-wrap">
@@ -467,7 +487,7 @@ function Closing() {
           <Head coach="reed" mood="happy" size={88} className="thread-closing-head" />
         </div>
         <h2 id="thread-closing-title">{positioning.headlines.readyWhenYouAre}</h2>
-        <div className="thread-ask thread-ask-center">
+        <div className="thread-ask thread-ask-center" ref={ask}>
           <AppStoreLink className="thread-button thread-button-big">{calls.download}</AppStoreLink>
           <p className="thread-ask-terms">
             <strong>{freeWeek.headline}</strong> {freeWeek.terms} {requirements.summary}
@@ -523,10 +543,11 @@ function Footer() {
 export default function ThreadPage() {
   const heroAsk = useRef<HTMLDivElement>(null);
   const heroCtaFraction = useHeroCtaFraction(heroAsk);
+  const closingAsk = useRef<HTMLDivElement>(null);
   return (
     <div className="thread-page">
       <a className="thread-skip" href="#main-content">{calls.skipToContent}</a>
-      <Header heroCtaFraction={heroCtaFraction} />
+      <Header heroCtaFraction={heroCtaFraction} closingAsk={closingAsk} />
       <main id="main-content">
         <Hero ask={heroAsk} />
         <Product />
@@ -535,7 +556,7 @@ export default function ThreadPage() {
         <Pricing />
         <Requirements />
         <Faq />
-        <Closing />
+        <Closing ask={closingAsk} />
       </main>
       <Footer />
     </div>
