@@ -1,5 +1,9 @@
-import irisAvatar from '../assets/kit/heads/iris-head-neutral-640.webp';
-import reedAvatar from '../assets/kit/heads/reed-head-neutral-640.webp';
+import { irisHeadNeutral, reedHeadNeutral } from '../assets/kit';
+
+// Through the kit's manifest, not by file name: the manifest is what records each
+// file's size and description, and what `build_kit.py` regenerates.
+const irisAvatar = irisHeadNeutral.lg.src;
+const reedAvatar = reedHeadNeutral.lg.src;
 
 /**
  * Reed and Iris, characterised the way the app characterises them (the coach

@@ -243,7 +243,7 @@ export function LoopPhone({
         preload="none"
         width={loop.width}
         height={loop.height}
-        poster={loaded ? loop.poster.src : undefined}
+        poster={loop.poster.src}
         aria-label={loop.alt}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}

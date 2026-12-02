@@ -44,6 +44,8 @@ export const labels = {
   home: 'Delirio home',
   /** Under a capture whose camera tile holds the preview's fixture photo. */
   sampleCamera: 'In the app screen shown here, the camera view is a sample image.',
+  /** Under every beat that carries a speech bubble: the lines in them are written, not quoted. */
+  exampleBubble: 'Speech bubbles show example lines, written for this page.',
   /** Subheading in the pricing section above requirements. */
   whatYouNeed: 'What you need',
   /** Copyright line in the footer, after the year and the brand name. */

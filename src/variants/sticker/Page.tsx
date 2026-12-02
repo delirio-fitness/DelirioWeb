@@ -82,7 +82,8 @@ function Beat({
         <div className="sticker-beat-text">
           <p>{capability.description}</p>
           {'condition' in capability && capability.condition && <p className="sticker-fine">{capability.condition}</p>}
-          {note && <p className="sticker-fine">{note}</p>}
+          {/* Every beat's stage carries a scripted speech bubble, so every beat says so. */}
+          <p className="sticker-fine">{[note, labels.exampleBubble].filter(Boolean).join(' ')}</p>
         </div>
       </div>
       {wave}
