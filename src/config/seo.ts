@@ -8,14 +8,14 @@ export type SeoDefinition = {
 };
 
 const SITE_URL = 'https://delirio.fit';
-const DEFAULT_IMAGE_PATH = '/logo.png';
+const DEFAULT_IMAGE_PATH = '/og-image.png';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Delirio',
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: `${SITE_URL}/icon-512.png`,
 };
 
 const softwareApplicationSchema = {
