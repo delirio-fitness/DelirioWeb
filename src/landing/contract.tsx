@@ -420,16 +420,17 @@ export function describeLandingContract(id: LandingVariant, Page: ComponentType)
       expect(tags).toEqual([]);
     });
 
-    rule('images', 'gives every image alt text or marks it decorative, and sets src after srcSet, sizes and loading', async () => {
+    rule('images', 'gives every image alt text or marks it decorative, and sets loading, sizes, srcSet and src in that order', async () => {
       const { container } = await renderPage();
       const problems: string[] = [];
       for (const image of container.querySelectorAll('img')) {
         if (!image.hasAttribute('alt')) problems.push(`img without alt: ${image.getAttribute('src')}`);
-        // React sets attributes in the order they are written, and Safari starts downloading at `src`: with
-        // `srcSet`, `sizes` or `loading` after it, it fetches a second size, or art many screens down.
-        const names = image.getAttributeNames();
-        const late = ['srcset', 'sizes', 'loading'].filter((name) => names.indexOf(name) > names.indexOf('src'));
-        if (late.length > 0) problems.push(`img sets ${late.join(', ')} after src: ${image.getAttribute('src')}`);
+        // React sets attributes in the order they are written, and Safari starts downloading at the first
+        // `srcset` or `src` it sees. Written any other way round, it fetches a second size, and art that
+        // is many screens down.
+        const names = image.getAttributeNames().filter((name) => ['loading', 'sizes', 'srcset', 'src'].includes(name));
+        const wanted = ['loading', 'sizes', 'srcset', 'src'].filter((name) => names.includes(name));
+        if (names.join() !== wanted.join()) problems.push(`img sets ${names.join(', ')}; write ${wanted.join(', ')}: ${image.getAttribute('src')}`);
       }
       for (const svg of container.querySelectorAll('svg')) {
         if (svg.closest('[aria-hidden="true"]')) continue;

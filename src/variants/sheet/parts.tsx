@@ -50,15 +50,15 @@ function Art({ art, alt, sizes, className, style }: { art: StickerArt; alt: stri
     <img
       className={className}
       style={style}
-      srcSet={srcSet(sticker)}
-      sizes={sizes}
       width={sticker.lg.width}
       height={sticker.lg.height}
       alt={alt}
-      loading="lazy"
-      src={sticker.sm.src}
       decoding="async"
       draggable={false}
+      loading="lazy"
+      sizes={sizes}
+      srcSet={srcSet(sticker)}
+      src={sticker.sm.src}
     />
   );
 }
@@ -108,7 +108,7 @@ export function Phone({ spot, screen, eager, sizes, ledge, ledgeSizes = sizes, c
   const leans = ledge && ledges[ledge].art.framing === 'ledge-lean';
   const outline = (
     <span className="sheet-phone-back">
-      <img srcSet={srcSet({ sm, lg })} sizes={sizes} width={lg.width} height={lg.height} style={BEZEL_BOX} alt="" loading={eager ? 'eager' : 'lazy'} src={sm.src} decoding="async" draggable={false} />
+      <img width={lg.width} height={lg.height} style={BEZEL_BOX} alt="" decoding="async" draggable={false} loading={eager ? 'eager' : 'lazy'} sizes={sizes} srcSet={srcSet({ sm, lg })} src={sm.src} />
     </span>
   );
   return (
@@ -188,7 +188,7 @@ export function Badge({ coach }: { coach: CoachId }) {
       <div className="sheet-face">
         <Sticker spot={`face-${coach}`} corner={0.853} backing={<span className="sheet-disc" />}>
           <span className="sheet-disc" />
-          <img className="sheet-head" width={head.lg.width} height={head.lg.height} alt={face.still.alt} loading="lazy" src={head.lg.src} decoding="async" draggable={false} />
+          <img className="sheet-head" width={head.lg.width} height={head.lg.height} alt={face.still.alt} decoding="async" draggable={false} loading="lazy" src={head.lg.src} />
         </Sticker>
         <Lettering as="h3" className="sheet-name" tone="yellow">{name}</Lettering>
       </div>
@@ -222,7 +222,7 @@ export function Call() {
   return (
     <Sticker spot="call" backing={<span className="sheet-call-back" />}>
       <div className="sheet-call" data-call={state}>
-        <img width={head.sm.width} height={head.sm.height} alt="" loading="lazy" src={head.sm.src} decoding="async" draggable={false} />
+        <img width={head.sm.width} height={head.sm.height} alt="" decoding="async" draggable={false} loading="lazy" src={head.sm.src} />
         <p>
           {answered ? labels.onCall : labels.calling}
           {answered && <span className="sheet-timer"> {`0:${String(seconds).padStart(2, '0')}`}</span>}

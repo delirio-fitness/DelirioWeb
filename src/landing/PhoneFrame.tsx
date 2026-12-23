@@ -93,7 +93,7 @@ export function PhoneFrame({
   if (isLoop(screen)) {
     content = (
       <>
-        <img width={screen.width} height={screen.height} style={FILL_STYLE} alt={alt ?? screen.alt} loading={loading} src={screen.poster.src} decoding="async" />
+        <img width={screen.width} height={screen.height} style={FILL_STYLE} alt={alt ?? screen.alt} decoding="async" loading={loading} src={screen.poster.src} />
         {/* Sources arrive only near the viewport; until a frame is decoded the poster shows through. Hidden
             until then, or a browser with scripting off draws its own dark controls over the poster. */}
         <video ref={video} style={loaded ? FILL_STYLE : HIDDEN_STYLE} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} onPlay={onPlay} onPause={onPause}>
@@ -105,15 +105,15 @@ export function PhoneFrame({
   } else if (isCapture(screen)) {
     content = (
       <img
-        srcSet={srcSet(screen)}
-        sizes={sizes}
         width={screen.lg.width}
         height={screen.lg.height}
         style={FILL_STYLE}
         alt={alt ?? screen.alt}
-        loading={loading}
-        src={screen.lg.src}
         decoding="async"
+        loading={loading}
+        sizes={sizes}
+        srcSet={srcSet(screen)}
+        src={screen.lg.src}
         {...(eager ? { fetchpriority: 'high' } : {})}
       />
     );
@@ -127,15 +127,15 @@ export function PhoneFrame({
       <div className="phone-frame-screen" style={SCREEN_STYLE}>{content}</div>
       <img
         className="phone-frame-bezel"
-        srcSet={srcSet(bezel)}
-        sizes={sizes}
         width={bezel.lg.width}
         height={bezel.lg.height}
         style={sticker ? STICKER_STYLE : BEZEL_STYLE}
         alt=""
-        loading={loading}
-        src={bezel.lg.src}
         decoding="async"
+        loading={loading}
+        sizes={sizes}
+        srcSet={srcSet(bezel)}
+        src={bezel.lg.src}
       />
       {isLoop(screen) && (
         <button type="button" className="phone-frame-toggle" onClick={toggle} aria-label={playing ? pauseLabel : playLabel}>
