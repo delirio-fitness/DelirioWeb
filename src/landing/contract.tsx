@@ -362,14 +362,18 @@ export function describeLandingContract(id: LandingVariant, Page: ComponentType)
       await waitFor(expectHidden);
     });
 
-    rule('coaches-ask-nothing', 'introduces the coaches without a button or a link', async () => {
+    rule('coaches-ask-nothing', 'introduces the coaches with no link and no control but the voice buttons', async () => {
       await renderPage();
       const anchor = document.getElementById('coaches');
       expect(anchor).not.toBeNull();
       // An empty marker element (`<span id="coaches">`) stands for its section.
       const region = anchor && (anchor.children.length === 0 && !normalise(anchor.textContent) ? anchor.closest('section') : anchor);
       expect(region).not.toBeNull();
-      expect(region?.querySelectorAll('a[href], button, [role="button"], [role="link"], summary, [tabindex]:not([tabindex="-1"])')).toHaveLength(0);
+      // Hearing a coach is the one thing to do here (decided 2026-12-22). `VoiceButton`
+      // plays a recorded line; it starts no session and selects nothing.
+      const controls = Array.from(region?.querySelectorAll('a[href], button, [role="button"], [role="link"], summary, [tabindex]:not([tabindex="-1"])') ?? [])
+        .filter((element) => !element.matches('button[data-voice-state]'));
+      expect(controls).toEqual([]);
     });
 
     rule('prices', 'shows both founding and both standard prices, and no dollar figure not derived from config/product', async () => {

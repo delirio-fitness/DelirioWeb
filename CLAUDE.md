@@ -193,8 +193,9 @@ was chosen" depends on it going through `AppStoreLink`.
 The site does not run the product: no coach to pick, no voice or text session, nothing that connects to
 a coaching backend. An earlier in-browser demo did not work reliably and was deleted.
 
-Each design's `#coaches` introduces Reed and Iris and **contains no button and no link** (the
-contract's `coaches-ask-nothing`). Adding an interactive element there is a decision, not a tidy-up.
+Each design's `#coaches` introduces Reed and Iris and **contains no link, and no button but `VoiceButton`**
+(the contract's `coaches-ask-nothing`), which plays a coach's recorded line from the app and starts
+nothing. Adding any other interactive element there is a decision, not a tidy-up.
 
 ## Legal pages
 
