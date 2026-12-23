@@ -10,6 +10,8 @@ const MOUSE_SLACK = 4;
 const TOUCH_SLACK = 8;
 /** How far a throw carries: this many milliseconds at the speed it left the hand. */
 const CARRY_MS = 220;
+/** The length of the `translate` transition in sheet.css. */
+const FLIGHT_MS = 420;
 
 /** Page coordinates, so scrolling mid-drag changes nothing. */
 const boxOf = (element: Element): Box => {
@@ -24,8 +26,26 @@ const offsetOf = (sticker: HTMLElement): Offset => {
   return { x, y };
 };
 
-/** The part of a sticker that covers things: a figure's silhouette is much narrower than its file. */
-const bodyOf = (sticker: HTMLElement) => sticker.querySelector('.sheet-grip') ?? sticker.querySelector('.sheet-lift') ?? sticker;
+/** What a sticker covers, with the coach on its edge: its `[data-grab]` parts, since art is narrower than its file. */
+const bodyOf = (sticker: HTMLElement): Box => {
+  const parts = Array.from(sticker.querySelectorAll('[data-grab]'), boxOf);
+  return {
+    left: Math.min(...parts.map((part) => part.left)),
+    top: Math.min(...parts.map((part) => part.top)),
+    right: Math.max(...parts.map((part) => part.right)),
+    bottom: Math.max(...parts.map((part) => part.bottom)),
+  };
+};
+
+/** Ends entrances and other stickers' flights at once, so what is measured next is where things will be. */
+const settle = (root: HTMLElement, held?: HTMLElement) => {
+  for (const animation of root.getAnimations?.({ subtree: true }) ?? []) {
+    const { target } = (animation.effect ?? {}) as KeyframeEffect;
+    const entrance = 'animationName' in animation && animation.animationName === 'sheet-slap';
+    const flight = 'transitionProperty' in animation && target?.classList.contains('sheet-lift');
+    if (entrance || (held && flight && !held.contains(target))) animation.finish();
+  }
+};
 
 const stillness = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -71,16 +91,17 @@ export function useStickers(page: RefObject<HTMLElement>): void {
       if (offset.x === 0 && offset.y === 0) {
         offsets.delete(sticker);
         sticker.removeAttribute('data-moved');
+        // Back under whatever was laid over it, once it has flown home.
+        window.setTimeout(() => {
+          if (!offsets.has(sticker) && hold?.sticker !== sticker) sticker.style.removeProperty('--stack');
+        }, FLIGHT_MS);
       } else {
         offsets.set(sticker, offset);
         sticker.setAttribute('data-moved', '');
       }
     };
     const tidy = () => {
-      for (const sticker of Array.from(offsets.keys())) {
-        rest(sticker, HOME);
-        sticker.style.removeProperty('--stack');
-      }
+      for (const sticker of Array.from(offsets.keys())) rest(sticker, HOME);
     };
 
     const letGo = () => {
@@ -103,8 +124,9 @@ export function useStickers(page: RefObject<HTMLElement>): void {
       const target = event.target as Element;
       const sticker = target.closest<HTMLElement>('[data-sheet-sticker]');
       if (!sticker || target.closest(CONTROLS)) return;
+      settle(root);
       const from = offsetOf(sticker);
-      const body = boxOf(bodyOf(sticker));
+      const body = bodyOf(sticker);
       hold = {
         sticker,
         pointer: event.pointerId,
@@ -164,13 +186,14 @@ export function useStickers(page: RefObject<HTMLElement>): void {
         x: held.from.x + (event.pageX - held.start.x) + (event.pageX - first.x) * carry,
         y: held.from.y + (event.pageY - held.start.y) + (event.pageY - first.y) * carry,
       };
+      settle(root, held.sticker);
       const own = (element: Element) => held.sticker.contains(element);
       const keep = Array.from(document.querySelectorAll(KEEP))
         .filter((element) => !own(element))
         .map(boxOf)
         .filter((box) => box.right - box.left > 2 && box.bottom - box.top > 2);
       const landing = restingPlace(held.home, wanted, held.bounds, keep);
-      const others = Array.from(offsets.keys()).filter((sticker) => sticker !== held.sticker).map((sticker) => boxOf(bodyOf(sticker)));
+      const others = Array.from(offsets.keys()).filter((sticker) => sticker !== held.sticker).map(bodyOf);
       if (landing === HOME && homeIsTaken(held.home, others)) tidy();
       rest(held.sticker, landing);
     };

@@ -10,8 +10,8 @@ export const labels = {
   voiceRing: 'Iris, in your ear',
   voiceReps: 'Reps to hit',
   planDays: 'Your week',
-  planSets: 'Sets and reps',
   formCamera: 'You, on camera',
+  formCoach: 'Reed, watching',
   logged: 'Logged',
   /** The bench history capture: 55, then 60, then 65 lb. */
   liftName: 'Bench press',
@@ -31,8 +31,6 @@ export const labels = {
 export const lines = {
   /** Iris, mid-set, over the loop. */
   voice: 'Two more. Drive through your front heel.',
-  /** Reed on the back squat beside him. */
-  form: 'Chest up. Sit back a little more.',
   /** The chat with Reed about a short evening, cut down. */
   planYou: 'I’ve only got 20 minutes.',
   planReed: 'Done. Two exercises today.',

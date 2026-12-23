@@ -1,61 +1,87 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { coachVoices, phoneBezel, srcSet, type AppCapture, type ProductLoop } from '../../assets/kit';
+import { coachVoices, phoneBezel, srcSet, type AppCapture, type ProductLoop, type StickerArt } from '../../assets/kit';
 import { coaches, type CoachId } from '../../content';
 import { PhoneFrame, VoiceButton } from '../../landing';
 import { labels } from './copy';
-import { figures, heads, type FigureSpot } from './figures';
+import { heads, ledges, loose, type LedgeSpot, type LooseSpot } from './figures';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
+
+const inset = (body: readonly number[]) => ({ inset: body.map((side) => `${side}%`).join(' ') });
 
 /**
  * One die-cut sticker. Its place, width and angle are CSS (`.sheet-at-<spot>`); its shape is
  * `backing`, used twice: folded over in white where the corner peels, and as the mark left on the
- * sheet when it is picked up.
+ * sheet when it is picked up. `[data-grab]` is what can be grabbed, and what counts as covering things.
  */
 export function Sticker({
   spot,
   backing,
   corner = 0.955,
   body,
+  ratio,
   children,
 }: {
   spot: string;
   backing: ReactNode;
-  /** See `Figure.corner`; the default suits a card with rounded corners. */
+  /** See `loose` in figures.ts; the default suits a card with rounded corners. */
   corner?: number;
+  /** For art that does not fill its box: the part that can be grabbed. */
   body?: readonly number[];
+  /** Height over width, where the art decides it. */
+  ratio?: number;
   children: ReactNode;
 }) {
   return (
-    <div className={`sheet-sticker sheet-at-${spot}`} data-sheet-sticker={spot} style={{ '--corner': corner } as Vars}>
+    <div className={`sheet-sticker sheet-at-${spot}`} data-sheet-sticker={spot} style={{ '--corner': corner, ...(ratio ? { '--a': ratio.toFixed(4) } : {}) } as Vars}>
       <div className="sheet-ghost" aria-hidden="true">{backing}</div>
-      <div className="sheet-lift">
+      <div className="sheet-lift" data-grab={body ? undefined : ''}>
         <div className="sheet-front">{children}</div>
         <div className="sheet-fold" aria-hidden="true"><div className="sheet-back">{backing}</div></div>
-        {body && <div className="sheet-grip" style={{ inset: body.map((side) => `${side}%`).join(' ') }} />}
+        {body && <div className="sheet-grip" data-grab="" style={inset(body)} />}
       </div>
     </div>
   );
 }
 
-/** A coach. */
-export function Coach({ spot, className, eager = false, sizes }: { spot: FigureSpot; className: string; eager?: boolean; sizes: string }) {
-  const { art, body, corner } = figures[spot];
-  const { sticker, alt } = art;
-  const picture = (text: string) => (
+function Art({ art, alt, sizes, className, style }: { art: StickerArt; alt: string; sizes: string; className?: string; style?: CSSProperties }) {
+  const { sticker } = art;
+  return (
     <img
+      className={className}
+      style={style}
       src={sticker.sm.src}
       srcSet={srcSet(sticker)}
       sizes={sizes}
       width={sticker.lg.width}
       height={sticker.lg.height}
-      alt={text}
-      loading={eager ? 'eager' : 'lazy'}
+      alt={alt}
+      loading="lazy"
       decoding="async"
       draggable={false}
     />
   );
-  return <Sticker spot={className} corner={corner} body={body} backing={picture('')}>{picture(alt)}</Sticker>;
+}
+
+/** Art that is a sticker by itself: a prop, or the two coaches at the end. */
+export function Loose({ spot, sizes, alt = '' }: { spot: LooseSpot; sizes: string; alt?: string }) {
+  const { art, body, corner } = loose[spot];
+  return (
+    <Sticker spot={spot} corner={corner} body={body} ratio={art.lg.height / art.lg.width} backing={<Art art={art} alt="" sizes={sizes} />}>
+      <Art art={art} alt={alt} sizes={sizes} />
+    </Sticker>
+  );
+}
+
+/** The coach on a sticker's top edge, placed by the kit's own contact line. */
+function Ledge({ spot, sizes, alt }: { spot: LedgeSpot; sizes: string; alt?: string }) {
+  const { art, body } = ledges[spot];
+  return (
+    <div className="sheet-ledge" style={{ aspectRatio: `${art.lg.width} / ${art.lg.height}`, '--contact': `${-art.contactY}%` } as Vars}>
+      <Art art={art} alt={alt ?? art.alt} sizes={sizes} />
+      <div className="sheet-ledge-grip" data-grab="" style={inset(body)} />
+    </div>
+  );
 }
 
 const { pad } = phoneBezel.sticker;
@@ -68,27 +94,58 @@ const BEZEL_BOX: CSSProperties = {
   maxWidth: 'none',
 };
 
-/** A phone, as a sticker. */
-export function Phone({ spot, screen, alt, eager, sizes, children }: {
+/** A phone, as a sticker, with a coach on its top edge if `ledge` names one. */
+export function Phone({ spot, screen, eager, sizes, ledge, ledgeSizes = sizes, children }: {
   spot: string;
   screen: AppCapture | ProductLoop | ReactNode;
-  alt?: string;
   eager?: boolean;
   sizes: string;
+  ledge?: LedgeSpot;
+  ledgeSizes?: string;
   children?: ReactNode;
 }) {
+  const { sm } = phoneBezel.sticker;
+  const leans = ledge && ledges[ledge].art.framing === 'ledge-lean';
   const outline = (
     <span className="sheet-phone-back">
-      <img src={phoneBezel.sticker.sm.src} width={phoneBezel.sticker.sm.width} height={phoneBezel.sticker.sm.height} style={BEZEL_BOX} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+      <img src={sm.src} width={sm.width} height={sm.height} style={BEZEL_BOX} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
     </span>
   );
   return (
-    <Sticker spot={spot} corner={0.965} backing={outline}>
-      <PhoneFrame screen={screen} sticker alt={alt} eager={eager} sizes={sizes} pauseLabel={labels.pauseVideo} playLabel={labels.playVideo}>
+    <Sticker spot={spot} corner={0.965} ratio={phoneBezel.height / phoneBezel.width} backing={outline}>
+      {/* A leaning coach is behind the edge, a seated one in front with their legs over it. */}
+      {ledge && leans && <Ledge spot={ledge} sizes={ledgeSizes} />}
+      <PhoneFrame screen={screen} sticker eager={eager} sizes={sizes} pauseLabel={labels.pauseVideo} playLabel={labels.playVideo}>
         {children}
       </PhoneFrame>
+      {ledge && !leans && <Ledge spot={ledge} sizes={ledgeSizes} />}
     </Sticker>
   );
+}
+
+/** The set cards, with Reed on top. */
+export function SetCards({ sets, ledgeSizes }: { sets: readonly { name: string; target: string; logged: boolean }[]; ledgeSizes: string }) {
+  return (
+    <Sticker spot="sets" backing={<span className="sheet-card-back" />}>
+      <ul className="sheet-sets">
+        {sets.map(({ name, target, logged }) => (
+          <li key={name} data-logged={logged ? '' : undefined}>
+            <span>{name}</span> <b>{target}</b>
+            {logged && <em>{labels.logged}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7.5" /></svg></em>}
+          </li>
+        ))}
+      </ul>
+      <Ledge spot="sets" sizes={ledgeSizes} />
+    </Sticker>
+  );
+}
+
+/**
+ * Words cut out as a sticker: a fat outline that runs together into one shape. The outline is a copy
+ * drawn behind (`::before`), so no line's outline covers the letters of the line above.
+ */
+export function Lettering({ as: Tag, className = '', tone = 'violet', id, children }: { as: 'h1' | 'h2' | 'h3'; className?: string; tone?: 'violet' | 'yellow' | 'white'; id?: string; children: string }) {
+  return <Tag className={`sheet-lettering ${className}`.trim()} data-tone={tone} data-text={children} id={id}>{children}</Tag>;
 }
 
 /** Something a coach, or you, says out loud. */
@@ -105,7 +162,7 @@ export function Bubble({ spot, from, tail, children }: { spot: string; from: Coa
 const POINTS = 14;
 const BURST = Array.from({ length: POINTS * 2 }, (_, index) => {
   const angle = (index / (POINTS * 2)) * 2 * Math.PI - Math.PI / 2;
-  const radius = index % 2 ? 37 : 46;
+  const radius = index % 2 ? 38 : 47;
   return `${(50 + Math.cos(angle) * radius).toFixed(2)},${(50 + Math.sin(angle) * radius).toFixed(2)}`;
 }).join(' ');
 
@@ -123,19 +180,22 @@ export function Burst({ spot, children }: { spot: string; children: ReactNode })
 /** A coach's round badge, with their voice. The face lights up while they talk. */
 export function Badge({ coach }: { coach: CoachId }) {
   const [talking, setTalking] = useState(false);
-  const { name, tagline } = coaches[coach];
+  const { name } = coaches[coach];
   const face = heads[coach];
   const head = talking ? face.talking : face.still;
   return (
-    <div className={`sheet-badge sheet-at-badge-${coach}`} data-coach={coach} data-talking={talking ? '' : undefined}>
-      <Sticker spot={`face-${coach}`} corner={0.853} backing={<span className="sheet-disc" />}>
-        <span className="sheet-disc" />
-        <img className="sheet-head" src={head.lg.src} width={head.lg.width} height={head.lg.height} alt={face.still.alt} loading="lazy" decoding="async" draggable={false} />
-      </Sticker>
-      <h3 className="sheet-name">{name}</h3>
-      <p className="sheet-tagline">{tagline}</p>
-      <p className="sheet-transcript">“{coachVoices[coach].transcript}”</p>
-      <VoiceButton coach={coach} className="sheet-voice" onStateChange={(state) => setTalking(state === 'playing')} />
+    <div className={`sheet-badge sheet-badge-${coach}`} data-coach={coach} data-talking={talking ? '' : undefined}>
+      <div className="sheet-face">
+        <Sticker spot={`face-${coach}`} corner={0.853} backing={<span className="sheet-disc" />}>
+          <span className="sheet-disc" />
+          <img className="sheet-head" src={head.lg.src} width={head.lg.width} height={head.lg.height} alt={face.still.alt} loading="lazy" decoding="async" draggable={false} />
+        </Sticker>
+        <Lettering as="h3" className="sheet-name" tone="yellow">{name}</Lettering>
+      </div>
+      <div className="sheet-speech">
+        <p className="sheet-transcript">{coachVoices[coach].transcript}</p>
+        <VoiceButton coach={coach} className="sheet-voice" onStateChange={(state) => setTalking(state === 'playing')} />
+      </div>
     </div>
   );
 }

@@ -5,6 +5,15 @@
   font-display: swap;
 }
 
+/* The same letters grown by a round-cornered margin, holes filled: the white around a die-cut word. Made from
+   Rubik because a stroked outline spikes at the points of a w and leaves slivers inside an o. */
+@font-face {
+  font-family: 'Sheet Outline';
+  src: url('./fonts/rubik-black-outline.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'Sheet Text';
   src: url('./fonts/gabarito.woff2') format('woff2');
@@ -27,7 +36,7 @@
   --u: 1cqw;
 
   position: relative;
-  overflow-x: clip;
+  overflow: clip;
   container-type: inline-size;
   background: var(--sheet-yellow);
   color: var(--sheet-ink);
@@ -40,17 +49,6 @@
 .sheet-page *::before,
 .sheet-page *::after {
   box-sizing: border-box;
-}
-
-.sheet-page h1,
-.sheet-page h2,
-.sheet-page h3,
-.sheet-page p,
-.sheet-page ul,
-.sheet-page ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .sheet-page a {
@@ -89,16 +87,24 @@
 
 /* ----------------------------------------------------------------- the header */
 
+/* Two loose stickers over the page. The bar itself has no height, so it lies over nothing. */
 .sheet-page .sheet-header {
   position: sticky;
   top: 0;
   z-index: 100;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  height: 56px;
+  height: 0;
   padding: 0 max(16px, 3cqw);
-  pointer-events: none;
+}
+
+.sheet-page .sheet-header > * {
+  margin-top: 6px;
+}
+
+.sheet-page main {
+  padding-top: 56px;
 }
 
 .sheet-page .sheet-wordmark,
@@ -111,7 +117,6 @@
   font-family: 'Sheet Lettering', 'Arial Black', sans-serif;
   font-weight: 900;
   text-decoration: none;
-  pointer-events: auto;
 }
 
 .sheet-page .sheet-wordmark {
@@ -140,18 +145,37 @@
 
 /* Die-cut words: a fat white outline that runs together into one shape. */
 .sheet-page .sheet-lettering {
-  --outline: 0.26em;
+  --letters: var(--sheet-violet);
+  --edge: var(--sheet-paper);
 
-  color: var(--sheet-violet);
+  position: relative;
+  color: var(--letters);
   font-family: 'Sheet Lettering', 'Arial Black', sans-serif;
   font-weight: 900;
-  line-height: 0.96;
-  letter-spacing: -0.035em;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
   text-wrap: balance;
-  -webkit-text-stroke: var(--outline) var(--sheet-paper);
-  paint-order: stroke fill;
-  stroke-linejoin: round;
   filter: drop-shadow(0 0.05em 0.06em var(--sheet-shadow));
+}
+
+.sheet-page .sheet-lettering[data-tone='white'] {
+  --letters: #fff;
+  --edge: var(--sheet-violet);
+}
+
+.sheet-page .sheet-lettering[data-tone='yellow'] {
+  --letters: var(--sheet-yellow);
+  --edge: var(--sheet-ink);
+}
+
+.sheet-page .sheet-lettering::before {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--edge);
+  font-family: 'Sheet Outline', sans-serif;
 }
 
 .sheet-page .sheet-cta {
@@ -214,12 +238,12 @@
   --dy: 0px;
   --tilt: 0deg;
   /* How far the corner is folded, as a share of the sticker's width. Below zero: flat. */
-  --peel: -0.04;
+  --peel: -0.14;
   --side: calc(var(--w) * var(--u));
   /* The fold runs at 45 degrees where x + y = --fold. */
   --fold: calc(var(--side) * ((1 + var(--a)) * var(--corner) - var(--peel)));
-  --out: calc(var(--side) * 0.6);
-  --far: calc(var(--side) * (2 + var(--a)));
+  --out: calc(var(--side) * 1.7);
+  --far: calc(var(--side) * (4 + var(--a)));
 
   height: calc(var(--side) * var(--a));
   pointer-events: none;
@@ -234,13 +258,13 @@
 
 .sheet-page .sheet-ghost {
   z-index: 0;
-  opacity: 0;
+  visibility: hidden;
+  opacity: 0.13;
   filter: brightness(0);
-  transition: opacity 200ms;
 }
 
 .sheet-page [data-moved] .sheet-ghost {
-  opacity: 0.13;
+  visibility: visible;
 }
 
 .sheet-page .sheet-lift {
@@ -250,8 +274,7 @@
   transition: translate 420ms cubic-bezier(0.2, 1.15, 0.35, 1), rotate 420ms cubic-bezier(0.2, 1.4, 0.4, 1), scale 200ms;
 }
 
-.sheet-page .sheet-lift:not(:has(> .sheet-grip)),
-.sheet-page .sheet-grip {
+.sheet-page [data-grab] {
   cursor: grab;
   pointer-events: auto;
   touch-action: pan-y pinch-zoom;
@@ -260,12 +283,30 @@
   user-select: none;
 }
 
-.sheet-page .sheet-grip {
+.sheet-page .sheet-grip,
+.sheet-page .sheet-ledge-grip {
   position: absolute;
+}
+
+/* A coach on the top edge of a sticker: `--contact` is the art's own line that sits on it. */
+.sheet-page .sheet-ledge {
+  position: absolute;
+  top: var(--ledge-y, 0);
+  left: calc(var(--ledge-x) * 1%);
+  width: calc(var(--ledge-w) * 1%);
+  pointer-events: none;
+  transform: translateY(var(--contact));
+}
+
+.sheet-page .sheet-ledge img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .sheet-page [data-pressed] {
   --peel: 0.24;
+  --flap: visible;
 }
 
 .sheet-page [data-held] .sheet-lift {
@@ -275,8 +316,7 @@
   filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1 * var(--u)) rgb(64 34 0 / 0.3));
 }
 
-.sheet-page [data-held] .sheet-lift,
-.sheet-page [data-held] .sheet-grip {
+.sheet-page [data-held] [data-grab] {
   cursor: grabbing;
 }
 
@@ -295,8 +335,11 @@
 .sheet-page .sheet-fold {
   position: absolute;
   inset: 0;
+  /* Not painted while the sticker lies flat, which is most of them most of the time. */
+  visibility: var(--flap, hidden);
   pointer-events: none;
   filter: drop-shadow(-1px -2px 2px rgb(30 10 50 / 0.45));
+  transition: visibility 220ms;
 }
 
 .sheet-page .sheet-back {
@@ -318,6 +361,7 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .sheet-page .sheet-sticker:hover:not([data-pressed]) {
     --peel: 0.16;
+    --flap: visible;
   }
 }
 
@@ -328,24 +372,6 @@
   width: 100%;
   max-width: none;
   height: 100%;
-}
-
-/* A coach's file is 486 by 1000. */
-.sheet-page .sheet-at-iris-hero,
-.sheet-page .sheet-at-reed-form,
-.sheet-page .sheet-at-reed-log,
-.sheet-page .sheet-at-iris-texts,
-.sheet-page .sheet-at-iris-closing,
-.sheet-page .sheet-at-reed-closing {
-  --a: 2.0576;
-}
-
-/* A phone: 1350 by 2760. */
-.sheet-page .sheet-at-loop,
-.sheet-page .sheet-at-program,
-.sheet-page .sheet-at-camera,
-.sheet-page .sheet-at-thread {
-  --a: 2.0444;
 }
 
 .sheet-page .sheet-phone-back {
@@ -360,12 +386,12 @@
 
 /* --------------------------------------------------------------- the bubbles */
 
+/* Three layers behind the words: a white outline, the tail with its own, and the fill over their seam. */
 .sheet-page .sheet-bubble {
   --bubble: var(--sheet-paper);
+  --rim: 0.17em;
 
-  padding: 0.6em 0.85em 0.65em;
-  border-radius: 1.15em;
-  background: var(--bubble);
+  padding: 0.6em 0.8em 0.65em;
   color: var(--sheet-ink);
   font-size: calc(var(--f) * var(--u));
   font-weight: 700;
@@ -376,11 +402,25 @@
   pointer-events: none;
 }
 
+.sheet-page .sheet-bubble::before,
+.sheet-page .sheet-bubble::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 1.15em;
+  background: var(--bubble);
+}
+
+.sheet-page .sheet-bubble::before {
+  inset: calc(-1 * var(--rim));
+  border-radius: calc(1.15em + var(--rim));
+  background: #fff;
+}
+
 .sheet-page .sheet-bubble[data-from='you'] {
   --bubble: var(--sheet-violet);
 
-  outline: 0.16em solid #fff;
-  outline-offset: -0.02em;
   color: #fff;
 }
 
@@ -391,11 +431,9 @@
   height: 1.3em;
   overflow: visible;
   fill: var(--bubble);
-}
-
-.sheet-page [data-from='you'] .sheet-tail {
   stroke: #fff;
-  stroke-width: 9;
+  stroke-width: 10;
+  stroke-linejoin: round;
   paint-order: stroke;
 }
 
@@ -463,17 +501,13 @@
   line-height: 1.1;
 }
 
-.sheet-page .sheet-sets,
-.sheet-page .sheet-sets-back {
+.sheet-page .sheet-sets {
   position: absolute;
   inset: 0;
-  display: block;
-}
-
-.sheet-page .sheet-sets {
   display: grid;
   gap: calc(0.35 * var(--f) * var(--u));
   grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: 100%;
   color: #fff;
   font-size: calc(var(--f) * var(--u));
 }
@@ -482,7 +516,8 @@
   display: flex;
   align-items: center;
   gap: 0.6em;
-  padding: 0 0.8em;
+  /* Reed's legs hang over the left of the cards. */
+  padding: 0 0.8em 0 calc(var(--legs) * var(--u));
   border: 0.18em solid #fff;
   border-radius: 0.75em;
   background: var(--sheet-ink);
@@ -530,8 +565,7 @@
   stroke-linejoin: round;
 }
 
-.sheet-page .sheet-sets-back,
-.sheet-page .sheet-chart-back,
+.sheet-page .sheet-card-back,
 .sheet-page .sheet-call-back {
   position: absolute;
   inset: 0;
@@ -604,6 +638,7 @@
 }
 
 .sheet-page .sheet-call img {
+  flex: none;
   width: 2.1em;
   height: 2.1em;
 }
@@ -614,6 +649,7 @@
 
 .sheet-page .sheet-call svg {
   width: 1.9em;
+  flex: none;
   height: 1.9em;
   padding: 0.42em;
   border-radius: 50%;
@@ -645,15 +681,21 @@
 
 /* --------------------------------------------------------------- the coaches */
 
+/* A sentence, on strips of label tape. */
 .sheet-page .sheet-line {
   font-size: calc(var(--f) * var(--u));
-  line-height: 1.25;
+  line-height: 1.5;
   text-wrap: balance;
 }
 
-.sheet-page .sheet-badge {
-  position: relative;
+.sheet-page .sheet-line span {
+  padding: 0.16em 0.5em 0.2em;
+  border-radius: 0.35em;
+  background: var(--sheet-paper);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
+
 
 .sheet-page .sheet-disc {
   position: absolute;
@@ -681,24 +723,55 @@
   height: 84%;
 }
 
-.sheet-page .sheet-name {
-  font-family: 'Sheet Lettering', 'Arial Black', sans-serif;
-  letter-spacing: -0.03em;
-  line-height: 1;
+.sheet-page .sheet-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: calc(var(--f) * var(--u));
 }
 
-.sheet-page .sheet-tagline {
-  font-weight: 700;
+.sheet-page .sheet-face {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.sheet-page .sheet-face > .sheet-sticker {
+  position: relative;
+  top: auto;
+  left: auto;
+}
+
+.sheet-page .sheet-name {
+  position: absolute;
+  right: 0;
+  bottom: -0.05em;
+  left: 0;
+  z-index: 20;
+  text-align: center;
+  rotate: -4deg;
+  pointer-events: none;
+}
+
+.sheet-page .sheet-speech {
+  flex: 1;
 }
 
 .sheet-page .sheet-transcript {
-  line-height: 1.25;
+  padding: 0.65em 0.8em 1.45em 1.4em;
+  border-radius: 1.1em;
+  background: var(--sheet-paper);
+  box-shadow: 0 0.12em 0.4em var(--sheet-shadow);
+  line-height: 1.22;
   text-wrap: pretty;
 }
 
 .sheet-page .sheet-voice {
+  white-space: nowrap;
   position: relative;
   z-index: 60;
+  display: flex;
+  margin: -1.1em 0.6em 0 auto;
   overflow: hidden;
   padding: 0 1em;
   border: 0.14em solid #fff;
@@ -724,13 +797,33 @@
 
 /* --------------------------------------------------------------- the price */
 
-.sheet-page .sheet-plus {
-  font-family: 'Sheet Lettering', 'Arial Black', sans-serif;
-  letter-spacing: -0.03em;
-  line-height: 1;
+
+.sheet-page .sheet-price {
+  position: relative;
+  z-index: 5;
 }
 
-/* Weight plates, because that is what a gym prices things in. */
+/* Weight plates on a bar. */
+.sheet-page .sheet-plates {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.sheet-page .sheet-plates::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(-0.08 * var(--d) * var(--u));
+  left: calc(-0.08 * var(--d) * var(--u));
+  height: calc(0.11 * var(--d) * var(--u));
+  border: calc(0.018 * var(--d) * var(--u)) solid #fff;
+  border-radius: calc(0.03 * var(--d) * var(--u));
+  background: linear-gradient(#a59faf, #5b5564);
+  box-shadow: 0 0.2em 0.6em var(--sheet-shadow);
+  translate: 0 -50%;
+}
+
 .sheet-page .sheet-plate {
   position: relative;
   display: grid;
@@ -818,10 +911,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.8em;
-  min-height: 46px;
-  padding: 0.5em 0;
+  min-height: 44px;
+  padding: 0.4em 0;
   font-weight: 700;
   line-height: 1.2;
+  text-wrap: balance;
   list-style: none;
   cursor: pointer;
 }
@@ -865,9 +959,6 @@
   color: var(--sheet-ink);
 }
 
-.sheet-page .sheet-closing .sheet-sticker {
-  position: absolute;
-}
 
 .sheet-page .sheet-footer {
   background: var(--sheet-violet);
@@ -900,228 +991,294 @@
   text-underline-offset: 0.2em;
 }
 
+/* ----------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-page .sheet-hero .sheet-lift,
+  .sheet-page [data-slap='on'] .sheet-lift {
+    animation: sheet-slap 380ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  }
+
+  .sheet-page .sheet-hero .sheet-at-free .sheet-lift { animation-delay: 160ms; }
+  .sheet-page .sheet-hero .sheet-at-kettlebell .sheet-lift { animation-delay: 280ms; }
+
+  .sheet-page [data-slap='waiting'] .sheet-lift {
+    opacity: 0;
+  }
+
+  .sheet-page [data-talking] .sheet-face {
+    animation: sheet-nod 420ms ease-in-out infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-page * {
+    transition: none;
+  }
+
+  .sheet-page [data-grab] {
+    cursor: auto;
+  }
+}
+
+@keyframes sheet-slap {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(9deg);
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sheet-nod {
+  from {
+    transform: rotate(-2.5deg);
+  }
+
+  to {
+    transform: rotate(2.5deg) translateY(-3%);
+  }
+}
+
+/* A couple of corners are already lifting. */
+.sheet-page .sheet-at-camera:not([data-pressed]),
+.sheet-page .sheet-at-kettlebell:not([data-pressed]) {
+  --peel: 0.12;
+  --flap: visible;
+}
+
 /* ============================================================ on a phone ==== */
 
-.sheet-page .sheet-hero { --h: 184; }
-.sheet-page .sheet-how { --h: 402; }
+.sheet-page .sheet-hero { --h: 172; }
+.sheet-page .sheet-how { --h: 394; }
 
-.sheet-page .sheet-at-title { --x: 4; --y: 2; --w: 92; --r: -2deg; font-size: calc(16 * var(--u)); }
+.sheet-page .sheet-at-title { --x: 5; --y: 2; --w: 92; --r: -2deg; font-size: calc(15.8 * var(--u)); }
 .sheet-page .sheet-at-ask { --x: 5; --y: 68; --w: 63; --z: 60; --r: -1deg; }
 .sheet-page .sheet-at-ask .sheet-cta { width: 100%; height: calc(14 * var(--u)); font-size: calc(5.9 * var(--u)); }
 .sheet-page .sheet-at-free { --x: 70; --y: 57; --w: 28; --f: 8; --f2: 4.4; --r: 9deg; --z: 12; }
-.sheet-page .sheet-at-loop { --x: 44; --y: 87; --w: 47; --r: 4deg; --z: 8; }
-.sheet-page .sheet-at-iris-hero { --x: 1; --y: 99; --w: 41; --r: -3deg; --z: 9; }
-.sheet-page .sheet-at-says-voice { --x: 5; --y: 86; --w: 40; --f: 4.5; --r: -3deg; --z: 14; }
+.sheet-page .sheet-at-loop { --x: 6; --y: 117; --w: 46; --r: -3deg; --z: 9; --ledge-w: 74; --ledge-x: 13; }
+.sheet-page .sheet-at-says-voice { --x: 52; --y: 89; --w: 43; --f: 4.8; --r: 2deg; --z: 14; }
+.sheet-page .sheet-at-kettlebell { --x: 66; --y: 105; --w: 25; --r: 8deg; --z: 7; }
 
-.sheet-page .sheet-at-plan { --x: 5; --y: 8; --w: 60; --r: -2deg; font-size: calc(9.6 * var(--u)); }
-.sheet-page .sheet-at-program { --x: 5; --y: 38; --w: 42; --r: -4deg; --z: 7; }
-.sheet-page .sheet-at-says-short { --x: 46; --y: 40; --w: 46; --f: 4.6; --r: 2deg; --z: 14; }
-.sheet-page .sheet-at-says-done { --x: 50; --y: 57; --w: 42; --f: 4.6; --r: -2deg; --z: 14; }
-.sheet-page .sheet-at-form { --x: 51; --y: 77; --w: 46; --r: 2deg; --z: 13; font-size: calc(8.4 * var(--u)); }
-.sheet-page .sheet-at-camera { --x: 51; --y: 106; --w: 43; --r: 4deg; --z: 8; }
-.sheet-page .sheet-at-reed-form { --x: 6; --y: 122; --w: 42; --z: 9; }
-.sheet-page .sheet-at-says-form { --x: 6; --y: 109; --w: 42; --f: 4.5; --r: -2deg; --z: 14; }
-.sheet-page .sheet-at-log { --x: 5; --y: 198; --w: 60; --r: -2deg; --z: 13; font-size: calc(9.6 * var(--u)); }
-.sheet-page .sheet-at-says-log { --x: 62; --y: 202; --w: 34; --f: 5.4; --r: 3deg; --z: 14; }
-.sheet-page .sheet-at-reed-log { --x: 6; --y: 216; --w: 38; --r: 0deg; --z: 8; }
-.sheet-page .sheet-at-sets { --x: 4; --y: 244; --w: 56; --a: 0.72; --f: 4.4; --r: -3deg; --z: 11; }
-.sheet-page .sheet-at-track { --x: 48; --y: 218; --w: 50; --r: 2deg; --z: 13; font-size: calc(7 * var(--u)); }
-.sheet-page .sheet-at-chart { --x: 58; --y: 252; --w: 39; --a: 0.8; --f: 4.5; --r: 4deg; --z: 12; }
-.sheet-page .sheet-at-record { --x: 44; --y: 276; --w: 26; --f: 4.6; --r: -8deg; --z: 13; }
-.sheet-page .sheet-at-contact { --x: 4; --y: 306; --w: 44; --r: -2deg; --z: 13; font-size: calc(8.4 * var(--u)); }
-.sheet-page .sheet-at-thread { --x: 46; --y: 294; --w: 50; --r: 3deg; --z: 8; }
-.sheet-page .sheet-at-iris-texts { --x: 6; --y: 334; --w: 33; --z: 9; }
-.sheet-page .sheet-at-plus { --x: 52; --y: 383; --w: 40; --f: 4.4; --r: -2deg; --z: 14; }
-.sheet-page .sheet-at-call { --x: 26; --y: 390; --w: 68; --a: 0.21; --f: 4.7; --r: -2deg; --z: 13; }
+.sheet-page .sheet-at-plan { --x: 56; --y: -29; --w: 42; --r: 2deg; --z: 13; font-size: calc(8.2 * var(--u)); }
+.sheet-page .sheet-at-program { --x: 53; --y: 7; --w: 42; --r: 4deg; --z: 8; }
+.sheet-page .sheet-at-says-short { --x: 7; --y: 47; --w: 47; --f: 4.7; --r: -2deg; --z: 14; }
+.sheet-page .sheet-at-says-done { --x: 8; --y: 62; --w: 46; --f: 4.7; --r: 2deg; --z: 14; }
+.sheet-page .sheet-at-bottle { --x: -2; --y: 58; --w: 17; --r: -14deg; --z: 7; }
+.sheet-page .sheet-at-form { --x: 5; --y: 83; --w: 46; --r: -2deg; --z: 13; font-size: calc(9 * var(--u)); }
+.sheet-page .sheet-at-camera { --x: 5; --y: 112; --w: 45; --r: -3deg; --z: 8; }
+.sheet-page .sheet-at-stopwatch { --x: 44; --y: 96; --w: 20; --r: 12deg; --z: 7; }
+.sheet-page .sheet-at-track { --x: 54; --y: 113; --w: 44; --r: 2deg; --z: 13; font-size: calc(7.4 * var(--u)); }
+.sheet-page .sheet-at-chart { --x: 56; --y: 142; --w: 40; --a: 0.78; --f: 4.6; --r: 3deg; --z: 12; }
+.sheet-page .sheet-at-trophy { --x: 72; --y: 170; --w: 25; --r: 6deg; --z: 11; }
+.sheet-page .sheet-at-record { --x: 51; --y: 169; --w: 26; --f: 4.7; --r: -8deg; --z: 13; }
+.sheet-page .sheet-at-log { --x: 40; --y: 205; --w: 58; --r: 2deg; --z: 13; font-size: calc(10 * var(--u)); }
+.sheet-page .sheet-at-says-log { --x: 53; --y: 228; --w: 36; --f: 5.4; --r: -2deg; --z: 14; }
+.sheet-page .sheet-at-sets { --x: 5; --y: 244; --w: 90; --a: 0.42; --f: 4.7; --legs: 28; --r: -2deg; --z: 11; --ledge-w: 29; --ledge-x: 3; }
+.sheet-page .sheet-at-contact { --x: 5; --y: 287; --w: 42; --r: -2deg; --z: 13; font-size: calc(9 * var(--u)); }
+.sheet-page .sheet-at-thread { --x: 47; --y: 303; --w: 47; --r: 3deg; --z: 8; --ledge-w: 50; --ledge-x: 49; }
+.sheet-page .sheet-at-plus { --x: 6; --y: 328; --w: 38; --f: 4.4; --r: 2deg; --z: 14; }
+.sheet-page .sheet-at-dumbbell { --x: 12; --y: 336; --w: 28; --r: -8deg; --z: 7; }
+.sheet-page .sheet-at-call { --x: 4; --y: 367; --w: 43; --a: 0.33; --f: 4.5; --r: -2deg; --z: 13; }
 
 .sheet-page .sheet-coaches,
-.sheet-page .sheet-pricing {
-  height: auto;
-  padding: calc(9 * var(--u)) calc(5 * var(--u)) 0;
-}
+.sheet-page .sheet-pricing { height: auto; padding: calc(11 * var(--u)) calc(5 * var(--u)) 0; }
+.sheet-page .sheet-coaches > h2 { font-size: calc(9.4 * var(--u)); rotate: -1deg; }
+.sheet-page .sheet-coaches > .sheet-line { --f: 4.5; margin-top: calc(4.5 * var(--u)); }
+.sheet-page .sheet-badge { --f: 4.4; margin-top: calc(4 * var(--u)); }
+.sheet-page .sheet-badge-reed { flex-direction: row-reverse; }
+.sheet-page .sheet-at-face-iris { --w: 34; --r: -5deg; --z: 8; }
+.sheet-page .sheet-at-face-reed { --w: 34; --r: 5deg; --z: 8; }
+.sheet-page .sheet-name { font-size: calc(9 * var(--u)); }
+.sheet-page .sheet-speech { margin-left: calc(-4 * var(--u)); }
+.sheet-page .sheet-badge-reed .sheet-speech { margin: 0 calc(-4 * var(--u)) 0 0; }
+.sheet-page .sheet-badge-reed .sheet-transcript { padding-right: 1.5em; padding-left: 0.9em; }
+.sheet-page .sheet-badge-reed .sheet-voice { margin-left: 0.6em; }
 
-.sheet-page .sheet-coaches > h2 { font-size: calc(9.6 * var(--u)); rotate: -1deg; }
-.sheet-page .sheet-coaches > .sheet-line { --f: 4.6; margin-top: calc(4 * var(--u)); }
-
-.sheet-page .sheet-badge {
-  position: relative;
-  left: auto;
-  top: auto;
-  width: auto;
-  display: grid;
-  grid-template-columns: calc(33 * var(--u)) 1fr;
-  column-gap: calc(4 * var(--u));
-  margin-top: calc(5 * var(--u));
-  font-size: calc(4.5 * var(--u));
-}
-
-.sheet-page .sheet-badge > .sheet-sticker { position: relative; left: auto; top: auto; grid-row: 1 / span 4; --w: 33; --z: 8; }
-.sheet-page .sheet-at-face-iris { --r: -5deg; }
-.sheet-page .sheet-at-face-reed { --r: 5deg; }
-.sheet-page .sheet-badge > :not(.sheet-sticker) { grid-column: 2; }
-.sheet-page .sheet-name { font-size: calc(8 * var(--u)); }
-.sheet-page .sheet-transcript { margin: calc(1.5 * var(--u)) 0 calc(2 * var(--u)); font-weight: 500; }
-.sheet-page .sheet-voice { justify-self: start; }
-
-.sheet-page .sheet-pricing { padding-bottom: calc(12 * var(--u)); }
+.sheet-page .sheet-pricing { padding-bottom: calc(9 * var(--u)); }
 .sheet-page .sheet-pricing > h2 { font-size: calc(10.4 * var(--u)); rotate: -1.5deg; }
-.sheet-page .sheet-pricing > .sheet-line { --f: 4.8; margin-top: calc(4 * var(--u)); }
-.sheet-page .sheet-plus { margin-top: calc(5 * var(--u)); font-size: calc(7 * var(--u)); }
-.sheet-page .sheet-plates { --d: 46; --f: 4.4; display: flex; justify-content: space-between; margin: calc(3 * var(--u)) calc(-1 * var(--u)) 0; }
-.sheet-page .sheet-small { --f: 4.4; margin-top: calc(4 * var(--u)); }
+.sheet-page .sheet-pricing > .sheet-line { --f: 4.6; margin-top: calc(4 * var(--u)); }
+.sheet-page .sheet-at-towel { --x: 73; --y: 5; --w: 24; --r: 8deg; --z: 2; }
+.sheet-page .sheet-plus { z-index: 13; width: max-content; margin: calc(4 * var(--u)) auto calc(-4 * var(--u)); font-size: calc(7.6 * var(--u)); rotate: 2deg; }
+.sheet-page .sheet-plates { --d: 46; --f: 4.4; }
+.sheet-page .sheet-plate[data-plan='annual'] { margin-left: calc(-1 * var(--u)); }
+.sheet-page .sheet-pricing > .sheet-small { --f: 4.4; margin-top: calc(3 * var(--u)); }
 
-.sheet-page .sheet-faq { padding: 28px 18px 0; font-size: 16px; }
-.sheet-page .sheet-faq h2 { margin-bottom: 8px; color: var(--sheet-yellow); font-size: 34px; }
+.sheet-page .sheet-faq { padding: 24px 18px 0; font-size: 16px; }
+.sheet-page .sheet-faq h2 { margin-bottom: 6px; color: var(--sheet-yellow); font-size: 32px; }
 
-.sheet-page .sheet-closing { height: calc(94 * var(--u)); margin-top: 30px; }
-.sheet-page .sheet-closing > h2 { position: absolute; left: calc(5 * var(--u)); top: calc(4 * var(--u)); z-index: 12; width: calc(50 * var(--u)); font-size: calc(10.4 * var(--u)); rotate: -2deg; }
-.sheet-page .sheet-closing-ask { position: absolute; left: calc(5 * var(--u)); right: calc(5 * var(--u)); bottom: calc(5 * var(--u)); z-index: 60; }
+.sheet-page .sheet-closing { height: calc(84 * var(--u)); margin-top: 20px; --z: 0; }
+.sheet-page .sheet-closing > h2 { position: absolute; top: calc(6 * var(--u)); left: calc(5 * var(--u)); z-index: 12; width: calc(50 * var(--u)); font-size: calc(8.4 * var(--u)); rotate: -2deg; }
+.sheet-page .sheet-closing-ask { position: absolute; right: calc(5 * var(--u)); bottom: calc(3 * var(--u)); left: calc(5 * var(--u)); z-index: 60; }
 .sheet-page .sheet-closing .sheet-cta { width: 100%; height: calc(15 * var(--u)); font-size: calc(6.4 * var(--u)); }
-.sheet-page .sheet-at-iris-closing { --x: 45; --y: 2; --w: 36; --z: 8; }
-.sheet-page .sheet-at-reed-closing { --x: 63; --y: 0; --w: 38; --z: 9; }
+.sheet-page .sheet-at-duo { --x: 37; --y: 4; --w: 62; --z: 8; }
 
-.sheet-page .sheet-footer { padding: 10px 18px 18px; }
+.sheet-page .sheet-footer { padding: 6px 18px 14px; }
 .sheet-page .sheet-footer nav { gap: 0 14px; }
 .sheet-page .sheet-footer ul { gap: 0 16px; }
+
+/* On the smallest phones a screen has room for one label. */
+@media (max-width: 374px) {
+  .sheet-page .sheet-second-label { display: none; }
+}
+
+/* No room for the red button beside the thread. */
+.sheet-page .sheet-call { gap: 0.4em; padding: 0 0.5em; }
+.sheet-page .sheet-call span { flex: 1; line-height: 1.05; white-space: normal; }
+.sheet-page .sheet-call .sheet-decline { display: none; }
 
 /* ===================================================== on a tablet, or sideways */
 
 @media (min-width: 600px) {
-  .sheet-page .sheet-hero { --h: 61; }
-  .sheet-page .sheet-how { --h: 160; }
+  .sheet-page .sheet-call { gap: 0.5em; padding: 0 0.7em; }
+  .sheet-page .sheet-call span { white-space: nowrap; }
+  .sheet-page .sheet-call .sheet-decline { display: block; }
 
-  .sheet-page .sheet-at-title { --x: 4; --y: 1; --w: 46; font-size: calc(7.7 * var(--u)); }
-  .sheet-page .sheet-at-ask { --x: 4; --y: 31; --w: 30; }
-  .sheet-page .sheet-at-ask .sheet-cta { height: calc(6.4 * var(--u)); font-size: calc(2.9 * var(--u)); }
-  .sheet-page .sheet-at-free { --x: 33; --y: 38; --w: 16; --f: 4.4; --f2: 2.5; }
-  .sheet-page .sheet-at-loop { --x: 48; --y: 1; --w: 27; }
-  .sheet-page .sheet-at-iris-hero { --x: 72; --y: 9; --w: 26; --r: 2deg; }
-  .sheet-page .sheet-at-says-voice { --x: 76; --y: 0; --w: 22; --f: 2.4; --r: 2deg; }
+  .sheet-page .sheet-hero { --h: 62; }
+  .sheet-page .sheet-how { --h: 172; }
 
-  .sheet-page .sheet-at-plan { --x: 4; --y: 1; --w: 36; font-size: calc(5.4 * var(--u)); }
-  .sheet-page .sheet-at-program { --x: 5; --y: 18; --w: 26; }
-  .sheet-page .sheet-at-says-short { --x: 26; --y: 22; --w: 24; --f: 2.5; }
-  .sheet-page .sheet-at-says-done { --x: 27; --y: 33; --w: 22; --f: 2.5; }
-  .sheet-page .sheet-at-form { --x: 48; --y: 64; --w: 50; --r: 1deg; font-size: calc(5 * var(--u)); }
-  .sheet-page .sheet-at-camera { --x: 68; --y: 5; --w: 28; }
-  .sheet-page .sheet-at-reed-form { --x: 44; --y: 12; --w: 26; }
-  .sheet-page .sheet-at-says-form { --x: 42; --y: 5; --w: 22; --f: 2.5; }
-  .sheet-page .sheet-at-log { --x: 4; --y: 78; --w: 34; font-size: calc(5.4 * var(--u)); }
-  .sheet-page .sheet-at-says-log { --x: 27; --y: 90; --w: 18; --f: 3; }
-  .sheet-page .sheet-at-reed-log { --x: 8; --y: 89; --w: 20; }
-  .sheet-page .sheet-at-sets { --x: 5; --y: 105; --w: 34; --a: 0.62; --f: 2.6; }
-  .sheet-page .sheet-at-track { --x: 4; --y: 132; --w: 30; font-size: calc(4.8 * var(--u)); }
-  .sheet-page .sheet-at-chart { --x: 33; --y: 130; --w: 25; --a: 0.72; --f: 2.6; }
-  .sheet-page .sheet-at-record { --x: 26; --y: 142; --w: 15; --f: 2.6; }
-  .sheet-page .sheet-at-contact { --x: 42; --y: 75; --w: 26; font-size: calc(5 * var(--u)); }
-  .sheet-page .sheet-at-thread { --x: 63; --y: 74; --w: 33; }
-  .sheet-page .sheet-at-iris-texts { --x: 42; --y: 94; --w: 21; }
-  .sheet-page .sheet-at-plus { --x: 70; --y: 128; --w: 22; --f: 2.4; }
-  .sheet-page .sheet-at-call { --x: 60; --y: 145; --w: 38; --a: 0.21; --f: 2.6; }
+  .sheet-page .sheet-at-title { --x: 4; --y: 0.4; --w: 50; font-size: calc(7.7 * var(--u)); }
+  .sheet-page .sheet-at-ask { --x: 4; --y: 32.4; --w: 30; }
+  .sheet-page .sheet-at-ask .sheet-cta { height: calc(6 * var(--u)); font-size: calc(2.9 * var(--u)); }
+  .sheet-page .sheet-at-free { --x: 37; --y: 31; --w: 17; --f: 4.8; --f2: 2.7; }
+  .sheet-page .sheet-at-loop { --x: 55; --y: 20; --w: 27; --r: 3deg; }
+  .sheet-page .sheet-at-says-voice { --x: 79; --y: 6; --w: 20; --f: 2.35; }
+  .sheet-page .sheet-at-kettlebell { --x: 37; --y: 45; --w: 16; }
+
+  .sheet-page .sheet-at-plan { --x: 4; --y: -19; --w: 34; --r: -2deg; font-size: calc(5.8 * var(--u)); }
+  .sheet-page .sheet-at-program { --x: 5; --y: 1; --w: 29; --r: -4deg; }
+  .sheet-page .sheet-at-says-short { --x: 31; --y: 12; --w: 21; --f: 2.6; --r: 2deg; }
+  .sheet-page .sheet-at-says-done { --x: 32; --y: 24; --w: 21; --f: 2.6; --r: -2deg; }
+  .sheet-page .sheet-at-bottle { --x: 86; --y: -34; --w: 12; --r: 12deg; }
+  .sheet-page .sheet-at-form { --x: 56; --y: 16; --w: 42; --r: 2deg; font-size: calc(5.4 * var(--u)); }
+  .sheet-page .sheet-at-camera { --x: 65; --y: 30; --w: 30; --r: 4deg; }
+  .sheet-page .sheet-at-stopwatch { --x: 52; --y: 26; --w: 13; }
+  .sheet-page .sheet-at-track { --x: 36; --y: 41; --w: 28; --r: -1deg; font-size: calc(4.6 * var(--u)); }
+  .sheet-page .sheet-at-chart { --x: 36; --y: 57; --w: 28; --a: 0.72; --f: 2.8; }
+  .sheet-page .sheet-at-trophy { --x: 49; --y: 76; --w: 14; }
+  .sheet-page .sheet-at-record { --x: 35; --y: 76.5; --w: 16; --f: 2.9; }
+  .sheet-page .sheet-at-log { --x: 25; --y: 92; --w: 36; font-size: calc(5.8 * var(--u)); }
+  .sheet-page .sheet-at-says-log { --x: 42; --y: 105.5; --w: 19; --f: 3; }
+  .sheet-page .sheet-at-sets { --x: 5; --y: 114; --w: 53; --a: 0.42; --f: 2.7; --legs: 18; --ledge-w: 32; }
+  .sheet-page .sheet-at-contact { --x: 5; --y: 142; --w: 46; font-size: calc(5.8 * var(--u)); }
+  .sheet-page .sheet-at-thread { --x: 63; --y: 106; --w: 31; }
+  .sheet-page .sheet-at-plus { --x: 71; --y: 171; --w: 21; --f: 2.4; }
+  .sheet-page .sheet-at-dumbbell { --x: 45; --y: 160; --w: 15; }
+  .sheet-page .sheet-at-call { --x: 5; --y: 160; --w: 45; --a: 0.2; --f: 3; }
 
   .sheet-page .sheet-coaches,
-  .sheet-page .sheet-pricing { padding: calc(4 * var(--u)) calc(4 * var(--u)) 0; }
-  .sheet-page .sheet-coaches > h2 { font-size: calc(6 * var(--u)); }
-  .sheet-page .sheet-coaches > .sheet-line { --f: 2.6; margin-top: calc(2 * var(--u)); }
+  .sheet-page .sheet-pricing { padding: calc(6 * var(--u)) calc(4 * var(--u)) 0; }
+  .sheet-page .sheet-coaches > h2 { font-size: calc(6.4 * var(--u)); }
+  .sheet-page .sheet-coaches > .sheet-line { --f: 2.6; margin-top: calc(2.4 * var(--u)); }
   .sheet-page .sheet-badges { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--u)); }
-  .sheet-page .sheet-badge { grid-template-columns: calc(17 * var(--u)) 1fr; column-gap: calc(2 * var(--u)); margin-top: calc(3 * var(--u)); font-size: calc(2.35 * var(--u)); }
-  .sheet-page .sheet-badge > .sheet-sticker { --w: 17; }
-  .sheet-page .sheet-name { font-size: calc(4.4 * var(--u)); }
-  .sheet-page .sheet-transcript { margin: calc(1 * var(--u)) 0; }
+  .sheet-page .sheet-badge { --f: 2.4; margin-top: calc(3 * var(--u)); }
+  .sheet-page .sheet-badge-reed { flex-direction: row; }
+  .sheet-page .sheet-at-face-iris,
+  .sheet-page .sheet-at-face-reed { --w: 19; }
+  .sheet-page .sheet-name { font-size: calc(5 * var(--u)); }
+  .sheet-page .sheet-speech,
+  .sheet-page .sheet-badge-reed .sheet-speech { margin: 0 0 0 calc(-2.4 * var(--u)); }
+  .sheet-page .sheet-badge-reed .sheet-transcript { padding-right: 0.9em; padding-left: 1.5em; }
+  .sheet-page .sheet-badge-reed .sheet-voice { margin-left: auto; }
 
-  .sheet-page .sheet-pricing { display: grid; grid-template-columns: 1fr calc(52 * var(--u)); column-gap: calc(3 * var(--u)); align-content: start; padding-top: calc(6 * var(--u)); padding-bottom: calc(7 * var(--u)); }
-  .sheet-page .sheet-pricing > h2 { font-size: calc(6 * var(--u)); }
+  .sheet-page .sheet-pricing { display: grid; grid-template-columns: 1fr calc(51 * var(--u)); align-content: center; column-gap: calc(5 * var(--u)); padding-top: calc(7 * var(--u)); padding-bottom: calc(8 * var(--u)); }
   .sheet-page .sheet-pricing > * { grid-column: 1; }
-  .sheet-page .sheet-pricing > .sheet-line { --f: 2.6; margin-top: calc(2 * var(--u)); }
-  .sheet-page .sheet-plus { margin-top: calc(2.4 * var(--u)); font-size: calc(3.6 * var(--u)); }
-  .sheet-page .sheet-plates { --d: 27; --f: 2.35; grid-column: 2; grid-row: 1 / span 5; align-items: center; margin: 0; }
-  .sheet-page .sheet-plate[data-plan='annual'] { margin: calc(4 * var(--u)) 0 0 calc(-2 * var(--u)); }
-  .sheet-page .sheet-small { --f: 2.35; margin-top: calc(1 * var(--u)); }
+  .sheet-page .sheet-pricing > h2 { font-size: calc(6 * var(--u)); }
+  .sheet-page .sheet-pricing > .sheet-line { --f: 2.5; margin-top: calc(2 * var(--u)); }
+  .sheet-page .sheet-pricing > .sheet-small { --f: 2.35; margin-top: calc(2 * var(--u)); }
+  .sheet-page .sheet-at-towel { --x: 34; --y: 5; --w: 12; }
+  .sheet-page .sheet-pricing > .sheet-price { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .sheet-page .sheet-plus { margin: 0 auto calc(-2.4 * var(--u)); font-size: calc(4.8 * var(--u)); }
+  .sheet-page .sheet-plates { --d: 27; --f: 2.35; }
 
   .sheet-page .sheet-faq { padding: calc(4 * var(--u)) calc(4 * var(--u)) 0; }
   .sheet-page .sheet-questions { display: grid; grid-template-columns: 1fr 1fr; align-items: start; column-gap: calc(4 * var(--u)); }
 
-  .sheet-page .sheet-closing { height: calc(50 * var(--u)); margin-top: calc(4 * var(--u)); }
-  .sheet-page .sheet-closing > h2 { left: calc(4 * var(--u)); top: calc(10 * var(--u)); font-size: calc(6.6 * var(--u)); width: calc(44 * var(--u)); }
-  .sheet-page .sheet-closing-ask { left: calc(4 * var(--u)); right: auto; bottom: calc(10 * var(--u)); width: calc(34 * var(--u)); }
+  .sheet-page .sheet-closing { height: calc(52 * var(--u)); margin-top: calc(4 * var(--u)); }
+  .sheet-page .sheet-closing > h2 { top: calc(8 * var(--u)); width: calc(44 * var(--u)); font-size: calc(7 * var(--u)); }
+  .sheet-page .sheet-closing-ask { right: auto; bottom: calc(9 * var(--u)); width: calc(34 * var(--u)); }
   .sheet-page .sheet-closing .sheet-cta { height: calc(7.4 * var(--u)); font-size: calc(3.2 * var(--u)); }
-  .sheet-page .sheet-at-iris-closing { --x: 52; --y: 2; --w: 23; }
-  .sheet-page .sheet-at-reed-closing { --x: 70; --y: 0; --w: 24; }
+  .sheet-page .sheet-at-duo { --x: 50; --y: 1; --w: 45; }
 
-  .sheet-page .sheet-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 32px; padding: 14px calc(4 * var(--u)) 20px; }
+  .sheet-page .sheet-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 32px; padding: 12px calc(4 * var(--u)) 18px; }
 }
 
 /* ================================================================== on a desk */
 
 @media (min-width: 1000px) {
-  .sheet-page { --u: 1cqw; }
-  .sheet-page .sheet-header { height: 60px; }
-
-  .sheet-page .sheet-board { display: grid; grid-template-columns: 54fr 46fr; }
+  .sheet-page .sheet-board { display: grid; grid-template-columns: 52fr 48fr; }
   .sheet-page .sheet-hero,
-  .sheet-page .sheet-how { grid-column: 1 / -1; }
+  .sheet-page .sheet-how { grid-column: 1 / -1; --h: 64; }
 
-  .sheet-page .sheet-hero { --h: 43; }
-  .sheet-page .sheet-how { --h: 58; }
+  .sheet-page .sheet-hero { --h: 42; }
+  .sheet-page .sheet-how { --h: 69; }
 
-  .sheet-page .sheet-at-title { --x: 4; --y: 1; --w: 48; font-size: calc(8 * var(--u)); }
-  .sheet-page .sheet-at-ask { --x: 4.5; --y: 33; --w: 26; }
-  .sheet-page .sheet-at-ask .sheet-cta { height: calc(5.4 * var(--u)); font-size: calc(2.4 * var(--u)); }
-  .sheet-page .sheet-at-free { --x: 41; --y: 25; --w: 13; --f: 3.7; --f2: 1.9; }
-  .sheet-page .sheet-at-loop { --x: 52; --y: 0; --w: 20; }
-  .sheet-page .sheet-at-iris-hero { --x: 70; --y: 1; --w: 20.5; }
-  .sheet-page .sheet-at-says-voice { --x: 84; --y: 1; --w: 14; --f: 1.6; }
+  .sheet-page .sheet-at-title { --x: 4; --y: 0; --w: 50; font-size: calc(8.2 * var(--u)); }
+  .sheet-page .sheet-at-ask { --x: 4.5; --y: 34; --w: 26; }
+  .sheet-page .sheet-at-ask .sheet-cta { height: calc(5.2 * var(--u)); font-size: calc(2.4 * var(--u)); }
+  .sheet-page .sheet-at-free { --x: 36; --y: 27; --w: 14; --f: 3.9; --f2: 2.1; }
+  .sheet-page .sheet-at-loop { --x: 50; --y: 14; --w: 20; --r: -3deg; }
+  .sheet-page .sheet-at-says-voice { --x: 69; --y: 4; --w: 15; --f: 1.75; }
+  .sheet-page .sheet-at-kettlebell { --x: 38; --y: 41; --w: 11; }
 
-  .sheet-page .sheet-at-plan { --x: 4; --y: 2; --w: 26; font-size: calc(3.9 * var(--u)); }
-  .sheet-page .sheet-at-program { --x: 5; --y: 15; --w: 17; --r: -5deg; }
-  .sheet-page .sheet-at-says-short { --x: 19; --y: 19; --w: 14; --f: 1.55; }
-  .sheet-page .sheet-at-says-done { --x: 20; --y: 26; --w: 13; --f: 1.55; }
-  .sheet-page .sheet-at-form { --x: 28; --y: 2; --w: 18; --r: 2deg; font-size: calc(3.5 * var(--u)); }
-  .sheet-page .sheet-at-camera { --x: 45; --y: 0; --w: 17; --r: 3deg; }
-  .sheet-page .sheet-at-reed-form { --x: 30; --y: 19; --w: 17; }
-  .sheet-page .sheet-at-says-form { --x: 28; --y: 14; --w: 14; --f: 1.55; }
-  .sheet-page .sheet-at-log { --x: 63; --y: 2; --w: 20; font-size: calc(3.5 * var(--u)); }
-  .sheet-page .sheet-at-says-log { --x: 73; --y: 11; --w: 11; --f: 1.8; }
-  .sheet-page .sheet-at-reed-log { --x: 63; --y: 10; --w: 13; }
-  .sheet-page .sheet-at-sets { --x: 63; --y: 20; --w: 18; --a: 0.66; --f: 1.45; }
-  .sheet-page .sheet-at-track { --x: 46; --y: 37; --w: 18; font-size: calc(3.2 * var(--u)); }
-  .sheet-page .sheet-at-chart { --x: 46; --y: 47; --w: 15; --a: 0.7; --f: 1.5; }
-  .sheet-page .sheet-at-record { --x: 58; --y: 48; --w: 9; --f: 1.6; }
-  .sheet-page .sheet-at-contact { --x: 65; --y: 36; --w: 18; font-size: calc(3.2 * var(--u)); }
-  .sheet-page .sheet-at-thread { --x: 80; --y: 6; --w: 18; }
-  .sheet-page .sheet-at-iris-texts { --x: 70; --y: 34; --w: 11; }
-  .sheet-page .sheet-at-plus { --x: 82; --y: 40; --w: 13; --f: 1.45; }
-  .sheet-page .sheet-at-call { --x: 76; --y: 49; --w: 22; --a: 0.21; --f: 1.55; }
+  .sheet-page .sheet-at-plan { --x: 4; --y: 2; --w: 36; font-size: calc(5 * var(--u)); }
+  .sheet-page .sheet-at-program { --x: 5; --y: 14; --w: 21.5; --r: -5deg; }
+  .sheet-page .sheet-at-says-short { --x: 24; --y: 19; --w: 13; --f: 1.7; }
+  .sheet-page .sheet-at-says-done { --x: 24.5; --y: 27; --w: 14; --f: 1.7; }
+  .sheet-page .sheet-at-bottle { --x: 89; --y: -40; --w: 8; }
+  .sheet-page .sheet-at-form { --x: 72; --y: 12; --w: 26; font-size: calc(3.9 * var(--u)); }
+  .sheet-page .sheet-at-camera { --x: 74; --y: -29; --w: 19.5; --r: 4deg; }
+  .sheet-page .sheet-at-stopwatch { --x: 68; --y: -23; --w: 8; }
+  .sheet-page .sheet-at-log { --x: 50; --y: 15; --w: 24; font-size: calc(4 * var(--u)); }
+  .sheet-page .sheet-at-says-log { --x: 58; --y: 23.5; --w: 11; --f: 1.9; }
+  .sheet-page .sheet-at-sets { --x: 40; --y: 29; --w: 32; --a: 0.42; --f: 1.6; --legs: 11.2; --ledge-w: 34; }
+  .sheet-page .sheet-at-track { --x: 29; --y: 46.5; --w: 24; font-size: calc(3.2 * var(--u)); --r: -2deg; }
+  .sheet-page .sheet-at-chart { --x: 29; --y: 57; --w: 16; --a: 0.7; --f: 1.6; }
+  .sheet-page .sheet-at-trophy { --x: 44.5; --y: 61; --w: 8; }
+  .sheet-page .sheet-at-record { --x: 44.5; --y: 52; --w: 9.5; --f: 1.8; }
+  .sheet-page .sheet-at-contact { --x: 53; --y: 45; --w: 25; font-size: calc(4 * var(--u)); }
+  .sheet-page .sheet-at-thread { --x: 77; --y: 34; --w: 19; }
+  .sheet-page .sheet-at-plus { --x: 82; --y: 70; --w: 13; --f: 1.45; }
+  .sheet-page .sheet-at-dumbbell { --x: 27; --y: 34; --w: 11; }
+  .sheet-page .sheet-at-call { --x: 53; --y: 60; --w: 25; --a: 0.2; --f: 1.6; }
 
-  .sheet-page .sheet-coaches,
-  .sheet-page .sheet-pricing { padding: calc(3 * var(--u)) calc(2 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); }
-  .sheet-page .sheet-coaches > h2 { font-size: calc(3.9 * var(--u)); }
-  .sheet-page .sheet-coaches > .sheet-line { --f: 1.6; margin-top: calc(1.2 * var(--u)); }
-  .sheet-page .sheet-badges { gap: calc(2 * var(--u)); }
-  .sheet-page .sheet-badge { grid-template-columns: calc(9.5 * var(--u)) 1fr; column-gap: calc(1.2 * var(--u)); margin-top: calc(2 * var(--u)); font-size: calc(1.45 * var(--u)); }
-  .sheet-page .sheet-badge > .sheet-sticker { --w: 9.5; }
-  .sheet-page .sheet-name { font-size: calc(2.8 * var(--u)); }
+  .sheet-page .sheet-coaches { padding: calc(3.4 * var(--u)) calc(1 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)); }
+  .sheet-page .sheet-coaches > h2 { font-size: calc(4.4 * var(--u)); }
+  .sheet-page .sheet-coaches > .sheet-line { --f: 1.6; margin-top: calc(1.4 * var(--u)); }
+  .sheet-page .sheet-badges { gap: calc(1 * var(--u)); }
+  .sheet-page .sheet-badge { --f: 1.45; margin-top: calc(2 * var(--u)); }
+  .sheet-page .sheet-at-face-iris,
+  .sheet-page .sheet-at-face-reed { --w: 10.4; }
+  .sheet-page .sheet-name { font-size: calc(3.2 * var(--u)); }
+  .sheet-page .sheet-speech,
+  .sheet-page .sheet-badge-reed .sheet-speech { margin-left: calc(-1.4 * var(--u)); }
 
-  .sheet-page .sheet-pricing { grid-template-columns: 1fr calc(27 * var(--u)); column-gap: calc(1 * var(--u)); padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) 0; }
-  .sheet-page .sheet-pricing > h2 { font-size: calc(3.4 * var(--u)); }
-  .sheet-page .sheet-pricing > .sheet-line { --f: 1.6; }
-  .sheet-page .sheet-plus { font-size: calc(2.2 * var(--u)); }
-  .sheet-page .sheet-plates { --d: 15; --f: 1.45; align-items: start; }
-  .sheet-page .sheet-plate[data-plan='annual'] { margin: calc(5 * var(--u)) 0 0 calc(-3 * var(--u)); }
-  .sheet-page .sheet-small { --f: 1.45; }
+  .sheet-page .sheet-pricing { grid-template-columns: 1fr calc(29.5 * var(--u)); column-gap: calc(1.4 * var(--u)); align-content: start; padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) calc(1 * var(--u)); }
+  .sheet-page .sheet-pricing > h2 { grid-column: 1 / -1; font-size: calc(4.4 * var(--u)); }
+  .sheet-page .sheet-pricing > .sheet-price { grid-row: 3; margin-top: calc(1 * var(--u)); }
+  .sheet-page .sheet-pricing > .sheet-line { --f: 1.6; grid-column: 1 / -1; margin-top: calc(1.4 * var(--u)); }
+  .sheet-page .sheet-pricing > .sheet-small { --f: 1.45; grid-column: 1; grid-row: 3; align-self: center; margin-top: calc(1 * var(--u)); }
+  .sheet-page .sheet-at-towel { --x: 38; --y: 5; --w: 8; }
+  .sheet-page .sheet-plus { margin-bottom: calc(-1.6 * var(--u)); font-size: calc(3 * var(--u)); }
+  .sheet-page .sheet-plates { --d: 14.6; --f: 1.45; }
 
-  .sheet-page .sheet-under { display: grid; grid-template-columns: 56fr 44fr; }
+  .sheet-page .sheet-under { display: grid; grid-template-columns: 57fr 43fr; }
   .sheet-page .sheet-curl { grid-column: 1 / -1; }
-  .sheet-page .sheet-faq { padding: calc(3 * var(--u)) 0 calc(2 * var(--u)) calc(4 * var(--u)); font-size: clamp(16px, calc(1.3 * var(--u)), 30px); }
-  .sheet-page .sheet-faq h2 { font-size: calc(3.2 * var(--u)); }
-  .sheet-page .sheet-questions { column-gap: calc(2.4 * var(--u)); }
+  .sheet-page .sheet-faq { padding: calc(3 * var(--u)) 0 0 calc(4 * var(--u)); font-size: clamp(16px, calc(1.22 * var(--u)), 30px); }
+  .sheet-page .sheet-faq h2 { font-size: calc(3.4 * var(--u)); }
+  .sheet-page .sheet-questions { column-gap: calc(2 * var(--u)); }
 
-  .sheet-page .sheet-closing { height: calc(33 * var(--u)); margin-top: calc(1 * var(--u)); }
-  .sheet-page .sheet-closing > h2 { left: calc(3 * var(--u)); top: calc(5 * var(--u)); width: calc(24 * var(--u)); font-size: calc(4.3 * var(--u)); }
-  .sheet-page .sheet-closing-ask { left: calc(3 * var(--u)); bottom: calc(5 * var(--u)); width: calc(22 * var(--u)); }
-  .sheet-page .sheet-closing .sheet-cta { height: calc(4.8 * var(--u)); font-size: calc(2.1 * var(--u)); }
-  .sheet-page .sheet-at-iris-closing { --x: 18; --y: 2; --w: 14; }
-  .sheet-page .sheet-at-reed-closing { --x: 29; --y: 1; --w: 14.5; }
+  .sheet-page .sheet-closing { height: calc(27 * var(--u)); margin-top: 0; }
+  .sheet-page .sheet-closing > h2 { top: calc(3.5 * var(--u)); left: calc(4 * var(--u)); width: calc(24 * var(--u)); font-size: calc(4 * var(--u)); }
+  .sheet-page .sheet-closing-ask { bottom: calc(3.5 * var(--u)); left: calc(4 * var(--u)); width: calc(19 * var(--u)); }
+  .sheet-page .sheet-closing .sheet-cta { height: calc(4.6 * var(--u)); font-size: calc(1.8 * var(--u)); }
+  .sheet-page .sheet-at-duo { --x: 20; --y: 1; --w: 22; }
 
   .sheet-page .sheet-footer { font-size: clamp(15px, calc(1.1 * var(--u)), 24px); }
 }

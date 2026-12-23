@@ -19,13 +19,17 @@ import {
 } from '../../content';
 import { AppStoreLink, Callout, headerCtaVisibility, MessagesThread, useAskOnScreen, usePastHeroCta } from '../../landing';
 import { labels, lines, sets, thread } from './copy';
-import { heads } from './figures';
-import { Badge, Bubble, Burst, Coach, Phone, Sticker } from './parts';
+import { heads, loose } from './figures';
+import { Badge, Bubble, Burst, Lettering, Loose, Phone, SetCards, Sticker } from './parts';
+import { useSlap } from './useSlap';
 import { useStickers } from './useStickers';
 import './sheet.css';
 
 /** `sizes` for art that fills the share of the board given for phones, tablets and wider. */
 const share = (narrow: number, middle: number, wide: number) => `(max-width: 599px) ${narrow}vw, (max-width: 999px) ${middle}vw, ${wide}vw`;
+
+/** A telephone handset, for the two buttons on the call. */
+const HANDSET = 'M6.6 3.8 8.500 3.400c.6-.1 1.100.2 1.300.7l1.100 2.700c.2.5.1 1-.3 1.400L9.500 9.300c.9 1.900 2.400 3.400 4.300 4.300l1.100-1.200c.3-.4.9-.5 1.400-.3l2.700 1.100c.5.2.8.7.7 1.300l-.4 1.900c-.2.9-1 1.600-1.900 1.600C10.800 18 5 12.200 5 5.700c0-.9.700-1.700 1.600-1.900Z';
 
 const follow = footerNav.find(({ title }) => title === 'Follow')?.links ?? [];
 const contact = footerNav.flatMap(({ links }) => links).filter(({ href }) => href.startsWith('mailto:'));
@@ -46,6 +50,7 @@ export default function SheetPage() {
   const askOnScreen = useAskOnScreen(headerAsk, heroAsk, closingAsk);
   const showHeaderCta = askOnScreen === null ? pastHeroCta : !askOnScreen;
   useStickers(page);
+  useSlap(page);
 
   const plusTag = getCoachChannel('imessage').plusTag;
 
@@ -63,48 +68,39 @@ export default function SheetPage() {
       <main id="main-content">
         <div className="sheet-board" data-sheet-board>
           <section id="product" className="sheet-scene sheet-hero">
-            <h1 className="sheet-lettering sheet-at-title">{positioning.statement}</h1>
+            <Lettering as="h1" className="sheet-at-title">{positioning.statement}</Lettering>
             <div className="sheet-at-ask" ref={heroAsk}><AppStoreLink className="sheet-cta">{calls.download}</AppStoreLink></div>
             <Burst spot="free">{labels.freeWeek[0]} <small>{labels.freeWeek[1]}</small></Burst>
-            <Phone spot="loop" screen={loopWorkoutSetIris} eager sizes={share(47, 26, 20)}>
+            <Phone spot="loop" screen={loopWorkoutSetIris} eager sizes={share(44, 27, 20)} ledge="loop" ledgeSizes={share(34, 21, 15)}>
               <Callout x={84} y={74} point="down">{labels.voiceRing}</Callout>
-              <Callout x={14} y={86} point="up">{labels.voiceReps}</Callout>
+              <Callout className="sheet-second-label" x={14} y={86} point="up">{labels.voiceReps}</Callout>
             </Phone>
-            <Coach spot="irisHero" className="iris-hero" sizes={share(42, 27, 21)} />
-            <Bubble spot="says-voice" from="iris" tail="down-left">{lines.voice}</Bubble>
+            <Bubble spot="says-voice" from="iris" tail="left">{lines.voice}</Bubble>
+            <Loose spot="kettlebell" sizes={share(24, 14, 9)} />
           </section>
 
           <section id="how-it-works" className="sheet-scene sheet-how" aria-label={sections['how-it-works'].label}>
-            <h2 className="sheet-lettering sheet-at-plan">{getCapability('plan').headline}</h2>
-            <Phone spot="program" screen={captureProgramPushReed} sizes={share(42, 26, 17)}>
+            <Lettering as="h2" className="sheet-at-plan">{getCapability('plan').headline}</Lettering>
+            <Phone spot="program" screen={captureProgramPushReed} sizes={share(42, 29, 21)}>
               <Callout x={36} y={16.5} point="up">{labels.planDays}</Callout>
             </Phone>
             <Bubble spot="says-short" from="you" tail="right">{lines.planYou}</Bubble>
             <Bubble spot="says-done" from="reed" tail="left">{lines.planReed}</Bubble>
+            <Loose spot="bottle" sizes={share(18, 10, 7)} />
 
-            <h2 className="sheet-lettering sheet-at-form">{getCapability('form').headline}</h2>
-            <Phone spot="camera" screen={captureWorkoutSetReedCamera} sizes={share(42, 28, 17)}>
+            <Lettering as="h2" className="sheet-at-form" tone="white">{getCapability('form').headline}</Lettering>
+            <Phone spot="camera" screen={captureWorkoutSetReedCamera} sizes={share(44, 29, 20)}>
               <Callout x={74} y={23} point="right">{labels.formCamera}</Callout>
+              <Callout className="sheet-second-label" x={79} y={72.5} point="right">{labels.formCoach}</Callout>
             </Phone>
-            <Coach spot="reedForm" className="reed-form" sizes={share(44, 27, 18)} />
-            <Bubble spot="says-form" from="reed" tail="down-right">{lines.form}</Bubble>
+            <Loose spot="stopwatch" sizes={share(22, 12, 8)} />
 
-            <h2 className="sheet-lettering sheet-at-log">{getCapability('logging').headline}</h2>
+            <Lettering as="h2" className="sheet-at-log" tone="yellow">{getCapability('logging').headline}</Lettering>
             <Bubble spot="says-log" from="you" tail="down-right">{lines.logYou}</Bubble>
-            <Coach spot="reedLog" className="reed-log" sizes={share(40, 22, 14)} />
-            <Sticker spot="sets" backing={<span className="sheet-sets-back" />}>
-              <ul className="sheet-sets">
-                {sets.map(({ name, target, logged }) => (
-                  <li key={name} data-logged={logged ? '' : undefined}>
-                    <span>{name}</span> <b>{target}</b>
-                    {logged && <em>{labels.logged}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7.5" /></svg></em>}
-                  </li>
-                ))}
-              </ul>
-            </Sticker>
+            <SetCards sets={sets} ledgeSizes={share(26, 17, 11)} />
 
-            <h2 className="sheet-lettering sheet-at-track">{getCapability('tracking').headline}</h2>
-            <Sticker spot="chart" backing={<span className="sheet-chart-back" />}>
+            <Lettering as="h2" className="sheet-at-track">{getCapability('tracking').headline}</Lettering>
+            <Sticker spot="chart" backing={<span className="sheet-card-back" />}>
               <div className="sheet-chart">
                 <p>{labels.liftName}</p>
                 <svg viewBox="0 0 200 74" aria-hidden="true">
@@ -114,32 +110,35 @@ export default function SheetPage() {
                 <ol>{labels.lifts.map((lift) => <li key={lift}>{lift}</li>)}</ol>
               </div>
             </Sticker>
+            <Loose spot="trophy" sizes={share(26, 14, 9)} />
             <Burst spot="record">{labels.record}</Burst>
 
-            <h2 className="sheet-lettering sheet-at-contact">{getCapability('contact').headline}</h2>
-            <Coach spot="irisTexts" className="iris-texts" sizes={share(38, 26, 14)} />
-            <Phone spot="thread" screen={<MessagesThread coach="iris" lines={thread} animate />} sizes={share(50, 34, 19)} />
+            <Lettering as="h2" className="sheet-at-contact">{getCapability('contact').headline}</Lettering>
+            <Phone spot="thread" screen={<MessagesThread coach="iris" lines={thread} animate />} sizes={share(48, 31, 20)} ledge="thread" ledgeSizes={share(24, 16, 11)} />
             {plusTag && <p className="sheet-tag sheet-at-plus">{plusTag}</p>}
+            <Loose spot="dumbbell" sizes={share(28, 14, 9)} />
             <Sticker spot="call" backing={<span className="sheet-call-back" />}>
               <p className="sheet-call">
                 <img src={heads.caller.still.sm.src} width={heads.caller.still.sm.width} height={heads.caller.still.sm.height} alt="" loading="lazy" decoding="async" draggable={false} />
                 <span>{labels.calling}</span>
-                <svg className="sheet-decline" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.8c-.8-1-.7-2.4.3-3.2 4.700-3.700 11.700-3.700 16.400 0 1 .8 1.100 2.200.3 3.200l-.9 1.100c-.4.5-1.100.6-1.600.3l-2.500-1.400c-.5-.3-.7-.8-.6-1.300l.2-1.300c-2-.7-4.200-.7-6.200 0l.2 1.300c.1.5-.1 1-.6 1.300L6 16.200c-.5.3-1.200.2-1.600-.3Z" /></svg>
-                <svg className="sheet-accept" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.600 3.800 8.500 3.400c.6-.1 1.100.2 1.300.7l1.100 2.700c.2.5.1 1-.3 1.400L9.500 9.300c.9 1.900 2.400 3.400 4.300 4.300l1.100-1.200c.3-.4.9-.5 1.400-.3l2.700 1.100c.5.2.8.7.7 1.300l-.4 1.900c-.2.9-1 1.600-1.900 1.600C10.800 18 5 12.200 5 5.700c0-.9.700-1.700 1.600-1.900Z" /></svg>
+                <svg className="sheet-decline" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(135 12 12)" d={HANDSET} /></svg>
+                <svg className="sheet-accept" viewBox="0 0 24 24" aria-hidden="true"><path d={HANDSET} /></svg>
               </p>
             </Sticker>
           </section>
 
           <section id="coaches" className="sheet-scene sheet-coaches">
-            <h2 className="sheet-lettering">{coachIntro.headline}</h2>
-            <p className="sheet-line">{coachIntro.description}</p>
+            <Lettering as="h2">{coachIntro.headline}</Lettering>
+            <p className="sheet-line"><span>{coachIntro.description}</span></p>
             <div className="sheet-badges">{coachOrder.map((id) => <Badge key={id} coach={id} />)}</div>
           </section>
 
           <section id="pricing" className="sheet-scene sheet-pricing">
-            <h2 className="sheet-lettering">{freeWeek.headline}</h2>
-            <p className="sheet-line">{freeWeek.terms}</p>
-            <h3 className="sheet-plus">{pricing.planName}</h3>
+            <Lettering as="h2">{freeWeek.headline}</Lettering>
+            <p className="sheet-line"><span>{freeWeek.terms}</span></p>
+            <Loose spot="towel" sizes={share(24, 13, 8)} />
+            <div className="sheet-price">
+            <Lettering as="h3" className="sheet-plus" tone="yellow">{pricing.planName}</Lettering>
             <div className="sheet-plates">
               {pricing.planOrder.map((period) => {
                 const { price, unit, standardRateSentence } = pricing.plans[period];
@@ -150,7 +149,8 @@ export default function SheetPage() {
                 );
               })}
             </div>
-            <p className="sheet-small">{pricing.smallPrint}</p>
+            </div>
+            <p className="sheet-line sheet-small"><span>{pricing.smallPrint}</span></p>
           </section>
         </div>
 
@@ -170,11 +170,8 @@ export default function SheetPage() {
           </section>
 
           <section className="sheet-closing" data-sheet-board aria-labelledby="sheet-closing-line">
-            <h2 className="sheet-lettering" id="sheet-closing-line">{positioning.closingLine}</h2>
-            <div className="sheet-pair">
-              <Coach spot="irisClosing" className="iris-closing" sizes={share(40, 24, 16)} />
-              <Coach spot="reedClosing" className="reed-closing" sizes={share(40, 24, 16)} />
-            </div>
+            <Lettering as="h2" id="sheet-closing-line">{positioning.closingLine}</Lettering>
+            <Loose spot="duo" alt={loose.duo.art.alt} sizes={share(62, 42, 26)} />
             <div className="sheet-closing-ask" ref={closingAsk}><AppStoreLink className="sheet-cta">{calls.download}</AppStoreLink></div>
           </section>
         </div>

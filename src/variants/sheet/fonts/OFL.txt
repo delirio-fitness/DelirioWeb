@@ -1,6 +1,7 @@
 rubik-black.woff2 and gabarito.woff2 are subsets of Rubik (its Black weight) and Gabarito (weights
 500 to 800), converted to WOFF2 and reduced to Basic Latin, Latin-1 and general punctuation for this
-page with fontTools. They are Modified Versions under the licence below.
+page with fontTools. rubik-black-outline.woff2 is Rubik Black with every letter grown by 0.165 em and
+its holes filled, for the outline behind the lettering. They are Modified Versions under the licence below.
 
 Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
