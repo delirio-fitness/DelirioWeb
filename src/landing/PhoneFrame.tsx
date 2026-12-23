@@ -93,7 +93,7 @@ export function PhoneFrame({
   if (isLoop(screen)) {
     content = (
       <>
-        <img src={screen.poster.src} width={screen.width} height={screen.height} style={FILL_STYLE} alt={alt ?? screen.alt} loading={loading} decoding="async" />
+        <img width={screen.width} height={screen.height} style={FILL_STYLE} alt={alt ?? screen.alt} loading={loading} src={screen.poster.src} decoding="async" />
         {/* Sources arrive only near the viewport; until a frame is decoded the poster shows through. Hidden
             until then, or a browser with scripting off draws its own dark controls over the poster. */}
         <video ref={video} style={loaded ? FILL_STYLE : HIDDEN_STYLE} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} onPlay={onPlay} onPause={onPause}>
@@ -105,7 +105,6 @@ export function PhoneFrame({
   } else if (isCapture(screen)) {
     content = (
       <img
-        src={screen.lg.src}
         srcSet={srcSet(screen)}
         sizes={sizes}
         width={screen.lg.width}
@@ -113,6 +112,7 @@ export function PhoneFrame({
         style={FILL_STYLE}
         alt={alt ?? screen.alt}
         loading={loading}
+        src={screen.lg.src}
         decoding="async"
         {...(eager ? { fetchpriority: 'high' } : {})}
       />
@@ -127,7 +127,6 @@ export function PhoneFrame({
       <div className="phone-frame-screen" style={SCREEN_STYLE}>{content}</div>
       <img
         className="phone-frame-bezel"
-        src={bezel.lg.src}
         srcSet={srcSet(bezel)}
         sizes={sizes}
         width={bezel.lg.width}
@@ -135,6 +134,7 @@ export function PhoneFrame({
         style={sticker ? STICKER_STYLE : BEZEL_STYLE}
         alt=""
         loading={loading}
+        src={bezel.lg.src}
         decoding="async"
       />
       {isLoop(screen) && (

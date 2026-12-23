@@ -66,13 +66,13 @@ export function Sticker({ art, sizes, eager = false, className = '', alt = art.a
   return (
     <img
       className={className}
-      src={art.sticker.lg.src}
       srcSet={srcSet(art.sticker)}
       sizes={sizes}
       width={art.sticker.lg.width}
       height={art.sticker.lg.height}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
+      src={art.sticker.lg.src}
       decoding={eager ? 'sync' : 'async'}
       {...(eager ? { fetchpriority: 'high' } : {})}
     />

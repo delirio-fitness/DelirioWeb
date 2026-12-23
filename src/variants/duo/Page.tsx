@@ -89,7 +89,7 @@ function HeaderSwitch({ hand, shown }: { hand: Hand; shown: boolean }) {
           onFocus={() => warm(id)}
           onClick={(event) => hand(id, event.currentTarget)}
         >
-          <img src={heads[id].sm.src} width={heads[id].sm.width} height={heads[id].sm.height} alt="" loading="lazy" decoding="async" />
+          <img width={heads[id].sm.width} height={heads[id].sm.height} alt="" loading="lazy" src={heads[id].sm.src} decoding="async" />
         </button>
       ))}
     </div>
@@ -100,7 +100,7 @@ function HeaderSwitch({ hand, shown }: { hand: Hand; shown: boolean }) {
 function Window({ host, head, className, talking = false }: { host: CoachId; head: CoachHead; className: string; talking?: boolean }) {
   return (
     <div className={`duo-window ${className}`} data-by={host} data-voice={host} data-talking={talking ? '' : undefined}>
-      <img src={head.lg.src} srcSet={srcSet(head)} sizes="(max-width: 899px) 34vw, 14vw" width={head.lg.width} height={head.lg.height} alt="" loading="lazy" decoding="async" />
+      <img srcSet={srcSet(head)} sizes="(max-width: 899px) 34vw, 14vw" width={head.lg.width} height={head.lg.height} alt="" loading="lazy" src={head.lg.src} decoding="async" />
     </div>
   );
 }
@@ -215,7 +215,7 @@ export default function DuoPage() {
                 </Phone>
                 <Bubble by="host" lines={bubbles.plan} tail="right" className="duo-plan-line" />
                 <Bubble by="other" lines={{ iris: bubbles.heckle.iris, reed: bubbles.heckle.reed }} tail="bottom-left" className="duo-heckle" />
-                <img className="duo-heckler" data-layout-bleed-ok="" key={host} src={heads[other].sm.src} width={256} height={256} alt="" loading="lazy" decoding="async" />
+                <img className="duo-heckler" data-layout-bleed-ok="" key={host} width={256} height={256} alt="" loading="lazy" src={heads[other].sm.src} decoding="async" />
               </Stage>
             )} />
             <Tile id="voice" ground="deep" flip stage={(
@@ -282,7 +282,7 @@ export default function DuoPage() {
               <h2 className="duo-h2 duo-voice">{freeWeek.headline}</h2>
               <p className="duo-sentence">{freeWeek.terms} {freeWeek.how}</p>
               <div className="duo-aside">
-                <img key={host} src={heads[host].sm.src} width={256} height={256} alt="" loading="lazy" decoding="async" />
+                <img key={host} width={256} height={256} alt="" loading="lazy" src={heads[host].sm.src} decoding="async" />
                 <Bubble by="host" lines={bubbles.price} tail="bottom-left" />
               </div>
               <h3 className="duo-plan-name duo-voice">{pricing.planName}</h3>

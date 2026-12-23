@@ -58,7 +58,7 @@ export function MessagesThread({ coach, lines, stamp, animate = false, startAt =
             <svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
           </span>
           <span className="messages-contact">
-            <img src={head.sm.src} width={head.sm.width} height={head.sm.height} alt="" loading="lazy" decoding="async" />
+            <img width={head.sm.width} height={head.sm.height} alt="" loading="lazy" src={head.sm.src} decoding="async" />
             <span>
               {name}
               <svg viewBox="0 0 8 14"><path d="m1.5 1.5 5 5.5-5 5.5" /></svg>

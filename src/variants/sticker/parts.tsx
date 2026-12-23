@@ -47,13 +47,13 @@ export function Figure({ slot, sceneVw = 50, className = '' }: { slot: Slot; sce
     <img
       className={`sticker-figure${behind ? ' sticker-figure--behind' : ''} ${className}`.trim()}
       style={style}
-      src={lg.src}
       srcSet={srcSet(art.sticker)}
       sizes={sizesFor(stack.w, (split.w * sceneVw) / 100)}
       width={lg.width}
       height={lg.height}
       alt={art.alt}
       loading="lazy"
+      src={lg.src}
       decoding="async"
     />
   );
@@ -67,13 +67,13 @@ export function OnEdge({ perch, boxVw }: { perch: Perch; boxVw: readonly [number
     <img
       className="sticker-figure sticker-perch"
       style={{ '--perch-x': `${x}%`, '--perch-w': `${w}%`, '--perch-sx': `${split.x}%`, '--perch-sw': `${split.w}%`, '--perch-lift': `${-art.contactY}%` } as CSSProperties}
-      src={lg.src}
       srcSet={srcSet(art.sticker)}
       sizes={sizesFor((boxVw[0] * w) / 100, (boxVw[1] * split.w) / 100)}
       width={lg.width}
       height={lg.height}
       alt={art.alt}
       loading="lazy"
+      src={lg.src}
       decoding="async"
       data-layout-overlap-ok={overlaps ? '' : undefined}
     />
