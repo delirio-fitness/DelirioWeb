@@ -6,11 +6,11 @@ import {
   irisThumbsUp,
   irisWaistUp,
   reedArmsFolded,
+  reedFistBump,
   reedHeadListening,
   reedOnPhone,
   reedPointing,
   reedStreetBomber,
-  reedThumbsUp,
   reedWaistUp,
   type CoachArt,
   type CoachHead,
@@ -48,8 +48,8 @@ export const figures = {
   /** Coach cards: waist-up, sitting on the bottom edge of each card. */
   coachIris: irisWaistUp,
   coachReed: reedWaistUp,
-  /** Closing ask, left: Reed with a thumbs-up and an open smile. */
-  closingReed: reedThumbsUp,
+  /** Closing ask, left: Reed holding out a fist for a fist bump. */
+  closingReed: reedFistBump,
   /** Closing ask, right. */
   closingIris: irisHandOnHipAnklesCrossed,
 } as const satisfies Record<string, CoachArt>;
