@@ -21,47 +21,49 @@ describe('landing variant assignment', () => {
     expect(DEFAULT_LANDING_VARIANT).toBe('sticker');
   });
 
-  it.each(['sticker', 'screen', 'thread'] as const)('assigns the design named by ?v=%s', (variant) => {
+  it.each(['sticker', 'duo', 'sheet'] as const)('assigns the design named by ?v=%s', (variant) => {
     expect(resolveLandingVariant(`?v=${variant}`)).toBe(variant);
   });
 
-  // These pin `screen` and `thread`, opt-in designs, on purpose: `sticker` is
+  // These pin `duo` and `sheet`, opt-in designs, on purpose: `sticker` is
   // the default, so a test that asked for it and got it would pass just as
   // happily with the URL and the store both ignored.
   it('reads the design from the live URL when no search is passed', () => {
-    window.history.replaceState({}, '', '/?v=screen');
-    expect(resolveLandingVariant()).toBe('screen');
+    window.history.replaceState({}, '', '/?v=duo');
+    expect(resolveLandingVariant()).toBe('duo');
   });
 
   it('keeps the assigned design after navigating away from the tagged URL', () => {
-    resolveLandingVariant('?v=screen');
-    expect(resolveLandingVariant('')).toBe('screen');
+    resolveLandingVariant('?v=duo');
+    expect(resolveLandingVariant('')).toBe('duo');
   });
 
   it('lets a later tagged URL move the visitor to a new design', () => {
-    resolveLandingVariant('?v=thread');
-    expect(resolveLandingVariant('?v=screen')).toBe('screen');
-    expect(resolveLandingVariant('')).toBe('screen');
+    resolveLandingVariant('?v=sheet');
+    expect(resolveLandingVariant('?v=duo')).toBe('duo');
+    expect(resolveLandingVariant('')).toBe('duo');
   });
 
-  it.each(['?v=nonsense', '?v=', '?variant=screen', '?v=Screen', '?v=SCREEN'])('falls back to the default for %s', (search) => {
+  it.each(['?v=nonsense', '?v=', '?variant=duo', '?v=Duo', '?v=DUO'])('falls back to the default for %s', (search) => {
     expect(resolveLandingVariant(search)).toBe(DEFAULT_LANDING_VARIANT);
   });
 
   /**
-   * The cells were letters until the experiment moved to whole pages, and
-   * `classic` was the page the redesign replaced. Nothing ever ran on them, but
-   * a pasted link may still carry one, and it has to land on the default rather
-   * than on nothing — or on a stored design it would otherwise have overridden.
+   * The cells were letters until the experiment moved to whole pages, `classic`
+   * was the page the redesign replaced, and `screen` and `thread` were two of
+   * its designs. Nothing ever ran on them, but a pasted link may still carry
+   * one, and it has to land on the default rather than on nothing.
    */
-  it.each(['a', 'b', 'c', 'classic'])('sends a retired ?v=%s to the default rather than nowhere', (retired) => {
+  it.each(['a', 'b', 'c', 'classic', 'screen', 'thread'])('sends a retired ?v=%s to the default rather than nowhere', (retired) => {
     expect(isLandingVariant(retired)).toBe(false);
     expect(resolveLandingVariant(`?v=${retired}`)).toBe(DEFAULT_LANDING_VARIANT);
   });
 
   it('ignores a stored value that is no longer a known design', () => {
-    window.sessionStorage.setItem('delirio:landing-variant', 'b');
-    expect(resolveLandingVariant('')).toBe(DEFAULT_LANDING_VARIANT);
+    for (const retired of ['b', 'thread']) {
+      window.sessionStorage.setItem('delirio:landing-variant', retired);
+      expect(resolveLandingVariant('')).toBe(DEFAULT_LANDING_VARIANT);
+    }
   });
 
   it('survives a session store that refuses to answer', () => {
@@ -72,7 +74,7 @@ describe('landing variant assignment', () => {
       throw new Error('denied');
     });
 
-    expect(resolveLandingVariant('?v=thread')).toBe('thread');
+    expect(resolveLandingVariant('?v=sheet')).toBe('sheet');
     expect(resolveLandingVariant('')).toBe(DEFAULT_LANDING_VARIANT);
 
     getItem.mockRestore();
@@ -80,14 +82,14 @@ describe('landing variant assignment', () => {
   });
 
   it('publishes the design for ad tracking to pick up', () => {
-    publishLandingVariant('screen');
-    expect(window.delirioLandingVariant).toBe('screen');
+    publishLandingVariant('duo');
+    expect(window.delirioLandingVariant).toBe('duo');
   });
 
   it('recognises exactly the three designs', () => {
-    expect(LANDING_VARIANTS).toEqual(['sticker', 'screen', 'thread']);
+    expect(LANDING_VARIANTS).toEqual(['sticker', 'duo', 'sheet']);
     expect(LANDING_VARIANTS.every(isLandingVariant)).toBe(true);
-    expect([undefined, null, '', 'a', 'b', 'c', 'classic', 'Sticker', 1].some(isLandingVariant)).toBe(false);
+    expect([undefined, null, '', 'a', 'b', 'c', 'classic', 'screen', 'thread', 'Sticker', 1].some(isLandingVariant)).toBe(false);
   });
 });
 
@@ -123,16 +125,19 @@ describe('landing pending head script', () => {
     ['', null],
     ['?v=classic', null],
     ['?v=sticker', null],
-    ['?v=screen', null],
-    ['?v=thread', null],
+    ['?v=duo', null],
+    ['?v=sheet', null],
     ['?v=b', null],
+    ['?v=screen', null],
+    ['?v=thread', 'duo'],
     ['?v=nonsense', null],
-    ['', 'thread'],
-    ['?v=classic', 'thread'],
-    ['?v=thread', 'screen'],
-    ['?v=nonsense', 'screen'],
-    ['?v=screen&fbclid=abc', null],
+    ['', 'sheet'],
+    ['?v=classic', 'sheet'],
+    ['?v=sheet', 'duo'],
+    ['?v=nonsense', 'duo'],
+    ['?v=duo&fbclid=abc', null],
     ['', 'b'],
+    ['', 'thread'],
   ];
   const cases = LANDING_VARIANTS.flatMap((documentVariant) => visits.map(([search, stored]) => [documentVariant, search, stored] as const));
 
@@ -150,7 +155,7 @@ describe('landing pending head script', () => {
 
   it('shows the prerendered page anyway if the app never boots', () => {
     jest.useFakeTimers();
-    window.history.replaceState({}, '', '/?v=thread');
+    window.history.replaceState({}, '', '/?v=sheet');
     new Function(scriptFor())();
     expect(pending()).toBe(true);
     jest.advanceTimersByTime(6000);

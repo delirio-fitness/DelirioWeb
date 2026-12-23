@@ -5,12 +5,12 @@ Each directory here is one complete design of the landing page `/`, selected by 
 | id | What it is |
 |---|---|
 | `sticker` | Violet-and-cream, matching the App Store page's sticker look. **The default**, and what the build prerenders into `/`. |
-| `screen` | Dark like the app, led by real app screens, annotated with numbered pins. Opt-in. |
-| `thread` | The product told as a week of messages and calls with a coach. Opt-in. |
+| `duo` | A two-coach page. Opt-in; a placeholder until it is designed. |
+| `sheet` | A very short, one-board page. Opt-in; a placeholder until it is designed. |
 
 The ids are fixed in `src/config/experiment.ts`; `registry.ts` maps them to pages. A visitor keeps the
 design they arrived on for the rest of the tab, and any id not in that list (including the retired
-`a`, `b`, `c` and `classic`, the page the redesigns replaced) gets the default.
+`a`, `b`, `c`, `classic`, `screen` and `thread`) gets the default.
 
 ## The rules
 
@@ -109,7 +109,7 @@ marking; any `jest-axe` violation; a root element without `<id>-page`. Add your 
 
 ## Previewing
 
-`npm run dev`, then `http://localhost:3000/?v=screen` (or `thread`). The choice sticks for the tab;
+`npm run dev`, then `http://localhost:3000/?v=duo` (or `sheet`). The choice sticks for the tab;
 `?v=sticker` goes back to the default.
 
 ## How a design is served

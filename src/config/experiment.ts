@@ -5,15 +5,16 @@
  *
  * - `sticker` — violet and cream, the App Store page's look. **This is what an
  *   untagged visit gets**, and what the build prerenders into `/`.
- * - `screen`, `thread` — the other two redesigns, opt-in.
+ * - `duo` — a two-coach page, opt-in.
+ * - `sheet` — a very short, one-board page, opt-in.
  *
  * The cells used to be letters (`a`, `b`, before that `c`) choosing between two
  * heroes on the same page, and then included `classic`, the page the redesign
- * replaced. **Nothing ever ran on them** — no ad pointed here and no `landing_*`
- * figure exists in Events Manager — so they were free to retire. A stale
- * `?v=a`, `?v=b`, `?v=c` or `?v=classic` falls through to the default rather
- * than resolving to nothing, and so does any other value this file does not
- * list.
+ * replaced, and `screen` and `thread`, two of its designs. **Nothing ever ran on
+ * them** — no ad pointed here and no `landing_*` figure exists in Events Manager
+ * — so they were free to retire. A stale link to any of them falls through to
+ * the default rather than resolving to nothing, and so does any other value this
+ * file does not list.
  *
  * Every fallback goes through `DEFAULT_LANDING_VARIANT`, never a literal, so
  * changing the default is that one constant (plus the eager import in
@@ -25,7 +26,7 @@
  * landing_<id>`), so ad tracking can segment by design without re-deriving the
  * assignment.
  */
-export const LANDING_VARIANTS = ['sticker', 'screen', 'thread'] as const;
+export const LANDING_VARIANTS = ['sticker', 'duo', 'sheet'] as const;
 
 export type LandingVariant = (typeof LANDING_VARIANTS)[number];
 

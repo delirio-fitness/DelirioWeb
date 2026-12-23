@@ -24,7 +24,7 @@ document with `/`'s title and canonical URL, so search engines see one page. On 
 decides what file a URL gets, first match wins:
 
 - `/app/*` and `/app` → `app.html` (200 rewrites).
-- `/  v=<id>  /landing/<id>.html  200!`, one line per design, so `/?v=thread` is served thread's own
+- `/  v=<id>  /landing/<id>.html  200!`, one line per design, so `/?v=duo` is served duo's own
   markup and images. The match is literal, so an unknown `?v=` falls through to `/` and the default.
   `200!` is required because `/` exists as a file.
 - `/terms`, `/privacy` and the retired SEO-guide paths → 301s.
@@ -70,7 +70,7 @@ or pain talk, rescheduling, streaks, or anything else the product does not do, a
 fixture data or a sample camera image "real". The chat captures are preview renders of sample
 conversations: a page shows one as what the chat looks like and says beside it that the conversation is
 a sample. A scripted line or conversation is marked as an example
-where it appears: `thread` tags every exchange "Example", and `sticker` says under every beat that its
+where it appears: `sticker` says under every beat that its
 speech bubbles are example lines written for the page. The redesign's first draft broke all of these and no test catches them, so look at
 every capture at full size before using it.
 
@@ -80,12 +80,13 @@ is correct — do not "fix" it because the website itself runs no coaching.
 ## Landing designs
 
 `/` renders one of three complete designs, each a directory under `src/variants/`: **`sticker`, the
-default** (what bare `delirio.fit` serves and what the build prerenders into `/`), and `screen` and
-`thread`, opt-in by `?v=<id>`. `src/config/experiment.ts` resolves the design, remembers it in
-`sessionStorage` for the tab, and publishes it as `window.delirioLandingVariant`; `LandingFrame` puts
-it on `data-landing-variant` (a `display: contents` wrapper); every conversion carries it to Meta as
-`content_category: landing_<id>`. Any other value, including the retired `a`, `b`, `c` and `classic`,
-gets the default, and a design whose chunk fails to load renders the default rather than a blank page.
+default** (what bare `delirio.fit` serves and what the build prerenders into `/`), and two opt-in by
+`?v=<id>`: `duo`, a two-coach page, and `sheet`, a very short, one-board page. `src/config/experiment.ts`
+resolves the design, remembers it in `sessionStorage` for the tab, and publishes it as
+`window.delirioLandingVariant`; `LandingFrame` puts it on `data-landing-variant` (a `display: contents`
+wrapper); every conversion carries it to Meta as `content_category: landing_<id>`. Any other value,
+including the retired `a`, `b`, `c`, `classic`, `screen` and `thread`, gets the default, and a design
+whose chunk fails to load renders the default rather than a blank page.
 Every fallback goes through `DEFAULT_LANDING_VARIANT`, never a literal.
 
 `experiment.ts` records that no ad had pointed here and no `landing_*` figure existed in Events
@@ -405,7 +406,7 @@ Before reporting any code change as done:
    `npm run build && npm run test:seo`.
 4. **Browser-test the change.** Start `npm run dev` and use the `playwright-cli` skill
    (`.claude/skills/playwright-cli/`) to drive a real browser against `http://localhost:3000`. Visit the
-   affected route — for a landing change, each design it touches (`/?v=screen`, `/?v=thread`; the choice
+   affected route — for a landing change, each design it touches (`/?v=duo`, `/?v=sheet`; the choice
    sticks for the tab, `?v=sticker` goes back) — exercise the change end-to-end, and check
    `playwright-cli console` for new errors or warnings. Typecheck and lint confirm code correctness;
    only the browser confirms feature correctness. If you cannot exercise the flow in a browser, say so

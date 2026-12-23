@@ -21,14 +21,14 @@ type PageModule = { default: ComponentType };
  */
 const loaders: Record<LandingVariant, () => Promise<PageModule>> = {
   sticker: () => import('./sticker/Page'),
-  screen: () => import('./screen/Page'),
-  thread: () => import('./thread/Page'),
+  duo: () => import('./duo/Page'),
+  sheet: () => import('./sheet/Page'),
 };
 
 const lazyPages: Record<LandingVariant, ComponentType> = {
   sticker: lazy(loaders.sticker),
-  screen: lazy(loaders.screen),
-  thread: lazy(loaders.thread),
+  duo: lazy(loaders.duo),
+  sheet: lazy(loaders.sheet),
 };
 
 /** Designs whose chunk `preloadLandingPage` has already fetched. */

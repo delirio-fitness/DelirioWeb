@@ -43,8 +43,8 @@
 # - If a rule ever fails to apply, the page is still right: `/` hides itself
 #   and the app renders the assigned design, as it does under `vite preview`.
 /  v=sticker  /landing/sticker.html  200!
-/  v=screen   /landing/screen.html   200!
-/  v=thread   /landing/thread.html   200!
+/  v=duo      /landing/duo.html      200!
+/  v=sheet    /landing/sheet.html    200!
 
 # Legacy legal paths.
 /terms      /terms-of-service     301!

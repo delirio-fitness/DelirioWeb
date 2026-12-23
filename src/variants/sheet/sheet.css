@@ -1,0 +1,61 @@
+/* A placeholder's stylesheet: enough to read the page and to tell its states apart. */
+.sheet-page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+  background: #f7f2e8;
+  color: #111114;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.sheet-page section {
+  padding: 2rem 0;
+  scroll-margin-top: 4rem;
+}
+
+.sheet-page h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.sheet-page h2 {
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.sheet-page summary {
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+
+.sheet-page .sheet-skip {
+  position: absolute;
+  left: -999px;
+}
+
+.sheet-page .sheet-skip:focus {
+  left: 1rem;
+}
+
+.sheet-page .sheet-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+  background: #f7f2e8;
+}
+
+.sheet-page .sheet-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: #6a3ccd;
+  color: #ffffff;
+}

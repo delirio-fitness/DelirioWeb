@@ -3,8 +3,8 @@
 The marketing site for Delirio, an AI fitness coaching iOS app, at https://delirio.fit.
 
 Run `npm i` to install the dependencies, then `npm run dev` to start the development server on
-http://localhost:3000. The landing page has three designs: `/` is the default, and `/?v=screen` and
-`/?v=thread` show the others.
+http://localhost:3000. The landing page has three designs: `/` is the default, and `/?v=duo` and
+`/?v=sheet` show the others.
 
 Before a change ships, run `npm run typecheck`, `npm run lint` and `npm test`. `npm run build` creates
 the deployable, prerendered build in `build/`; then `npm run test:seo` validates its documents, the

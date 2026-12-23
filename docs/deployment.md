@@ -93,17 +93,17 @@ preview before the change reaches production:
 
 1. Each design is served its own document:
    ```
-   curl -s 'https://<preview>/?v=thread' | grep -o 'data-landing-variant="[a-z]*"' | head -1
+   curl -s 'https://<preview>/?v=duo' | grep -o 'data-landing-variant="[a-z]*"' | head -1
    ```
-   prints `data-landing-variant="thread"`; likewise `screen` and `sticker`.
+   prints `data-landing-variant="duo"`; likewise `sheet` and `sticker`.
 2. Ad parameters do not stop the match: the same request with
-   `&fbclid=test&utm_source=facebook&utm_campaign=x` appended still prints `thread`. Netlify's
+   `&fbclid=test&utm_source=facebook&utm_campaign=x` appended still prints `duo`. Netlify's
    documentation suggests extra parameters might prevent a match; its own matcher library says they do
    not. If it prints `sticker`, ad visits fall back to the hide-and-replace path and extra rule lines
    are needed.
-3. `/?v=nonsense`, `/?v=classic`, `/?v=b` and bare `/` print `sticker`, with status 200.
+3. `/?v=nonsense`, `/?v=thread`, `/?v=classic`, `/?v=b` and bare `/` print `sticker`, with status 200.
 4. Each of those responses has exactly one `<link rel="canonical" href="https://delirio.fit/">`.
-5. In a phone browser, `/?v=thread` requests no `*-sticker-1000.webp` and paints thread at once.
+5. In a phone browser, `/?v=duo` requests no `*-sticker-1000.webp` and paints duo at once.
 6. `/app` and `/app/iris` still hand off, `/terms` 301s, and an unknown path 404s.
 
 ## Release checklist
