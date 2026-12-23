@@ -917,7 +917,7 @@
 
 .duo-page .duo-footer-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 20px;
   margin-top: 18px;
 }
