@@ -34,11 +34,12 @@
 
   /* One hundredth of the sheet's width: every place, size and font size on the board is in it. */
   --u: 1cqw;
+  --backing: 28cqw 23.2cqw;
 
   position: relative;
   overflow: clip;
   container-type: inline-size;
-  background: var(--sheet-yellow);
+  background: var(--sheet-yellow) url('./backing.svg') 50% 0 / var(--backing);
   color: var(--sheet-ink);
   font-family: 'Sheet Text', 'Trebuchet MS', system-ui, sans-serif;
   font-weight: 600;
@@ -149,6 +150,10 @@
   --edge: var(--sheet-paper);
 
   position: relative;
+  /* Room for the outline inside the box: Safari cuts what a filtered element paints outside it. */
+  box-sizing: content-box;
+  margin: -0.2em;
+  padding: 0.2em;
   color: var(--letters);
   font-family: 'Sheet Lettering', 'Arial Black', sans-serif;
   font-weight: 900;
@@ -172,7 +177,7 @@
   content: attr(data-text);
   content: attr(data-text) / '';
   position: absolute;
-  inset: 0;
+  inset: 0.2em;
   z-index: -1;
   color: var(--edge);
   font-family: 'Sheet Outline', sans-serif;
@@ -211,7 +216,8 @@
 .sheet-page .sheet-board {
   position: relative;
   isolation: isolate;
-  background: url('./backing.svg') 50% 0 / 111px 92px;
+  width: calc(100 * var(--u));
+  margin: 0 auto;
 }
 
 .sheet-page .sheet-scene {
@@ -378,10 +384,6 @@
   position: absolute;
   inset: 0;
   display: block;
-}
-
-.sheet-page .callout {
-  font-family: 'Sheet Text', sans-serif;
 }
 
 /* --------------------------------------------------------------- the bubbles */
@@ -763,7 +765,6 @@
   background: var(--sheet-paper);
   box-shadow: 0 0.12em 0.4em var(--sheet-shadow);
   line-height: 1.22;
-  text-wrap: pretty;
 }
 
 .sheet-page .sheet-voice {
@@ -773,6 +774,7 @@
   display: flex;
   margin: -1.1em 0.6em 0 auto;
   overflow: hidden;
+  min-height: max(44px, 2.1em);
   padding: 0 1em;
   border: 0.14em solid #fff;
   border-radius: 0.8em;
@@ -1105,7 +1107,7 @@
 .sheet-page .sheet-pricing > h2 { font-size: calc(10.4 * var(--u)); rotate: -1.5deg; }
 .sheet-page .sheet-pricing > .sheet-line { --f: 4.6; margin-top: calc(4 * var(--u)); }
 .sheet-page .sheet-at-towel { --x: 73; --y: 5; --w: 24; --r: 8deg; --z: 2; }
-.sheet-page .sheet-plus { z-index: 13; width: max-content; margin: calc(4 * var(--u)) auto calc(-4 * var(--u)); font-size: calc(7.6 * var(--u)); rotate: 2deg; }
+.sheet-page .sheet-plus { z-index: 13; width: max-content; margin: calc(4 * var(--u) - 0.2em) auto calc(-4 * var(--u) - 0.2em); font-size: calc(7.6 * var(--u)); rotate: 2deg; }
 .sheet-page .sheet-plates { --d: 46; --f: 4.4; }
 .sheet-page .sheet-plate[data-plan='annual'] { margin-left: calc(-1 * var(--u)); }
 .sheet-page .sheet-pricing > .sheet-small { --f: 4.4; margin-top: calc(3 * var(--u)); }
@@ -1113,7 +1115,7 @@
 .sheet-page .sheet-faq { padding: 24px 18px 0; font-size: 16px; }
 .sheet-page .sheet-faq h2 { margin-bottom: 6px; color: var(--sheet-yellow); font-size: 32px; }
 
-.sheet-page .sheet-closing { height: calc(84 * var(--u)); margin-top: 20px; --z: 0; }
+.sheet-page .sheet-closing { height: calc(82 * var(--u)); margin-top: 20px; --z: 0; }
 .sheet-page .sheet-closing > h2 { position: absolute; top: calc(6 * var(--u)); left: calc(5 * var(--u)); z-index: 12; width: calc(50 * var(--u)); font-size: calc(8.4 * var(--u)); rotate: -2deg; }
 .sheet-page .sheet-closing-ask { position: absolute; right: calc(5 * var(--u)); bottom: calc(3 * var(--u)); left: calc(5 * var(--u)); z-index: 60; }
 .sheet-page .sheet-closing .sheet-cta { width: 100%; height: calc(15 * var(--u)); font-size: calc(6.4 * var(--u)); }
@@ -1136,6 +1138,8 @@
 /* ===================================================== on a tablet, or sideways */
 
 @media (min-width: 600px) {
+  .sheet-page { --backing: 13.6cqw 11.27cqw; }
+
   .sheet-page .sheet-call { gap: 0.5em; padding: 0 0.7em; }
   .sheet-page .sheet-call span { white-space: nowrap; }
   .sheet-page .sheet-call .sheet-decline { display: block; }
@@ -1194,7 +1198,7 @@
   .sheet-page .sheet-pricing > .sheet-small { --f: 2.35; margin-top: calc(2 * var(--u)); }
   .sheet-page .sheet-at-towel { --x: 34; --y: 5; --w: 12; }
   .sheet-page .sheet-pricing > .sheet-price { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
-  .sheet-page .sheet-plus { margin: 0 auto calc(-2.4 * var(--u)); font-size: calc(4.8 * var(--u)); }
+  .sheet-page .sheet-plus { margin: -0.2em auto calc(-2.4 * var(--u) - 0.2em); font-size: calc(4.8 * var(--u)); }
   .sheet-page .sheet-plates { --d: 27; --f: 2.35; }
 
   .sheet-page .sheet-faq { padding: calc(4 * var(--u)) calc(4 * var(--u)) 0; }
@@ -1211,7 +1215,12 @@
 
 /* ================================================================== on a desk */
 
-@media (min-width: 1000px) {
+/* Not on a screen taller than it is wide: the whole sheet would nearly fit, both download links with it. */
+@media (min-width: 1000px) and (min-aspect-ratio: 1 / 1) {
+  /* On a window wide and short, the height decides: the download link stays in the first view. */
+  .sheet-page * { --u: min(1cqw, max(10px, (100vh - 64px) / 40)); }
+  .sheet-page { --backing: 7.7cqw 6.38cqw; }
+
   .sheet-page .sheet-board { display: grid; grid-template-columns: 52fr 48fr; }
   .sheet-page .sheet-hero,
   .sheet-page .sheet-how { grid-column: 1 / -1; --h: 64; }
@@ -1237,7 +1246,7 @@
   .sheet-page .sheet-at-stopwatch { --x: 68; --y: -23; --w: 8; }
   .sheet-page .sheet-at-log { --x: 50; --y: 15; --w: 24; font-size: calc(4 * var(--u)); }
   .sheet-page .sheet-at-says-log { --x: 58; --y: 23.5; --w: 11; --f: 1.9; }
-  .sheet-page .sheet-at-sets { --x: 40; --y: 29; --w: 32; --a: 0.42; --f: 1.6; --legs: 11.2; --ledge-w: 34; }
+  .sheet-page .sheet-at-sets { --x: 40; --y: 29; --w: 32; --a: 0.42; --f: 1.54; --legs: 11.2; --ledge-w: 34; }
   .sheet-page .sheet-at-track { --x: 29; --y: 46.5; --w: 24; font-size: calc(3.2 * var(--u)); --r: -2deg; }
   .sheet-page .sheet-at-chart { --x: 29; --y: 57; --w: 16; --a: 0.7; --f: 1.6; }
   .sheet-page .sheet-at-trophy { --x: 44.5; --y: 61; --w: 8; }
@@ -1265,20 +1274,20 @@
   .sheet-page .sheet-pricing > .sheet-line { --f: 1.6; grid-column: 1 / -1; margin-top: calc(1.4 * var(--u)); }
   .sheet-page .sheet-pricing > .sheet-small { --f: 1.45; grid-column: 1; grid-row: 3; align-self: center; margin-top: calc(1 * var(--u)); }
   .sheet-page .sheet-at-towel { --x: 38; --y: 5; --w: 8; }
-  .sheet-page .sheet-plus { margin-bottom: calc(-1.6 * var(--u)); font-size: calc(3 * var(--u)); }
+  .sheet-page .sheet-plus { margin-bottom: calc(-1.6 * var(--u) - 0.2em); font-size: calc(3 * var(--u)); }
   .sheet-page .sheet-plates { --d: 14.6; --f: 1.45; }
 
-  .sheet-page .sheet-under { display: grid; grid-template-columns: 57fr 43fr; }
-  .sheet-page .sheet-curl { grid-column: 1 / -1; }
+  .sheet-page .sheet-under { display: grid; grid-template-columns: calc(57 * var(--u)) calc(43 * var(--u)); justify-content: center; }
+  .sheet-page .sheet-curl { grid-column: 1 / -1; justify-self: center; width: 104cqw; margin: 0; }
   .sheet-page .sheet-faq { padding: calc(3 * var(--u)) 0 0 calc(4 * var(--u)); font-size: clamp(16px, calc(1.22 * var(--u)), 30px); }
   .sheet-page .sheet-faq h2 { font-size: calc(3.4 * var(--u)); }
   .sheet-page .sheet-questions { column-gap: calc(2 * var(--u)); }
 
-  .sheet-page .sheet-closing { height: calc(27 * var(--u)); margin-top: 0; }
+  .sheet-page .sheet-closing { height: calc(26 * var(--u)); margin-top: 0; }
   .sheet-page .sheet-closing > h2 { top: calc(3.5 * var(--u)); left: calc(4 * var(--u)); width: calc(24 * var(--u)); font-size: calc(4 * var(--u)); }
-  .sheet-page .sheet-closing-ask { bottom: calc(3.5 * var(--u)); left: calc(4 * var(--u)); width: calc(19 * var(--u)); }
+  .sheet-page .sheet-closing-ask { bottom: calc(2.5 * var(--u)); left: calc(4 * var(--u)); width: calc(19 * var(--u)); }
   .sheet-page .sheet-closing .sheet-cta { height: calc(4.6 * var(--u)); font-size: calc(1.8 * var(--u)); }
   .sheet-page .sheet-at-duo { --x: 20; --y: 1; --w: 22; }
 
-  .sheet-page .sheet-footer { font-size: clamp(15px, calc(1.1 * var(--u)), 24px); }
+  .sheet-page .sheet-footer { padding-inline: calc((100cqw - 92 * var(--u)) / 2); font-size: clamp(15px, calc(1.1 * var(--u)), 24px); }
 }

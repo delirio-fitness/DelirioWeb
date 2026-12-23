@@ -111,6 +111,15 @@ describe('picking a sticker up', () => {
     expect(clear).toBe(true);
   });
 
+  it('lands in view, however hard it is thrown', () => {
+    const { grip, offset } = kettlebell();
+    point('pointerdown', grip, 550, 550);
+    point('pointermove', window, 400, 700);
+    point('pointermove', window, 300, 1200);
+    point('pointerup', window, 300, 1200);
+    expect(offset()[1]).toBeLessThanOrEqual(window.innerHeight - 600);
+  });
+
   it('leaves an up-and-down swipe to the page', () => {
     const { sticker, grip, offset } = kettlebell();
     point('pointerdown', grip, 550, 550, touch);

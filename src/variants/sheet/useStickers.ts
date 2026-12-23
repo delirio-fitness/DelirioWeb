@@ -10,6 +10,7 @@ const MOUSE_SLACK = 4;
 const TOUCH_SLACK = 8;
 /** How far a throw carries: this many milliseconds at the speed it left the hand. */
 const CARRY_MS = 220;
+const CARRY_MAX = 420;
 /** The length of the `translate` transition in sheet.css. */
 const FLIGHT_MS = 420;
 
@@ -181,10 +182,20 @@ export function useStickers(page: RefObject<HTMLElement>): void {
       const last = held.trail[held.trail.length - 1];
       const resting = !last || event.timeStamp - last.at > 80;
       const span = Math.max(16, event.timeStamp - first.at);
-      const carry = resting ? 0 : CARRY_MS / span;
+      const carryX = resting ? 0 : ((event.pageX - first.x) / span) * CARRY_MS;
+      const carryY = resting ? 0 : ((event.pageY - first.y) / span) * CARRY_MS;
+      const tame = Math.min(1, CARRY_MAX / Math.max(1, Math.hypot(carryX, carryY)));
       const wanted = {
-        x: held.from.x + (event.pageX - held.start.x) + (event.pageX - first.x) * carry,
-        y: held.from.y + (event.pageY - held.start.y) + (event.pageY - first.y) * carry,
+        x: held.from.x + event.pageX - held.start.x + carryX * tame,
+        y: held.from.y + event.pageY - held.start.y + carryY * tame,
+      };
+      // However hard it is thrown, it lands on the part of the board in view.
+      const { bounds } = held;
+      const view = {
+        left: Math.max(bounds.left, window.scrollX),
+        top: Math.max(bounds.top, window.scrollY),
+        right: Math.min(bounds.right, window.scrollX + document.documentElement.clientWidth || Infinity),
+        bottom: Math.min(bounds.bottom, window.scrollY + window.innerHeight),
       };
       settle(root, held.sticker);
       const own = (element: Element) => held.sticker.contains(element);
@@ -192,7 +203,7 @@ export function useStickers(page: RefObject<HTMLElement>): void {
         .filter((element) => !own(element))
         .map(boxOf)
         .filter((box) => box.right - box.left > 2 && box.bottom - box.top > 2);
-      const landing = restingPlace(held.home, wanted, held.bounds, keep);
+      const landing = restingPlace(held.home, wanted, view, keep);
       const others = Array.from(offsets.keys()).filter((sticker) => sticker !== held.sticker).map(bodyOf);
       if (landing === HOME && homeIsTaken(held.home, others)) tidy();
       rest(held.sticker, landing);
@@ -225,14 +236,15 @@ export function useStickers(page: RefObject<HTMLElement>): void {
     window.addEventListener('click', click, true);
     window.addEventListener('keydown', key);
 
-    let width = root.clientWidth;
+    const sheet = root.querySelector('[data-sheet-board]') ?? root;
+    let width = sheet.clientWidth;
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-      if (root.clientWidth === width) return;
-      width = root.clientWidth;
+      if (sheet.clientWidth === width) return;
+      width = sheet.clientWidth;
       cancel();
       tidy();
     });
-    resize?.observe(root);
+    resize?.observe(sheet);
 
     return () => {
       cancel();

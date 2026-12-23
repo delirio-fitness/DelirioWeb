@@ -104,11 +104,11 @@ export function Phone({ spot, screen, eager, sizes, ledge, ledgeSizes = sizes, c
   ledgeSizes?: string;
   children?: ReactNode;
 }) {
-  const { sm } = phoneBezel.sticker;
+  const { sm, lg } = phoneBezel.sticker;
   const leans = ledge && ledges[ledge].art.framing === 'ledge-lean';
   const outline = (
     <span className="sheet-phone-back">
-      <img src={sm.src} width={sm.width} height={sm.height} style={BEZEL_BOX} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+      <img src={sm.src} srcSet={srcSet({ sm, lg })} sizes={sizes} width={lg.width} height={lg.height} style={BEZEL_BOX} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
     </span>
   );
   return (
