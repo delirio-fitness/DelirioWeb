@@ -24,24 +24,27 @@ instead. If something you need is missing, say so; do not draw or generate it.
 
 | Family | Exports | Files | Sizes |
 |---|---|---|---|
-| Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedOnPhone`, `reedPointing`, `reedThumbsUp`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisCallingOut`, `irisCheckingPhone`, `irisCelebrating`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–51 KB small, 78–139 KB large |
+| Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedOnPhone`, `reedPointing`, `reedFistBump`, `reedClipboard`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisCallingOut`, `irisCheckingPhone`, `irisCelebrating`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–51 KB small, 78–139 KB large |
+| Figures on an edge | `reedLedgeWatching`, `reedLedgeWriting`, `irisLedgeCallout`, `irisLedgePhone`; all in `ledgeFigures` | `coaches/` | seated 389x750 and 778x1500; leaning 700 or 783 wide and twice that; each plain and `.sticker` |
+| Both coaches | `duoHighFive` | `coaches/` | 900x1000 and 1800x2000, plain and `.sticker` |
+| Props | `propKettlebell`, `propDumbbell`, `propTrophy`, `propStopwatch`, `propWaterBottle`, `propTowel`; all in `props` | `props/` | about 300 and 600 px tall, plain and `.sticker` |
 | Coach heads | `reedHeadNeutral`, `reedHeadHappy`, `reedHeadListening`, `reedHeadOnPhone`, and the same four for Iris; all in `coachHeads` | `heads/` | 256 and 640 square — 7–10 KB / 19–31 KB |
 | App captures | 31 December app screens, including six chat threads and the coach picker; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–34 KB / 15–75 KB |
 | Product loop | `loopWorkoutSetIris` | `video/` | 600x1304, 9.7 s, silent: mp4 391 KB, webm 319 KB, poster 28 KB |
 | Phone frame | `phoneBezel`; use it through `PhoneFrame` | `frame/` | 540 and 1350 wide (12 / 37 KB); with the sticker outline, 636 and 1590 (22 / 72 KB) |
 | Coach voices | `voiceReed`, `voiceIris`, `coachVoices`; use them through `VoiceButton` | `voice/` | mp3, 6.5 s and 5.6 s — 52 / 45 KB |
 
-Every image is WebP (alpha where the art has it). The whole kit is about 9.5 MB on disk; no page
+Every image is WebP (alpha where the art has it). The whole kit is about 13 MB on disk; no page
 should ship more than a handful of it.
 
 ## Coach art
 
-All from the catalog's current set: the v3 full-body renders (2026-09-07), the six v1 gesture poses
-added in December 2026 (`reedOnPhone`, `reedPointing`, `reedThumbsUp`, `irisCallingOut`,
-`irisCheckingPhone`, `irisCelebrating`), and the v2 heads (re-derived onto the v3 body face). Sizes: the small file is for phones, the large for a desktop hero
+All from the catalog's current set: the v3 full-body renders (2026-09-07), the gesture poses
+added in December 2026 (`reedOnPhone`, `reedPointing`, `reedFistBump`, `reedClipboard`, `irisCallingOut`,
+`irisCheckingPhone`, `irisCelebrating`), the edge figures, duo and props of the same month, and the v2 heads (re-derived onto the v3 body face). Sizes: the small file is for phones, the large for a desktop hero
 up to about 900 CSS px tall at 2x.
 
-- **One box for every full-body file.** All twenty full-body figures, both coaches, sit on the same
+- **One box for every full-body file.** All twenty-one full-body figures, both coaches, sit on the same
   1400x2880-master-pixel box, so at the same CSS height every pose is at the same scale and stands on
   the same baseline; Reed and Iris side by side at equal heights are correctly proportioned. The box
   includes room for the sticker outline and shadow, so a figure fills about 92% of its file's height.
@@ -58,6 +61,37 @@ up to about 900 CSS px tall at 2x.
   talking head (the coaches' viseme heads are deprecated); `listening` is the closest, and `on-phone`
   suits "the coach texts you".
 
+### Figures on an edge
+
+`ledgeFigures` are drawn to sit on the top edge of a phone or card. Each carries two numbers, so place
+them from data and not by eye: `contactY`, the row that goes on the edge as a percent of the file's
+height (the same for plain and sticker), and `bodyHeight`, the fraction of a full-body file's height
+that gives the coach the same head size.
+
+| Export | `framing` | `contactY` | `bodyHeight` |
+|---|---|---|---|
+| `reedLedgeWatching` | `ledge-lean` | 100 | 0.346 |
+| `irisLedgeCallout` | `ledge-lean` | 100 | 0.35 |
+| `reedLedgeWriting` | `ledge-seat` | 60.56 | 0.75 |
+| `irisLedgePhone` | `ledge-seat` | 63.7 | 0.75 |
+
+- **Leaning** (`ledge-lean`): the bottom of the file goes flush on the top edge, with no gap. The cut is
+  flat, and shows if it floats. These two are drawn at twice the others' size, outline included: beside
+  other art show them at half size, which is what `bodyHeight` works out to.
+- **Seated** (`ledge-seat`): draw them **in front of** the phone or card, with the `contactY` row on its
+  top edge, so the legs hang over its face. `reedLedgeWriting`'s pencil tip lands about 9% of the
+  file's height below the edge; put what he is writing there. Keep the edge under `irisLedgePhone`'s
+  resting hand, on the viewer's right.
+- To put a figure's row on the top edge of a box, position it in that box with `top: 0` and
+  `transform: translateY(-<contactY>%)`.
+- `irisLedgeCallout`'s speech bubble belongs on the viewer's right, by the cupped hand. The other three
+  look down and never meet the visitor.
+
+`duoHighFive` stands on the full bodies' height box, so equal CSS heights are equal scale. The hands
+overlap, so it cannot be split. **Props** share the figures' outline width at their large size but are not drawn to
+scale with each other or the coaches; on violet or white use the sticker, since the violet and white
+parts lose their edge there.
+
 ### Before you put art side by side
 
 - **Reed's four folded-arm poses read almost identically at small sizes** (they differ only in the
@@ -65,7 +99,7 @@ up to about 900 CSS px tall at 2x.
 - **Waist-up art is a different face group.** Its skin is lighter and the faces slightly different
   from both the full bodies and the heads. Never show a waist-up next to a full body or a head at a
   size where faces can be compared.
-- **The v3 faces are neutral** (Reed's mouth is a flat line); the six December poses smile, some with
+- **The v3 faces are neutral** (Reed's mouth is a flat line); the December poses smile, some with
   teeth showing. They are the same character, but a smiling pose next to a neutral one reads as a
   change of mood, so pair them on purpose. The coaches in the App Store frames are not catalog art
   and are not in this kit. Do not lift them from the frames, and do not mix those frames with this
@@ -75,6 +109,7 @@ up to about 900 CSS px tall at 2x.
     sixth of the figure's width past his sleeve. Put what he points at close beside him on that side.
   - `reedOnPhone` holds the phone to the ear on the viewer's left, and the raised elbow makes it wider
     on that side than the default.
+  - `reedFistBump` holds the fist on the viewer's left; the clipboard in `reedClipboard` is on the right.
   - `irisCelebrating` is the widest pose (both fists up); `irisCheckingPhone` the narrowest, and she
     looks at the phone, not the viewer, so it is wrong where she should address the visitor.
   - The three Iris poses are slightly fuller through the hips and upper thighs than `irisStanding`
@@ -155,7 +190,8 @@ CRF 26) and VP9 (CRF 36), 30 fps; the poster is the first frame.
 - `scripts/assets/build_kit.py` rebuilds every file, this manifest, `captures/README.md` and the
   contact sheet; its tables are the source of truth for names, alt text and choices. It needs the
   catalog masters fetched to a scratch directory (no `--lock`) and the DelirioApp checkout. Only the
-  coach art needs the masters: `--only bezel,captures,loop,voices,manifest,sheet` runs without them.
+  coach art needs the masters: `--only bezel,captures,loop,voices,manifest,sheet` runs without them. `--only coaches
+  --names reedFistBump,propTowel` rebuilds just those files.
 - `scripts/assets/coach_art.py` makes one coach file. To make a sticker at another size, run it with
   the box from the lockfile: `uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880
   --height 1400 --sticker`, then `delirio-assets pin <id> --file OUT --derived-by "<that command with

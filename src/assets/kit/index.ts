@@ -34,10 +34,14 @@ import img_reed_pointing_1000 from './coaches/reed-pointing-1000.webp';
 import img_reed_pointing_2000 from './coaches/reed-pointing-2000.webp';
 import img_reed_pointing_sticker_1000 from './coaches/reed-pointing-sticker-1000.webp';
 import img_reed_pointing_sticker_2000 from './coaches/reed-pointing-sticker-2000.webp';
-import img_reed_thumbs_up_1000 from './coaches/reed-thumbs-up-1000.webp';
-import img_reed_thumbs_up_2000 from './coaches/reed-thumbs-up-2000.webp';
-import img_reed_thumbs_up_sticker_1000 from './coaches/reed-thumbs-up-sticker-1000.webp';
-import img_reed_thumbs_up_sticker_2000 from './coaches/reed-thumbs-up-sticker-2000.webp';
+import img_reed_fist_bump_1000 from './coaches/reed-fist-bump-1000.webp';
+import img_reed_fist_bump_2000 from './coaches/reed-fist-bump-2000.webp';
+import img_reed_fist_bump_sticker_1000 from './coaches/reed-fist-bump-sticker-1000.webp';
+import img_reed_fist_bump_sticker_2000 from './coaches/reed-fist-bump-sticker-2000.webp';
+import img_reed_clipboard_1000 from './coaches/reed-clipboard-1000.webp';
+import img_reed_clipboard_2000 from './coaches/reed-clipboard-2000.webp';
+import img_reed_clipboard_sticker_1000 from './coaches/reed-clipboard-sticker-1000.webp';
+import img_reed_clipboard_sticker_2000 from './coaches/reed-clipboard-sticker-2000.webp';
 import img_reed_waist_up_1000 from './coaches/reed-waist-up-1000.webp';
 import img_reed_waist_up_2000 from './coaches/reed-waist-up-2000.webp';
 import img_reed_waist_up_sticker_1000 from './coaches/reed-waist-up-sticker-1000.webp';
@@ -86,6 +90,50 @@ import img_iris_waist_up_1000 from './coaches/iris-waist-up-1000.webp';
 import img_iris_waist_up_2000 from './coaches/iris-waist-up-2000.webp';
 import img_iris_waist_up_sticker_1000 from './coaches/iris-waist-up-sticker-1000.webp';
 import img_iris_waist_up_sticker_2000 from './coaches/iris-waist-up-sticker-2000.webp';
+import img_reed_ledge_watching_675 from './coaches/reed-ledge-watching-675.webp';
+import img_reed_ledge_watching_1350 from './coaches/reed-ledge-watching-1350.webp';
+import img_reed_ledge_watching_sticker_675 from './coaches/reed-ledge-watching-sticker-675.webp';
+import img_reed_ledge_watching_sticker_1350 from './coaches/reed-ledge-watching-sticker-1350.webp';
+import img_reed_ledge_writing_750 from './coaches/reed-ledge-writing-750.webp';
+import img_reed_ledge_writing_1500 from './coaches/reed-ledge-writing-1500.webp';
+import img_reed_ledge_writing_sticker_750 from './coaches/reed-ledge-writing-sticker-750.webp';
+import img_reed_ledge_writing_sticker_1500 from './coaches/reed-ledge-writing-sticker-1500.webp';
+import img_iris_ledge_callout_700 from './coaches/iris-ledge-callout-700.webp';
+import img_iris_ledge_callout_1400 from './coaches/iris-ledge-callout-1400.webp';
+import img_iris_ledge_callout_sticker_700 from './coaches/iris-ledge-callout-sticker-700.webp';
+import img_iris_ledge_callout_sticker_1400 from './coaches/iris-ledge-callout-sticker-1400.webp';
+import img_iris_ledge_phone_750 from './coaches/iris-ledge-phone-750.webp';
+import img_iris_ledge_phone_1500 from './coaches/iris-ledge-phone-1500.webp';
+import img_iris_ledge_phone_sticker_750 from './coaches/iris-ledge-phone-sticker-750.webp';
+import img_iris_ledge_phone_sticker_1500 from './coaches/iris-ledge-phone-sticker-1500.webp';
+import img_duo_high_five_1000 from './coaches/duo-high-five-1000.webp';
+import img_duo_high_five_2000 from './coaches/duo-high-five-2000.webp';
+import img_duo_high_five_sticker_1000 from './coaches/duo-high-five-sticker-1000.webp';
+import img_duo_high_five_sticker_2000 from './coaches/duo-high-five-sticker-2000.webp';
+import img_prop_kettlebell_319 from './props/prop-kettlebell-319.webp';
+import img_prop_kettlebell_638 from './props/prop-kettlebell-638.webp';
+import img_prop_kettlebell_sticker_319 from './props/prop-kettlebell-sticker-319.webp';
+import img_prop_kettlebell_sticker_638 from './props/prop-kettlebell-sticker-638.webp';
+import img_prop_dumbbell_299 from './props/prop-dumbbell-299.webp';
+import img_prop_dumbbell_598 from './props/prop-dumbbell-598.webp';
+import img_prop_dumbbell_sticker_299 from './props/prop-dumbbell-sticker-299.webp';
+import img_prop_dumbbell_sticker_598 from './props/prop-dumbbell-sticker-598.webp';
+import img_prop_trophy_310 from './props/prop-trophy-310.webp';
+import img_prop_trophy_620 from './props/prop-trophy-620.webp';
+import img_prop_trophy_sticker_310 from './props/prop-trophy-sticker-310.webp';
+import img_prop_trophy_sticker_620 from './props/prop-trophy-sticker-620.webp';
+import img_prop_stopwatch_336 from './props/prop-stopwatch-336.webp';
+import img_prop_stopwatch_672 from './props/prop-stopwatch-672.webp';
+import img_prop_stopwatch_sticker_336 from './props/prop-stopwatch-sticker-336.webp';
+import img_prop_stopwatch_sticker_672 from './props/prop-stopwatch-sticker-672.webp';
+import img_prop_water_bottle_341 from './props/prop-water-bottle-341.webp';
+import img_prop_water_bottle_682 from './props/prop-water-bottle-682.webp';
+import img_prop_water_bottle_sticker_341 from './props/prop-water-bottle-sticker-341.webp';
+import img_prop_water_bottle_sticker_682 from './props/prop-water-bottle-sticker-682.webp';
+import img_prop_towel_286 from './props/prop-towel-286.webp';
+import img_prop_towel_572 from './props/prop-towel-572.webp';
+import img_prop_towel_sticker_286 from './props/prop-towel-sticker-286.webp';
+import img_prop_towel_sticker_572 from './props/prop-towel-sticker-572.webp';
 import img_reed_head_neutral_256 from './heads/reed-head-neutral-256.webp';
 import img_reed_head_neutral_640 from './heads/reed-head-neutral-640.webp';
 import img_reed_head_happy_256 from './heads/reed-head-happy-256.webp';
@@ -191,11 +239,8 @@ export type KitImage = {
   height: number;
 };
 
-export type CoachArt = {
-  coach: Coach;
-  /** full-body: one shared box for every pose of both coaches (same scale, same baseline).
-   *  waist-up: runs off the bottom edge; place it on an edge. */
-  framing: 'full-body' | 'waist-up';
+/** Cut-out art, plain and as a die-cut sticker. */
+export type StickerArt = {
   /** The catalog master this was derived from (see .delirio-assets.lock). */
   catalogId: string;
   alt: string;
@@ -205,6 +250,24 @@ export type CoachArt = {
   lg: KitImage;
   /** Same canvas and figure position, with a baked white die-cut outline and soft shadow. */
   sticker: { sm: KitImage; lg: KitImage };
+};
+
+export type CoachArt = StickerArt & {
+  coach: Coach;
+  /** full-body: one shared box for every pose of both coaches (same scale, same baseline).
+   *  waist-up: runs off the bottom edge; place it on an edge.
+   *  ledge-lean, ledge-seat: made to sit on an edge; see `LedgeArt`. */
+  framing: 'full-body' | 'waist-up' | 'ledge-lean' | 'ledge-seat';
+};
+
+/** A figure made to sit on the top edge of a phone or card.
+ *  ledge-lean: behind the edge, the file's bottom flush on it. ledge-seat: in front, legs over the face. */
+export type LedgeArt = CoachArt & {
+  framing: 'ledge-lean' | 'ledge-seat';
+  /** The row that goes on the edge, as a percent of the file's height from the top (plain and sticker alike). */
+  contactY: number;
+  /** Show the file at this fraction of a full-body file's height to give both coaches the same head size. */
+  bodyHeight: number;
 };
 
 export type CoachHead = {
@@ -365,14 +428,24 @@ export const reedPointing: CoachArt = {
   sticker: { sm: { src: img_reed_pointing_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_pointing_sticker_2000, width: 972, height: 2000 } },
 };
 
-export const reedThumbsUp: CoachArt = {
+export const reedFistBump: CoachArt = {
   coach: 'reed',
   framing: 'full-body',
-  catalogId: 'coach-reed_full-body-pose-6_v1',
-  alt: "Reed giving a thumbs-up with a warm, open smile, in his gym kit.",
-  sm: { src: img_reed_thumbs_up_1000, width: 486, height: 1000 },
-  lg: { src: img_reed_thumbs_up_2000, width: 972, height: 2000 },
-  sticker: { sm: { src: img_reed_thumbs_up_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_thumbs_up_sticker_2000, width: 972, height: 2000 } },
+  catalogId: 'coach-reed_full-body-pose-6_v2',
+  alt: "Reed holding out a fist for a fist bump, with a small closed smile, in his gym kit.",
+  sm: { src: img_reed_fist_bump_1000, width: 486, height: 1000 },
+  lg: { src: img_reed_fist_bump_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_reed_fist_bump_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_fist_bump_sticker_2000, width: 972, height: 2000 } },
+};
+
+export const reedClipboard: CoachArt = {
+  coach: 'reed',
+  framing: 'full-body',
+  catalogId: 'coach-reed_full-body-pose-7_v1',
+  alt: "Reed holding up a violet clipboard with a checklist and pointing at it with a pencil, in his gym kit.",
+  sm: { src: img_reed_clipboard_1000, width: 486, height: 1000 },
+  lg: { src: img_reed_clipboard_2000, width: 972, height: 2000 },
+  sticker: { sm: { src: img_reed_clipboard_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_clipboard_sticker_2000, width: 972, height: 2000 } },
 };
 
 export const reedWaistUp: CoachArt = {
@@ -497,7 +570,124 @@ export const irisWaistUp: CoachArt = {
 
 
 /** Every full-body and waist-up figure, in kit order (Reed first). */
-export const coachFigures: readonly CoachArt[] = [reedStanding, reedArmsFoldedAnkleCrossed, reedArmsFoldedKneeForward, reedArmsFoldedLegsCrossed, reedArmsFolded, reedThreeQuarter, reedStreetBomber, reedOnPhone, reedPointing, reedThumbsUp, reedWaistUp, irisStanding, irisThumbsUp, irisHandOnHipAnklesCrossed, irisFlex, irisHandOnHip, irisThreeQuarter, irisStreetCropHoodie, irisCallingOut, irisCheckingPhone, irisCelebrating, irisWaistUp];
+export const coachFigures: readonly CoachArt[] = [reedStanding, reedArmsFoldedAnkleCrossed, reedArmsFoldedKneeForward, reedArmsFoldedLegsCrossed, reedArmsFolded, reedThreeQuarter, reedStreetBomber, reedOnPhone, reedPointing, reedFistBump, reedClipboard, reedWaistUp, irisStanding, irisThumbsUp, irisHandOnHipAnklesCrossed, irisFlex, irisHandOnHip, irisThreeQuarter, irisStreetCropHoodie, irisCallingOut, irisCheckingPhone, irisCelebrating, irisWaistUp];
+
+
+// ---------------------------------------------------------------- coaches: on an edge
+
+export const reedLedgeWatching: LedgeArt = {
+  coach: 'reed',
+  framing: 'ledge-lean',
+  contactY: 100,
+  bodyHeight: 0.346,
+  catalogId: 'coach-reed_waist-up-ledge-watching_v1',
+  alt: "Reed leaning on his folded arms and looking down with a small, approving smile.",
+  sm: { src: img_reed_ledge_watching_675, width: 783, height: 675 },
+  lg: { src: img_reed_ledge_watching_1350, width: 1567, height: 1350 },
+  sticker: { sm: { src: img_reed_ledge_watching_sticker_675, width: 783, height: 675 }, lg: { src: img_reed_ledge_watching_sticker_1350, width: 1567, height: 1350 } },
+};
+
+export const reedLedgeWriting: LedgeArt = {
+  coach: 'reed',
+  framing: 'ledge-seat',
+  contactY: 60.56,
+  bodyHeight: 0.75,
+  catalogId: 'coach-reed_full-body-ledge-writing_v1',
+  alt: "Reed sitting on an edge, writing below him with an oversized yellow pencil.",
+  sm: { src: img_reed_ledge_writing_750, width: 389, height: 750 },
+  lg: { src: img_reed_ledge_writing_1500, width: 778, height: 1500 },
+  sticker: { sm: { src: img_reed_ledge_writing_sticker_750, width: 389, height: 750 }, lg: { src: img_reed_ledge_writing_sticker_1500, width: 778, height: 1500 } },
+};
+
+export const irisLedgeCallout: LedgeArt = {
+  coach: 'iris',
+  framing: 'ledge-lean',
+  contactY: 100,
+  bodyHeight: 0.35,
+  catalogId: 'coach-iris_waist-up-ledge-callout_v1',
+  alt: "Iris leaning on her forearm and calling out, one hand cupped beside her smiling mouth.",
+  sm: { src: img_iris_ledge_callout_700, width: 700, height: 700 },
+  lg: { src: img_iris_ledge_callout_1400, width: 1400, height: 1400 },
+  sticker: { sm: { src: img_iris_ledge_callout_sticker_700, width: 700, height: 700 }, lg: { src: img_iris_ledge_callout_sticker_1400, width: 1400, height: 1400 } },
+};
+
+export const irisLedgePhone: LedgeArt = {
+  coach: 'iris',
+  framing: 'ledge-seat',
+  contactY: 63.7,
+  bodyHeight: 0.75,
+  catalogId: 'coach-iris_full-body-ledge-phone_v1',
+  alt: "Iris sitting on an edge with her legs crossed, laughing at a message on her phone.",
+  sm: { src: img_iris_ledge_phone_750, width: 389, height: 750 },
+  lg: { src: img_iris_ledge_phone_1500, width: 778, height: 1500 },
+  sticker: { sm: { src: img_iris_ledge_phone_sticker_750, width: 389, height: 750 }, lg: { src: img_iris_ledge_phone_sticker_1500, width: 778, height: 1500 } },
+};
+
+
+export const ledgeFigures: readonly LedgeArt[] = [reedLedgeWatching, reedLedgeWriting, irisLedgeCallout, irisLedgePhone];
+
+/** Both coaches in one picture. Same height box as the full bodies, so equal CSS heights are equal scale. */
+export const duoHighFive: StickerArt = {
+  catalogId: 'marketing-brand_duo-high-five_v1',
+  alt: "Reed and Iris giving each other a high-five, both in gym kit.",
+  sm: { src: img_duo_high_five_1000, width: 900, height: 1000 },
+  lg: { src: img_duo_high_five_2000, width: 1800, height: 2000 },
+  sticker: { sm: { src: img_duo_high_five_sticker_1000, width: 900, height: 1000 }, lg: { src: img_duo_high_five_sticker_2000, width: 1800, height: 2000 } },
+};
+
+
+// ---------------------------------------------------------------- props
+
+export const propKettlebell: StickerArt = {
+  catalogId: 'marketing_prop-kettlebell_v1',
+  alt: "A black and violet kettlebell.",
+  sm: { src: img_prop_kettlebell_319, width: 248, height: 319 },
+  lg: { src: img_prop_kettlebell_638, width: 496, height: 638 },
+  sticker: { sm: { src: img_prop_kettlebell_sticker_319, width: 248, height: 319 }, lg: { src: img_prop_kettlebell_sticker_638, width: 496, height: 638 } },
+};
+
+export const propDumbbell: StickerArt = {
+  catalogId: 'marketing_prop-dumbbell_v1',
+  alt: "A black hex dumbbell.",
+  sm: { src: img_prop_dumbbell_299, width: 316, height: 299 },
+  lg: { src: img_prop_dumbbell_598, width: 633, height: 598 },
+  sticker: { sm: { src: img_prop_dumbbell_sticker_299, width: 316, height: 299 }, lg: { src: img_prop_dumbbell_sticker_598, width: 633, height: 598 } },
+};
+
+export const propTrophy: StickerArt = {
+  catalogId: 'marketing_prop-trophy_v1',
+  alt: "A gold trophy cup.",
+  sm: { src: img_prop_trophy_310, width: 304, height: 310 },
+  lg: { src: img_prop_trophy_620, width: 609, height: 620 },
+  sticker: { sm: { src: img_prop_trophy_sticker_310, width: 304, height: 310 }, lg: { src: img_prop_trophy_sticker_620, width: 609, height: 620 } },
+};
+
+export const propStopwatch: StickerArt = {
+  catalogId: 'marketing_prop-stopwatch_v1',
+  alt: "A black stopwatch with a violet hand.",
+  sm: { src: img_prop_stopwatch_336, width: 269, height: 336 },
+  lg: { src: img_prop_stopwatch_672, width: 537, height: 672 },
+  sticker: { sm: { src: img_prop_stopwatch_sticker_336, width: 269, height: 336 }, lg: { src: img_prop_stopwatch_sticker_672, width: 537, height: 672 } },
+};
+
+export const propWaterBottle: StickerArt = {
+  catalogId: 'marketing_prop-water-bottle_v1',
+  alt: "A violet sports water bottle.",
+  sm: { src: img_prop_water_bottle_341, width: 190, height: 341 },
+  lg: { src: img_prop_water_bottle_682, width: 381, height: 682 },
+  sticker: { sm: { src: img_prop_water_bottle_sticker_341, width: 190, height: 341 }, lg: { src: img_prop_water_bottle_sticker_682, width: 381, height: 682 } },
+};
+
+export const propTowel: StickerArt = {
+  catalogId: 'marketing_prop-towel_v1',
+  alt: "A folded white gym towel with violet stripes.",
+  sm: { src: img_prop_towel_286, width: 300, height: 286 },
+  lg: { src: img_prop_towel_572, width: 600, height: 572 },
+  sticker: { sm: { src: img_prop_towel_sticker_286, width: 300, height: 286 }, lg: { src: img_prop_towel_sticker_572, width: 600, height: 572 } },
+};
+
+
+export const props: readonly StickerArt[] = [propKettlebell, propDumbbell, propTrophy, propStopwatch, propWaterBottle, propTowel];
 
 
 // ---------------------------------------------------------------- coaches: heads

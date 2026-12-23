@@ -46,6 +46,29 @@
         }
       ]
     },
+    "coach-iris_full-body-ledge-phone_v1": {
+      "version": 1,
+      "checksum": "sha256:1f40b2c81f1f6ba2617a1ffabea866e3724ab2b96ac25fa17b7fc1d918cdc31d",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-phone-1500.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=476,-30,1120,2160 --height 1500"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-phone-750.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=476,-30,1120,2160 --height 750"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-phone-sticker-1500.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=476,-30,1120,2160 --height 1500 --sticker --outline 0.01067 --shadow-offset 0.01067 --shadow-blur 0.01333"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-phone-sticker-750.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=476,-30,1120,2160 --height 750 --sticker --outline 0.01067 --shadow-offset 0.01067 --shadow-blur 0.01333"
+        }
+      ]
+    },
     "coach-iris_full-body-outfit-3_v3": {
       "version": 3,
       "checksum": "sha256:b81a9a9bb60f987dce9eb2382b0622783b4ff1723e572cfd81dee4a8c5ad4348",
@@ -313,6 +336,29 @@
         }
       ]
     },
+    "coach-iris_waist-up-ledge-callout_v1": {
+      "version": 1,
+      "checksum": "sha256:53932c2df730d794ca8e60927314fa7534f3f67d1acc2e7d4dd41cf1b419de70",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-callout-1400.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-32,-127,2016,2016 --height 1400"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-callout-700.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-32,-127,2016,2016 --height 700"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-callout-sticker-1400.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-32,-127,2016,2016 --height 1400 --sticker --outline 0.02286 --shadow-offset 0.02286 --shadow-blur 0.02857 --bleed-bottom"
+        },
+        {
+          "path": "src/assets/kit/coaches/iris-ledge-callout-sticker-700.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-32,-127,2016,2016 --height 700 --sticker --outline 0.02286 --shadow-offset 0.02286 --shadow-blur 0.02857 --bleed-bottom"
+        }
+      ]
+    },
     "coach-reed_full-body-angle-45_v3": {
       "version": 3,
       "checksum": "sha256:1440fad6f0aa94a3cd726d261ae6f63c63c8e231cfc2216b01bf4574c0c3e03b",
@@ -356,6 +402,29 @@
         {
           "path": "src/assets/kit/coaches/reed-standing-sticker-2000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-reed_full-body-ledge-writing_v1": {
+      "version": 1,
+      "checksum": "sha256:e210734b2507532b085261c7f7763748c3d1f7826fb6aeea7d34b9d373f26301",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-writing-1500.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=428,-30,1120,2160 --height 1500"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-writing-750.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=428,-30,1120,2160 --height 750"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-writing-sticker-1500.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=428,-30,1120,2160 --height 1500 --sticker --outline 0.01067 --shadow-offset 0.01067 --shadow-blur 0.01333"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-writing-sticker-750.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=428,-30,1120,2160 --height 750 --sticker --outline 0.01067 --shadow-offset 0.01067 --shadow-blur 0.01333"
         }
       ]
     },
@@ -501,25 +570,48 @@
         }
       ]
     },
-    "coach-reed_full-body-pose-6_v1": {
-      "version": 1,
-      "checksum": "sha256:3bd88bc46ef245261730fa559dfe756f357512280c9b383e4b71810822ae3f01",
-      "fetched": "2026-12-02",
+    "coach-reed_full-body-pose-6_v2": {
+      "version": 2,
+      "checksum": "sha256:64c5d8855179007288244aa1ad01a1e5ebfed7fafe94b82406ae6b001c8f64f3",
+      "fetched": "2026-12-23",
       "copies": [
         {
-          "path": "src/assets/kit/coaches/reed-thumbs-up-1000.webp",
+          "path": "src/assets/kit/coaches/reed-fist-bump-1000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
         },
         {
-          "path": "src/assets/kit/coaches/reed-thumbs-up-2000.webp",
+          "path": "src/assets/kit/coaches/reed-fist-bump-2000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
         },
         {
-          "path": "src/assets/kit/coaches/reed-thumbs-up-sticker-1000.webp",
+          "path": "src/assets/kit/coaches/reed-fist-bump-sticker-1000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
         },
         {
-          "path": "src/assets/kit/coaches/reed-thumbs-up-sticker-2000.webp",
+          "path": "src/assets/kit/coaches/reed-fist-bump-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "coach-reed_full-body-pose-7_v1": {
+      "version": 1,
+      "checksum": "sha256:5bf49abe13817d1e0e4255e40b74532619d96aaaa27d184d6c24f89d2fed3580",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/reed-clipboard-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-clipboard-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-clipboard-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-clipboard-sticker-2000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
         }
       ]
@@ -630,6 +722,29 @@
         }
       ]
     },
+    "coach-reed_waist-up-ledge-watching_v1": {
+      "version": 1,
+      "checksum": "sha256:ebb69b1b4ca44b47b6cf3101db854d67e87ad9482514203342e3ddae3b926702",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-watching-1350.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-112,-121,2256,1944 --height 1350"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-watching-675.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-112,-121,2256,1944 --height 675"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-watching-sticker-1350.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-112,-121,2256,1944 --height 1350 --sticker --outline 0.02370 --shadow-offset 0.02370 --shadow-blur 0.02963 --bleed-bottom"
+        },
+        {
+          "path": "src/assets/kit/coaches/reed-ledge-watching-sticker-675.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-112,-121,2256,1944 --height 675 --sticker --outline 0.02370 --shadow-offset 0.02370 --shadow-blur 0.02963 --bleed-bottom"
+        }
+      ]
+    },
     "icon-brand_app-icon-light_v3": {
       "version": 3,
       "checksum": "sha256:e3f64328cd662a3228e9a7b89547897dacf806e5f4b6035562c091fb79e4514e",
@@ -689,6 +804,167 @@
         {
           "path": "src/assets/brand/logo-brand_wordmark_black_v2.png",
           "derived_by": "delirio-assets fetch --resize 960"
+        }
+      ]
+    },
+    "marketing-brand_duo-high-five_v1": {
+      "version": 1,
+      "checksum": "sha256:1491fc8307ad3441cdb5ffad77a45f57fd381cf83907f9bd07c851f903211bef",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/coaches/duo-high-five-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=8,-20,2592,2880 --height 1000"
+        },
+        {
+          "path": "src/assets/kit/coaches/duo-high-five-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=8,-20,2592,2880 --height 2000"
+        },
+        {
+          "path": "src/assets/kit/coaches/duo-high-five-sticker-1000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=8,-20,2592,2880 --height 1000 --sticker"
+        },
+        {
+          "path": "src/assets/kit/coaches/duo-high-five-sticker-2000.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=8,-20,2592,2880 --height 2000 --sticker"
+        }
+      ]
+    },
+    "marketing_prop-dumbbell_v1": {
+      "version": 1,
+      "checksum": "sha256:ae207eccdb6537e81bbb2e96539b0b517a4576165d15bea07043349584ef24eb",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/props/prop-dumbbell-299.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,912,862 --height 299"
+        },
+        {
+          "path": "src/assets/kit/props/prop-dumbbell-598.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,912,862 --height 598"
+        },
+        {
+          "path": "src/assets/kit/props/prop-dumbbell-sticker-299.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,912,862 --height 299 --sticker --outline 0.02676 --shadow-offset 0.02676 --shadow-blur 0.03344"
+        },
+        {
+          "path": "src/assets/kit/props/prop-dumbbell-sticker-598.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,912,862 --height 598 --sticker --outline 0.02676 --shadow-offset 0.02676 --shadow-blur 0.03344"
+        }
+      ]
+    },
+    "marketing_prop-kettlebell_v1": {
+      "version": 1,
+      "checksum": "sha256:c348595d36680b71c4e3dd41e33f28eab86b48e4c300b837aedbf2a0222056ff",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/props/prop-kettlebell-319.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,714,918 --height 319"
+        },
+        {
+          "path": "src/assets/kit/props/prop-kettlebell-638.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,714,918 --height 638"
+        },
+        {
+          "path": "src/assets/kit/props/prop-kettlebell-sticker-319.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,714,918 --height 319 --sticker --outline 0.02508 --shadow-offset 0.02508 --shadow-blur 0.03135"
+        },
+        {
+          "path": "src/assets/kit/props/prop-kettlebell-sticker-638.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,714,918 --height 638 --sticker --outline 0.02508 --shadow-offset 0.02508 --shadow-blur 0.03135"
+        }
+      ]
+    },
+    "marketing_prop-stopwatch_v1": {
+      "version": 1,
+      "checksum": "sha256:749a1fa710932b80275cdc8c91f2db0da1a97c53b65b6e3325a51fe13e55ee3c",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/props/prop-stopwatch-336.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,773,967 --height 336"
+        },
+        {
+          "path": "src/assets/kit/props/prop-stopwatch-672.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,773,967 --height 672"
+        },
+        {
+          "path": "src/assets/kit/props/prop-stopwatch-sticker-336.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,773,967 --height 336 --sticker --outline 0.02381 --shadow-offset 0.02381 --shadow-blur 0.02976"
+        },
+        {
+          "path": "src/assets/kit/props/prop-stopwatch-sticker-672.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,773,967 --height 672 --sticker --outline 0.02381 --shadow-offset 0.02381 --shadow-blur 0.02976"
+        }
+      ]
+    },
+    "marketing_prop-towel_v1": {
+      "version": 1,
+      "checksum": "sha256:543cfb55678f7845a40aff68e5b11778b236675e0f39043d560b0d480e343d62",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/props/prop-towel-286.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,866,825 --height 286"
+        },
+        {
+          "path": "src/assets/kit/props/prop-towel-572.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,866,825 --height 572"
+        },
+        {
+          "path": "src/assets/kit/props/prop-towel-sticker-286.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,866,825 --height 286 --sticker --outline 0.02797 --shadow-offset 0.02797 --shadow-blur 0.03497"
+        },
+        {
+          "path": "src/assets/kit/props/prop-towel-sticker-572.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,866,825 --height 572 --sticker --outline 0.02797 --shadow-offset 0.02797 --shadow-blur 0.03497"
+        }
+      ]
+    },
+    "marketing_prop-trophy_v1": {
+      "version": 1,
+      "checksum": "sha256:4311b44fba6788dccf3e9215519b68e9c153ebbafb3de924f7c8a2d258b3f8e7",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/props/prop-trophy-310.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,878,894 --height 310"
+        },
+        {
+          "path": "src/assets/kit/props/prop-trophy-620.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,878,894 --height 620"
+        },
+        {
+          "path": "src/assets/kit/props/prop-trophy-sticker-310.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,878,894 --height 310 --sticker --outline 0.02581 --shadow-offset 0.02581 --shadow-blur 0.03226"
+        },
+        {
+          "path": "src/assets/kit/props/prop-trophy-sticker-620.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,878,894 --height 620 --sticker --outline 0.02581 --shadow-offset 0.02581 --shadow-blur 0.03226"
+        }
+      ]
+    },
+    "marketing_prop-water-bottle_v1": {
+      "version": 1,
+      "checksum": "sha256:32fb41151ebbb87b96f7e67ba6266a15427d319b01f764c109b5f5bf9ab81f5c",
+      "fetched": "2026-12-23",
+      "copies": [
+        {
+          "path": "src/assets/kit/props/prop-water-bottle-341.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,548,982 --height 341"
+        },
+        {
+          "path": "src/assets/kit/props/prop-water-bottle-682.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,548,982 --height 682"
+        },
+        {
+          "path": "src/assets/kit/props/prop-water-bottle-sticker-341.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,548,982 --height 341 --sticker --outline 0.02346 --shadow-offset 0.02346 --shadow-blur 0.02933"
+        },
+        {
+          "path": "src/assets/kit/props/prop-water-bottle-sticker-682.webp",
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-80,-80,548,982 --height 682 --sticker --outline 0.02346 --shadow-offset 0.02346 --shadow-blur 0.02933"
         }
       ]
     },
