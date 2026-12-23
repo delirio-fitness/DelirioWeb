@@ -82,7 +82,8 @@ export function useHandover() {
     }));
     // Rejects when a quicker tap skips it; the page has changed all the same.
     transition.ready.then(() => flood(next, origin)).catch(() => {});
-    transition.finished.catch(() => {});
+    const release = passTapsThrough(transition);
+    transition.finished.then(release, release);
   }, []);
 
   return { host, handed: turn > 0, hand };
@@ -118,6 +119,21 @@ function flood(host: CoachId, { left, top, width, height }: DOMRect) {
   // The browser's own cross-fade would show both pages at once.
   animate('-old(root)', { opacity: [1, 1], mixBlendMode: ['normal', 'normal'] });
   animate('-new(root)', { opacity: [1, 1], mixBlendMode: ['normal', 'normal'], clipPath: [...clipPath] });
-  // A tap during the flood reaches the page under it.
-  animate('', { pointerEvents: ['none', 'none'] });
+}
+
+/**
+ * While a view transition runs, the browser gives every tap to the root element
+ * instead of what is under the finger. Someone tapping back and forth would lose
+ * every other tap, so a tap ends the flood and goes to the control it was meant for.
+ */
+function passTapsThrough(transition: { skipTransition: () => void }): () => void {
+  const onClick = (event: MouseEvent) => {
+    if (event.target !== document.documentElement) return;
+    transition.skipTransition();
+    window.requestAnimationFrame(() => {
+      document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('a, button, summary')?.click();
+    });
+  };
+  window.addEventListener('click', onClick, true);
+  return () => window.removeEventListener('click', onClick, true);
 }

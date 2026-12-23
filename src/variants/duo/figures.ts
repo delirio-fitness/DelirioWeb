@@ -8,26 +8,25 @@ import {
   captureWorkoutCallVoiceLogReed,
   captureWorkoutSetReedCamera,
   captureWorkoutSetReedReverseFly,
-  irisCallingOut,
-  irisCelebrating,
   irisCheckingPhone,
-  irisFlex,
   irisHandOnHip,
   irisHandOnHipAnklesCrossed,
-  irisThreeQuarter,
+  irisLedgeCallout,
+  irisLedgePhone,
   irisThumbsUp,
   irisWaistUp,
   loopWorkoutSetIris,
-  reedArmsFolded,
   reedArmsFoldedLegsCrossed,
+  reedClipboard,
+  reedLedgeWatching,
+  reedLedgeWriting,
   reedOnPhone,
   reedPointing,
-  reedStreetBomber,
-  reedThreeQuarter,
   reedWaistUp,
   srcSet,
   type AppCapture,
   type CoachArt,
+  type LedgeArt,
   type ProductLoop,
 } from '../../assets/kit';
 import type { CoachId } from '../../content';
@@ -49,39 +48,47 @@ export interface Place {
 
 export interface FigurePlace extends Place {
   art: CoachArt;
-  /** In front of the stage's phone, or behind it (its lower half hidden, as if leaning on it). */
-  layer: 'front' | 'behind';
 }
 
-export type FigureSlot = 'hero' | 'plan' | 'voice' | 'form' | 'logging' | 'contact';
+export type FigureSlot = 'plan' | 'form' | 'contact';
 
 export const figures: Record<FigureSlot, Record<CoachId, FigurePlace>> = {
-  /** Stands behind the phone, elbows about level with its top edge. */
-  hero: {
-    iris: { art: irisCallingOut, x: 36, y: 0, w: 46, layer: 'behind' },
-    reed: { art: reedArmsFolded, x: 64, y: 1, w: 46, layer: 'behind' },
-  },
   plan: {
-    iris: { art: irisHandOnHip, x: 21, y: 24, w: 35, layer: 'front' },
-    reed: { art: reedStreetBomber, x: 21, y: 24, w: 35, layer: 'front' },
+    iris: { art: irisThumbsUp, x: 21, y: 25, w: 34 },
+    reed: { art: reedClipboard, x: 21, y: 25, w: 34 },
   },
-  voice: {
-    iris: { art: irisFlex, x: 78, y: 42, w: 27, layer: 'front' },
-    reed: { art: reedThreeQuarter, x: 78, y: 42, w: 27, layer: 'front' },
-  },
-  /** Beside the phone. Reed points to the viewer's right only, so the phone is always there. */
+  /** Big, and cut off by the tile's bottom edge. Reed points to the viewer's right only, so the phone is always there. */
   form: {
-    iris: { art: irisThumbsUp, x: 23, y: 24, w: 35, layer: 'front' },
-    reed: { art: reedPointing, x: 21, y: 24, w: 35, layer: 'front' },
-  },
-  /** On top of the bubble with the spoken numbers. */
-  logging: {
-    iris: { art: irisCelebrating, x: 24, y: 2, w: 29, layer: 'front' },
-    reed: { art: reedArmsFoldedLegsCrossed, x: 24, y: 2, w: 29, layer: 'front' },
+    iris: { art: irisHandOnHip, x: 22, y: 25, w: 62 },
+    reed: { art: reedPointing, x: 22, y: 25, w: 62 },
   },
   contact: {
-    iris: { art: irisCheckingPhone, x: 82, y: 50, w: 37, layer: 'front' },
-    reed: { art: reedOnPhone, x: 82, y: 50, w: 37, layer: 'front' },
+    iris: { art: irisCheckingPhone, x: 82, y: 50, w: 37 },
+    reed: { art: reedOnPhone, x: 82, y: 50, w: 37 },
+  },
+};
+
+export interface LedgePlace {
+  art: LedgeArt;
+  /** Centre and width, in percent of the width of the thing it is on. */
+  x: number;
+  w: number;
+  sizes: string;
+}
+
+export type LedgeSlot = 'hero' | 'logging';
+
+/** Figures on the top edge of something: placed by the art's own `contactY`, never by eye. */
+export const ledges: Record<LedgeSlot, Record<CoachId, LedgePlace>> = {
+  /** Leaning on the hero's phone. The widths give both the same head size. */
+  hero: {
+    iris: { art: irisLedgeCallout, x: 47, w: 70, sizes: sizesFor(33) },
+    reed: { art: reedLedgeWatching, x: 50, w: 80, sizes: sizesFor(38) },
+  },
+  /** Sitting on the card with the numbers you said, taking them down. */
+  logging: {
+    iris: { art: irisLedgePhone, x: 40, w: 57, sizes: sizesFor(31) },
+    reed: { art: reedLedgeWriting, x: 40, w: 57, sizes: sizesFor(31) },
   },
 };
 
@@ -91,15 +98,12 @@ export const waiting: Record<CoachId, CoachArt> = { iris: irisHandOnHipAnklesCro
 /** `#coaches`: waist-up, standing on the bottom edge of each half. The same whoever hosts. */
 export const portraits: Record<CoachId, CoachArt> = { iris: irisWaistUp, reed: reedWaistUp };
 
-/** The closing pair, standing side by side. The host stands in front. */
-export const closing: Record<CoachId, CoachArt> = { iris: irisCelebrating, reed: reedArmsFolded };
-
 export type PhoneSlot = 'hero' | 'plan' | 'voice' | 'form' | 'logging';
 
 export const phones: Record<PhoneSlot, Record<CoachId, Place & { screen: AppCapture | ProductLoop }>> = {
   hero: {
-    iris: { screen: captureHomeIris, x: 36, y: 33, w: 47, r: -3 },
-    reed: { screen: captureHomeReed, x: 64, y: 33, w: 47 },
+    iris: { screen: captureHomeIris, x: 36, y: 34, w: 47, r: -3 },
+    reed: { screen: captureHomeReed, x: 64, y: 34, w: 47 },
   },
   plan: {
     iris: { screen: captureProgramFullBodyIris, x: 69, y: 3, w: 51, r: 3 },
@@ -116,8 +120,8 @@ export const phones: Record<PhoneSlot, Record<CoachId, Place & { screen: AppCapt
     reed: { screen: captureWorkoutSetReedCamera, x: 69, y: 3, w: 51 },
   },
   logging: {
-    iris: { screen: captureWorkoutCallLoggedIris, x: 73, y: -26, w: 50, r: 3 },
-    reed: { screen: captureWorkoutCallVoiceLogReed, x: 73, y: -26, w: 50 },
+    iris: { screen: captureWorkoutCallLoggedIris, x: 75, y: -28, w: 47, r: 3 },
+    reed: { screen: captureWorkoutCallVoiceLogReed, x: 75, y: -28, w: 47 },
   },
 };
 
@@ -134,13 +138,14 @@ interface Picture {
 
 /** Everything a host's page shows, to fetch before they are handed it. */
 export function picturesOf(host: CoachId): Picture[] {
-  const sticker = ({ art, w }: FigurePlace): Picture => ({ src: art.sticker.lg.src, srcSet: srcSet(art.sticker), sizes: sizesFor(w) });
+  const sticker = (art: CoachArt, sizes: string): Picture => ({ src: art.sticker.lg.src, srcSet: srcSet(art.sticker), sizes });
   const screens = Object.values(phones).map((slot) => slot[host]).map(({ screen, w }): Picture => ('webm' in screen
     ? { src: screen.poster.src }
     : { src: screen.lg.src, srcSet: srcSet(screen), sizes: sizesFor(w) }));
   const waiter = waiting[host === 'iris' ? 'reed' : 'iris'];
   return [
-    ...Object.values(figures).map((slot) => sticker(slot[host])),
+    ...Object.values(ledges).map((slot) => sticker(slot[host].art, slot[host].sizes)),
+    ...Object.values(figures).map((slot) => sticker(slot[host].art, sizesFor(slot[host].w))),
     { src: waiter.sm.src },
     ...screens,
   ];

@@ -37,7 +37,7 @@ export const headlines = {
   },
   logging: {
     iris: 'Just say it. I’ll write it all down.',
-    reed: 'Say the numbers. I’ll log the numbers.',
+    reed: 'Say the set. I’ll put it in the log.',
   },
   contact: {
     iris: 'I’ll text you. Sometimes I even call.',
@@ -70,7 +70,7 @@ export const bubbles = {
   },
   call: {
     iris: 'Pick up! I have questions.',
-    reed: 'This won’t take long.',
+    reed: 'It’s Reed. This won’t take long.',
   },
   price: {
     iris: 'Take the week. See if you like me. I hope so.',
@@ -92,7 +92,7 @@ export const spoken: Lines = { iris: '“20 for 11”', reed: '“135 for 10”'
 /** Arrow labels on the phones, naming what is on the screen. */
 export const callouts = {
   today: { iris: 'Today’s workout', reed: 'Today’s workout' },
-  edit: { iris: 'Change anything', reed: 'Change anything' },
+  edit: { iris: 'Change it', reed: 'Change it' },
   talking: { iris: 'Me, talking', reed: 'What’s next' },
   target: { iris: 'Reps to hit', reed: 'When to rest' },
   camera: { iris: 'You, on camera', reed: 'You, on camera' },

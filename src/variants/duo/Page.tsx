@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { coachVoices, irisHeadNeutral, reedHeadNeutral, type CoachHead } from '../../assets/kit';
+import { coachVoices, duoHighFive, irisHeadHappy, irisHeadNeutral, reedHeadListening, reedHeadNeutral, srcSet, type CoachHead } from '../../assets/kit';
 import {
   brand,
   calls,
@@ -22,18 +22,19 @@ import {
   type CapabilityId,
   type CoachId,
 } from '../../content';
-import { AppStoreLink, headerCtaVisibility, MessagesThread, PhoneFrame, useAskOnScreen, usePastHeroCta, VoiceButton } from '../../landing';
+import { AppStoreLink, headerCtaVisibility, MessagesThread, PhoneFrame, useAskOnScreen, usePastHeroCta, VoiceButton, type VoiceState } from '../../landing';
 import { bubbles, callouts, headlines, labels, spoken, threads, threadStamp } from './copy';
-import { closing, portraits, waiting } from './figures';
+import { portraits, waiting } from './figures';
 import textFont from './fonts/instrument-sans.woff2';
 import voiceFont from './fonts/recursive-voice.woff2';
 import { otherHost, useHandover, warm } from './handover';
-import { Bubble, Figure, HostContext, Label, Phone, Says, Stage, Sticker, useHost } from './parts';
+import { Bubble, Figure, HostContext, Label, Ledge, Phone, Says, Stage, Sticker, useHost } from './parts';
 import './duo.css';
 
 type Hand = (next: CoachId, from: Element) => void;
 
 const heads: Record<CoachId, CoachHead> = { iris: irisHeadNeutral, reed: reedHeadNeutral };
+const speaking: Record<CoachId, CoachHead> = { iris: irisHeadHappy, reed: reedHeadListening };
 const transcripts = { iris: coachVoices.iris.transcript, reed: coachVoices.reed.transcript };
 
 /** The hero's two buttons. The one without the page waits in a window of their own colour. */
@@ -89,15 +90,29 @@ function HeaderSwitch({ hand, shown }: { hand: Hand; shown: boolean }) {
   );
 }
 
-/** Whether the hero's switch has scrolled out of view. Without a way to tell (jsdom), it has. */
+/** The host's own voice: what they say, the button that plays it, and a window that shakes while they talk. */
+function Speaker() {
+  const host = useHost();
+  const [state, setState] = useState<VoiceState>('idle');
+  const head = speaking[host];
+  return (
+    <>
+      <Bubble by="host" lines={transcripts} tail="bottom-right" className="duo-hear">
+        <VoiceButton key={host} coach={host} className="duo-hear-button" onStateChange={setState} />
+      </Bubble>
+      <div className="duo-speaker" key={host} data-by={host} data-voice={host} data-talking={state === 'playing' ? '' : undefined}>
+        <img src={head.lg.src} srcSet={srcSet(head)} sizes="(max-width: 899px) 34vw, 14vw" width={head.lg.width} height={head.lg.height} alt="" loading="lazy" decoding="async" />
+      </div>
+    </>
+  );
+}
+
+/** Whether the hero's switch has scrolled out of view, reported by an observer, so the first paint says no. */
 function useGone(target: React.RefObject<HTMLElement>) {
   const [gone, setGone] = useState(false);
   useEffect(() => {
     const element = target.current;
-    if (!element || typeof IntersectionObserver === 'undefined') {
-      setGone(true);
-      return;
-    }
+    if (!element || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver((entries) => setGone(!entries[entries.length - 1].isIntersecting), { rootMargin: '-72px 0px 0px' });
     observer.observe(element);
     return () => observer.disconnect();
@@ -106,20 +121,21 @@ function useGone(target: React.RefObject<HTMLElement>) {
 }
 
 /** One scene of `#how-it-works`: the host's headline, one sentence of fact, and the picture. */
-function Tile({ id, ground, headline = id as keyof typeof headlines, sentence = id, tag, stage }: {
-  id: CapabilityId;
-  ground: string;
-  headline?: keyof typeof headlines;
+function Tile({ id, ground, sentence = id, flip = false, tag, stage }: {
+  id: keyof typeof headlines;
+  ground: 'main' | 'deep' | 'tint' | 'sun';
   /** The capability whose sentence goes under the headline. */
   sentence?: CapabilityId;
+  /** Picture above the words: for a phone that hangs from the top edge. */
+  flip?: boolean;
   tag?: ReactNode;
   stage: ReactNode;
 }) {
   return (
-    <div className={`duo-tile duo-tile--${id} duo-ground-${ground}`}>
+    <div className={`duo-tile duo-tile--${id} duo-ground-${ground}`} data-flip={flip ? '' : undefined}>
       <div className="duo-tile-in">
         <div className="duo-tile-copy">
-          <h2 className="duo-h2"><Says lines={headlines[headline]} /></h2>
+          <h2 className="duo-h2"><Says lines={headlines[id]} /></h2>
           <p className="duo-sentence">{getCapability(sentence).description}</p>
           {tag}
         </div>
@@ -168,10 +184,9 @@ export default function DuoPage() {
               <div className="duo-ask" ref={heroAsk}><AppStoreLink className="duo-cta">{calls.download}</AppStoreLink></div>
             </div>
             <div className="duo-hero-stage" ref={heroStage}>
-              <Stage ratio={1} className="duo-stage--hero">
-                <Figure slot="hero" eager />
-                <Phone slot="hero">
-                  <Label lines={callouts.today} at={{ iris: { x: 14, y: 50, point: 'left' }, reed: { x: 86, y: 50, point: 'right' } }} />
+              <Stage ratio={1.06} className="duo-stage--hero">
+                <Phone slot="hero" ledge={<Ledge slot="hero" eager />}>
+                  <Label lines={callouts.today} at={{ iris: { x: 34, y: 45, point: 'down' }, reed: { x: 26, y: 45, point: 'down' } }} />
                 </Phone>
                 <Bubble by="host" lines={bubbles.hello} tail={host === 'iris' ? 'bottom-left' : 'bottom-right'} className="duo-hello" />
                 <HeroSwitch hand={hand} />
@@ -183,24 +198,21 @@ export default function DuoPage() {
             <Tile id="plan" ground="tint" stage={(
               <Stage ratio={0.94}>
                 <Phone slot="plan">
-                  <Label lines={callouts.edit} at={{ iris: { x: 80, y: 21, point: 'right' }, reed: { x: 80, y: 21, point: 'right' } }} />
+                  <Label lines={callouts.edit} at={{ iris: { x: 93, y: 22.5, point: 'up' }, reed: { x: 93, y: 22.5, point: 'up' } }} />
                 </Phone>
                 <Figure slot="plan" />
                 <Bubble by="host" lines={bubbles.plan} tail="bottom-left" className="duo-plan-line" />
-                <Bubble by="other" lines={{ iris: bubbles.heckle.iris, reed: bubbles.heckle.reed }} className="duo-heckle" />
-                <img className="duo-heckler" key={host} src={heads[other].sm.src} width={256} height={256} alt="" loading="lazy" decoding="async" />
+                <Bubble by="other" lines={{ iris: bubbles.heckle.iris, reed: bubbles.heckle.reed }} tail="right" className="duo-heckle" />
+                <img className="duo-heckler" data-layout-bleed-ok="" key={host} src={heads[other].sm.src} width={256} height={256} alt="" loading="lazy" decoding="async" />
               </Stage>
             )} />
-            <Tile id="voice" ground="deep" stage={(
-              <Stage ratio={0.94}>
+            <Tile id="voice" ground="deep" flip stage={(
+              <Stage ratio={0.93}>
                 <Phone slot="voice">
                   <Label lines={callouts.talking} at={{ iris: { x: 81, y: 69, point: 'down' }, reed: { x: 30, y: 27, point: 'up' } }} />
-                  <Label lines={callouts.target} at={{ iris: { x: 17, y: 86, point: 'up' }, reed: { x: 50, y: 74, point: 'down' } }} />
+                  <Label lines={callouts.target} at={{ iris: { x: 17, y: 86, point: 'up' }, reed: { x: 50, y: 72, point: 'down' } }} />
                 </Phone>
-                <Bubble by="host" lines={transcripts} tail="bottom-right" className="duo-hear">
-                  <VoiceButton key={host} coach={host} className="duo-hear-button" />
-                </Bubble>
-                <Figure slot="voice" />
+                <Speaker />
               </Stage>
             )} />
             <Tile id="form" ground="main" stage={(
@@ -212,11 +224,13 @@ export default function DuoPage() {
                 <Bubble by="host" lines={bubbles.form} tail="bottom-left" className="duo-plan-line" />
               </Stage>
             )} />
-            <Tile id="logging" ground="sun" sentence="tracking" stage={(
-              <Stage ratio={0.94}>
+            <Tile id="logging" ground="sun" sentence="tracking" flip stage={(
+              <Stage ratio={0.93}>
                 <Phone slot="logging" />
-                <Bubble by="you" lines={spoken} tail="bottom-left" className="duo-spoken" />
-                <Figure slot="logging" />
+                <div className="duo-card">
+                  <Bubble by="you" lines={spoken} className="duo-spoken" />
+                  <Ledge slot="logging" />
+                </div>
                 <Bubble by="host" lines={bubbles.logged} tail="top-left" className="duo-logged" />
               </Stage>
             )} />
@@ -233,18 +247,20 @@ export default function DuoPage() {
 
           <section id="coaches" className="duo-coaches">
             <div className="duo-coaches-head duo-ground-paper">
-              <h2 className="duo-h2 duo-voice">{coachIntro.headline}</h2>
-              <p className="duo-sentence">{coachIntro.description}</p>
+              <div>
+                <h2 className="duo-h2 duo-voice">{coachIntro.headline}</h2>
+                <p className="duo-sentence">{coachIntro.description}</p>
+              </div>
               <Bubble by="you" lines={reply.you} tail="bottom-left" className="duo-prompt" />
             </div>
             {coachOrder.map((id) => (
               <div key={id} className="duo-half" data-voice={id}>
-                <Bubble by={id} lines={reply.replies[id]} tail={id === 'iris' ? 'bottom-left' : 'bottom-right'} className="duo-reply" />
-                <Sticker art={portraits[id]} sizes="(max-width: 899px) 46vw, 30vw" className="duo-portrait" />
-                <div className="duo-half-name">
+                <div className="duo-half-words">
                   <h3 className="duo-voice" data-voice={id}>{coaches[id].name}</h3>
                   <p>{coaches[id].tagline}</p>
+                  <Bubble by={id} lines={reply.replies[id]} tail={id === 'iris' ? 'bottom-right' : 'bottom-left'} className="duo-reply" />
                 </div>
+                <Sticker art={portraits[id]} sizes="(max-width: 899px) 46vw, 24vw" className="duo-portrait" />
               </div>
             ))}
           </section>
@@ -292,13 +308,9 @@ export default function DuoPage() {
               <h2 className="duo-h1 duo-voice">{positioning.closingLine}</h2>
               <div className="duo-ask" ref={closingAsk}><AppStoreLink className="duo-cta">{calls.download}</AppStoreLink></div>
             </div>
-            <Stage ratio={0.86} className="duo-stage--closing">
-              {coachOrder.map((id) => (
-                <div key={id} className="duo-closer" data-voice={id} data-front={id === host ? '' : undefined}>
-                  <Sticker art={closing[id]} sizes="(max-width: 899px) 45vw, 22vw" />
-                </div>
-              ))}
-              <Bubble by="host" lines={bubbles.closing} tail={host === 'iris' ? 'bottom-left' : 'bottom-right'} className="duo-bye" />
+            <Stage ratio={1.05} className="duo-stage--closing">
+              <Sticker art={duoHighFive} sizes="(max-width: 899px) 74vw, 34vw" className="duo-high-five" />
+              <Bubble by="host" lines={bubbles.closing} tail={host === 'iris' ? 'bottom-right' : 'bottom-left'} className="duo-bye" />
             </Stage>
           </section>
         </main>

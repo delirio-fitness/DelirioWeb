@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { srcSet, type CoachArt } from '../../assets/kit';
+import { srcSet, type StickerArt } from '../../assets/kit';
 import { coaches, type CoachId } from '../../content';
 import { Callout, PhoneFrame, type CalloutProps } from '../../landing';
 import { labels, type Lines } from './copy';
-import { figures, phones, sizesFor, type FigureSlot, type PhoneSlot, type Place } from './figures';
+import { figures, ledges, phones, sizesFor, type FigureSlot, type LedgeSlot, type PhoneSlot, type Place } from './figures';
 
 export const HostContext = createContext<CoachId>('iris');
 export const useHost = () => useContext(HostContext);
@@ -37,8 +37,8 @@ const place = ({ x, y, w, r = 0 }: Place) => ({ '--x': x, '--y': y, '--w': w, '-
 export function Bubble({ by, lines, tail, className = '', children }: {
   by: 'host' | 'other' | 'you' | CoachId;
   lines: Lines | string;
-  /** Which corner of the bubble its tail hangs from, or none. */
-  tail?: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
+  /** Where on the bubble its tail is, or none. */
+  tail?: 'bottom-left' | 'bottom-right' | 'top-left' | 'right';
   className?: string;
   children?: ReactNode;
 }) {
@@ -57,7 +57,7 @@ export function Bubble({ by, lines, tail, className = '', children }: {
 }
 
 export function Sticker({ art, sizes, eager = false, className = '', alt = art.alt }: {
-  art: CoachArt;
+  art: StickerArt;
   sizes: string;
   eager?: boolean;
   className?: string;
@@ -80,23 +80,35 @@ export function Sticker({ art, sizes, eager = false, className = '', alt = art.a
 }
 
 /** The host's figure for a slot. Remounts when the page changes hands, so a figure never shows under the other's name. */
-export function Figure({ slot, eager }: { slot: FigureSlot; eager?: boolean }) {
+export function Figure({ slot }: { slot: FigureSlot }) {
   const host = useHost();
   const spot = figures[slot][host];
   return (
-    <div className="duo-figure" key={host} data-by={host} data-layer={spot.layer} style={place(spot)}>
-      <Sticker art={spot.art} sizes={sizesFor(spot.w)} eager={eager} />
+    <div className="duo-figure" key={host} data-by={host} style={place(spot)}>
+      <Sticker art={spot.art} sizes={sizesFor(spot.w)} />
+    </div>
+  );
+}
+
+/** The host leaning or sitting on the top edge of the box this is in. Inside a tilted phone it tilts with it, so it never leaves the edge. */
+export function Ledge({ slot, eager }: { slot: LedgeSlot; eager?: boolean }) {
+  const host = useHost();
+  const { art, x, w, sizes } = ledges[slot][host];
+  return (
+    <div className="duo-ledge" key={host} data-by={host} style={{ left: `${x - w / 2}%`, width: `${w}%`, translate: `0 ${-art.contactY}%` }}>
+      <Sticker art={art} sizes={sizes} eager={eager} />
     </div>
   );
 }
 
 /** The host's phone for a slot, with the labels that name what is on it. */
-export function Phone({ slot, children }: { slot: PhoneSlot; children?: ReactNode }) {
+export function Phone({ slot, ledge, children }: { slot: PhoneSlot; ledge?: ReactNode; children?: ReactNode }) {
   const host = useHost();
   const spot = phones[slot][host];
   return (
     <div className="duo-phone" key={host} data-by={host} style={place(spot)}>
       <PhoneFrame screen={spot.screen} sizes={sizesFor(spot.w)} sticker>{children}</PhoneFrame>
+      {ledge}
     </div>
   );
 }
