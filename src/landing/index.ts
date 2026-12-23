@@ -10,6 +10,11 @@
  *   screen, so the header's shows only when none is, and the three props that
  *   hide it.
  *
+ * - `PhoneFrame` — a real iPhone bezel around a kit capture, the product loop or
+ *   any markup; `MessagesThread` — an iMessage conversation to put in it;
+ *   `Callout` — an arrow label naming something on its screen.
+ * - `VoiceButton` — plays a coach's recorded line.
+ *
  * The page view and the `#section` jump are not here for designs to call:
  * `LandingFrame` does both for every design. The hooks are exported for tests.
  *
@@ -20,3 +25,7 @@ export { AppStoreLink } from '../components/landing/AppStoreLink';
 export { headerCtaVisibility, useAskOnScreen, usePastHeroCta, type HeaderCtaVisibility } from './headerCta';
 export { useLandingPageView } from './useLandingPageView';
 export { useSectionHashJump } from './useSectionHashJump';
+export { Callout, type CalloutProps } from './Callout';
+export { MessagesThread, type MessageLine, type MessagesThreadProps } from './MessagesThread';
+export { PhoneFrame, type PhoneFrameProps } from './PhoneFrame';
+export { VoiceButton, type VoiceButtonProps, type VoiceState } from './VoiceButton';

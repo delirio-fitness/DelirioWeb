@@ -7,6 +7,7 @@
 | `src/index.css` | every page | Pre-compiled Tailwind v4 output: its preflight (zeroed margins, no list bullets, headings at body size) and some utilities. Not rebuilt here; Tailwind is not a dependency. |
 | `src/styles/base.css` | every page | `html { scroll-behavior: smooth; scroll-padding-top: 64px }` and zero margins on `html`, `body`, `#root`. Nothing else belongs here. |
 | `src/variants/<id>/<id>.css` | that design only | The whole design, tokens included, scoped under `.<id>-page`. |
+| `src/landing/*.css` | the designs | The shared parts (`PhoneFrame`, `MessagesThread`, `Callout`, `VoiceButton`), one sheet each, under one class prefix each. Designs restyle them through their custom properties and `className`. |
 | `src/styles/legal.css` | the legal pages | The legal shell and its prose, tokens included, scoped under `.legal-page`. |
 
 There is no shared design system across designs and no shared tokens: each design and the legal shell
