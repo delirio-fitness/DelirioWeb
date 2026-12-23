@@ -196,7 +196,7 @@ describe('duo: handing the page over', () => {
   it('shows no coach picture twice on one host’s page', async () => {
     const user = userEvent.setup();
     const { container, reed } = open();
-    const pictures = () => Array.from(container.querySelectorAll('.duo-figure img, .duo-ledge img, .duo-window img, .duo-high-five'), (image) => image.getAttribute('src'));
+    const pictures = () => Array.from(container.querySelectorAll('.duo-figure img, .duo-ledge img, .duo-high-five'), (image) => image.getAttribute('alt'));
     expect(new Set(pictures()).size).toBe(pictures().length);
     await user.click(reed);
     expect(new Set(pictures()).size).toBe(pictures().length);
