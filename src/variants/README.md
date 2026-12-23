@@ -5,8 +5,8 @@ Each directory here is one complete design of the landing page `/`, selected by 
 | id | What it is |
 |---|---|
 | `sticker` | Violet-and-cream, matching the App Store page's sticker look. **The default**, and what the build prerenders into `/`. |
-| `duo` | A two-coach page. Opt-in; a placeholder until it is designed. |
-| `sheet` | A very short, one-board page. Opt-in; a placeholder until it is designed. |
+| `duo` | A page hosted by one coach, who speaks its headlines. Tapping the other coach hands the whole page over: colour, shapes, lettering, screens, lines and voice. Opt-in. |
+| `sheet` | The whole product as one sheet of stickers, about five phone screens long. Stickers peel, and can be picked up and thrown. Opt-in. |
 
 The ids are fixed in `src/config/experiment.ts`; `registry.ts` maps them to pages. A visitor keeps the
 design they arrived on for the rest of the tab, and any id not in that list (including the retired
