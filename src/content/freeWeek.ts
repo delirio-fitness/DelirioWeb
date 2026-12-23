@@ -7,16 +7,8 @@
  * `headline` and `terms` are the app's own lines from its free-week screen.
  */
 export const freeWeek = {
-  name: 'Free week',
-  days: 7,
   headline: 'Your first week is on us.',
-  terms: 'Free for 7 days. No payment collected.',
-  /** The mechanics, in the order a visitor asks about them. */
-  details: [
-    'The 7 days start when you finish your first workout, not when you download the app.',
-    'You don’t need a payment method, and there is nothing to cancel. When the week is over, it simply ends.',
-    'Everything in the app is included, except texting your coach on iMessage, which comes with Delirio Plus.',
-  ],
-  /** What happens next, without implying anything renews on its own. */
-  afterwards: 'To keep training with your coach after that, you can subscribe to Delirio Plus in the app.',
+  terms: 'Free for 7 days. No card needed.',
+  /** How it starts and ends, in one line. */
+  how: 'It starts when you finish your first workout, and then it simply ends. Nothing to cancel.',
 } as const;

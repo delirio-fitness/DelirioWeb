@@ -1,0 +1,72 @@
+/* The geometry (left, top, width, height, corner radii) is inline, computed from
+   the kit's `phoneBezel`, so a design's own `img` rules cannot move it. */
+
+.phone-frame {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.phone-frame-plate,
+.phone-frame-screen,
+.phone-frame-bezel {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.phone-frame-plate {
+  background: #000;
+}
+
+.phone-frame-screen {
+  /* A z-index inside the screen stays under the bezel. */
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+}
+
+.phone-frame-screen > img,
+.phone-frame-screen > video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+}
+
+.phone-frame-bezel {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The loop's pause control, over the empty wall behind the exercise. Move it with
+   --phone-toggle-top and --phone-toggle-right. */
+.phone-frame-toggle {
+  position: absolute;
+  top: var(--phone-toggle-top, 17.5%);
+  right: var(--phone-toggle-right, 9%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  background: var(--phone-toggle-fill, #111114);
+  color: var(--phone-toggle-ink, #fff);
+  cursor: pointer;
+}
+
+.phone-frame-toggle svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.phone-frame-toggle:focus-visible {
+  outline: 3px solid var(--phone-toggle-focus, #ffd640);
+  outline-offset: 2px;
+}

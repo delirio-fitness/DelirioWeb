@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
-import { LandingFooter } from "./landing/LandingFooter";
-import { LandingHeader } from "./landing/LandingHeader";
+import { Link, useLocation } from "react-router-dom";
+import { brand, calls, legalNav } from "../content";
+import { AppStoreLink } from "./landing/AppStoreLink";
 import "../styles/legal.css";
 
 /**
@@ -10,9 +10,14 @@ import "../styles/legal.css";
  * `src/styles/legal.css` sets it, scoped to `.legal-prose`. Do not reach for
  * Tailwind utilities here: the checked-in `index.css` holds only some of them.
  *
- * The skip link is the shell's own. `LandingHeader` renders one too, but with
- * `sectionPrefix="/"` it points at `/#main-content`, the landing page; legal.css
- * hides that one on these pages.
+ * The header and footer are the shell's own and deliberately neutral, so these
+ * pages look right whichever landing design (`src/variants`) is the default and
+ * borrow nothing from any of them: the brand mark linking home, the legal
+ * links, the contact address, and one download link.
+ *
+ * That download link is load-bearing: the privacy policy says the website
+ * records "that a download link was chosen", and it must go through
+ * `AppStoreLink` like every other store link on the site.
  */
 export function LandingLegalShell({
   children,
@@ -45,16 +50,49 @@ export function LandingLegalShell({
     }
   }, [pathname, hash]);
 
+  const current = pathname.replace(/\/+$/, "") || "/";
+
   return (
-    <div className="d3-page d3-legal-page legal-page">
+    <div className="legal-page">
       <a className="legal-skip" href="#main-content">
-        Skip to main content
+        {calls.skipToContent}
       </a>
-      <LandingHeader sectionPrefix="/" />
+      <header className="legal-header">
+        <div className="legal-bar">
+          <Link className="legal-home" to="/" aria-label={`${brand.name} home`}>
+            <span className="legal-wordmark" aria-hidden="true" />
+          </Link>
+          <AppStoreLink className="legal-download">{calls.download}</AppStoreLink>
+        </div>
+      </header>
       <main id="main-content" className="legal-main" tabIndex={-1}>
         <div className="legal-prose">{children}</div>
       </main>
-      <LandingFooter />
+      <footer className="legal-footer">
+        <div className="legal-bar legal-footer-inner">
+          <span className="legal-wordmark legal-wordmark--footer" role="img" aria-label={brand.name} />
+          <nav className="legal-footer-nav" aria-label="Site information">
+            <ul>
+              <li>
+                <Link to="/">Home</Link>
+              </li>
+              {legalNav.map(({ label, href }) => (
+                <li key={href}>
+                  <Link to={href} aria-current={current === href ? "page" : undefined}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className="legal-footer-contact">
+            <a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a>
+          </p>
+          <p className="legal-footer-copy">
+            © {new Date().getFullYear()} {brand.name}
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

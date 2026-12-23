@@ -1,46 +1,25 @@
 /**
- * ╔════════════════════════════════════════════════════════════════════════════╗
- * ║              ★ DELIRIO WEB — CLARITY PROJECT ID (CONFIGURED) ★              ║
- * ║                                                                             ║
- * ║   Microsoft Clarity does NOT require an API key or subscription.            ║
- * ║   It is 100% FREE forever.                                                  ║
- * ║                                                                             ║
- * ║   Project ID is now set below.                                              ║
- * ║   Tracking will be active once this file is loaded in the browser.          ║
- * ║                                                                             ║
- * ╚════════════════════════════════════════════════════════════════════════════╝
+ * The live Microsoft Clarity project ID for delirio.fit, committed here. It is
+ * a public identifier, not a secret; Clarity needs no API key.
  *
- * Live Project ID: xzksvntg8c
+ * `clarity.ts` resolves the ID it loads in this order:
+ *   1. an ID passed to `initClarity('…')` (`main.tsx` passes none);
+ *   2. `VITE_CLARITY_PROJECT_ID`, which it reads from `import.meta.env` itself;
+ *   3. the constant below.
  *
- * Priority (what wins at runtime):
- *   1. Value passed to initClarity('id')
- *   2. VITE_CLARITY_PROJECT_ID env var
- *   3. The constant below in this file
+ * With no override, this constant is what production and `npm run dev` both
+ * use, so local sessions are recorded in the live project too. Because it is
+ * committed, unsetting an environment variable does not turn Clarity off;
+ * that needs a code change and a deploy. See `README.md` beside this file.
  */
 
-// ═══════════════════════════════════════════════════════════════════════════
-// ★ DELIRIO WEB — LIVE MICROSOFT CLARITY PROJECT ID ★
-// ═══════════════════════════════════════════════════════════════════════════
-// Project ID: xzksvntg8c
-// Microsoft Clarity is 100% free (no API key, no subscription).
-//
-// This value is now active. When the site loads, the official Clarity script
-// will be injected and session tracking + heatmaps will begin.
-
 export const CLARITY_PROJECT_ID = 'xzksvntg8c';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// For production builds (recommended):
-// Set the same value as an environment variable on your hosting platform:
-//     VITE_CLARITY_PROJECT_ID=xzksvntg8c
-// This is cleaner than hard-coding it in source for deployed builds.
-// ─────────────────────────────────────────────────────────────────────────────
 
 // Internal resolution (used by clarity.ts)
 const rawId = (CLARITY_PROJECT_ID || '').trim();
 
-/** The Project ID that will actually be used for tracking. */
+/** The committed project ID, trimmed. `VITE_CLARITY_PROJECT_ID`, when set, wins over it in `clarity.ts`. */
 export const EFFECTIVE_CLARITY_PROJECT_ID = rawId || '';
 
-/** Convenience flag: true when tracking will be enabled. */
+/** Whether a project ID is committed here. Clarity can still load from `VITE_CLARITY_PROJECT_ID` without one. */
 export const HAS_CLARITY_PROJECT_ID = EFFECTIVE_CLARITY_PROJECT_ID.length > 0;

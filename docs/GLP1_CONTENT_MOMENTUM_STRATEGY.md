@@ -2051,6 +2051,12 @@ Use interviews, prototype tests, comprehension studies, and product telemetry. D
 
 ## 35. Relevant Delirio Sources
 
+> Note (2026-12-01): the repository paths below are as they stood on July 28, 2026. The landing-page
+> files listed (`src/content/heroText.json`, which later moved to `src/components/landing/`, and the
+> `src/components/landing/*` sections) have since been deleted and are recoverable from git history.
+> The site's product copy now lives in `src/content/`, and the landing page is rendered by the designs
+> in `src/variants/`.
+
 - .AGENTS/delirio-product-beliefs.md
 - .AGENTS/ux-guru.agent.md
 - .AGENTS/ui-guru.agent.md

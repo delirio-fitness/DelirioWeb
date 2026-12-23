@@ -1,4 +1,4 @@
-import { structuredDataFaqItems } from '../content/faq';
+import { faqItems } from '../content/faq';
 import { freeWeek } from '../content/freeWeek';
 import { positioning } from '../content/positioning';
 
@@ -16,14 +16,14 @@ const SITE_URL = 'https://delirio.fit';
 const HOME_TITLE = 'Delirio | AI Personal Trainer for iPhone';
 /** What it is, what the coach does, and the free week, in about 160 characters. */
 const HOME_DESCRIPTION = `${positioning.statement} ${positioning.summary} ${freeWeek.headline}`;
-const DEFAULT_IMAGE_PATH = '/logo.png';
+const DEFAULT_IMAGE_PATH = '/og-image.png';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Delirio',
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: `${SITE_URL}/icon-512.png`,
 };
 
 const softwareApplicationSchema = {
@@ -44,15 +44,15 @@ const websiteSchema = {
 };
 
 /**
- * FAQPage structured data, generated from the FAQ items marked `structuredData`
- * in `src/content/faq.ts`, which is also what the page renders. Nothing is
- * typed out twice, so the two cannot drift; `seo.test.ts` renders the landing
- * page and checks every question and answer here is on it verbatim.
+ * FAQPage structured data, generated from the FAQ in
+ * `src/content/faq.ts`, every item, which is also what the page renders. Nothing
+ * is typed out twice, so the two cannot drift; the landing contract checks every
+ * question and answer is on each design's page verbatim.
  */
 export const faqPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: structuredDataFaqItems.map((item) => ({
+  mainEntity: faqItems.map((item) => ({
     '@type': 'Question',
     name: item.question,
     acceptedAnswer: {

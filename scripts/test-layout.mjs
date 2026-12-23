@@ -1,340 +1,444 @@
-import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+/**
+ * Layout audit: opens each landing design at many sizes in a real browser and
+ * fails on what a visitor would call broken.
+ *
+ *   npm run test:layout                                    every design, on a dev server it starts itself
+ *   npm run test:layout -- --variants sticker,other        some designs
+ *   npm run test:layout -- --base http://localhost:3000    a server that is already running
+ *   npm run test:layout -- --sizes 390x844,900x1200        some sizes
+ *   npm run test:layout -- --shots .playwright-cli/audit   also save a full-page screenshot of each
+ *
+ * What fails:
+ *   scroll    the page scrolls sideways
+ *   covered   text or a download link under something else at every scroll position (painted pixels
+ *             only: an image counts where it is opaque, a box where it has a background)
+ *   clipped   text, a link or coach art past the left or right edge of the viewport, or text cut
+ *             off by a container
+ *   tap       a control whose hit area is under 44x44 (links inside a sentence are exempt)
+ *   hero-ask  the hero's download link is not wholly in the first viewport (viewports 360px tall and up)
+ *   one-ask   a scroll position showing more than one download link, or a stretch of over 60px with none
+ *   error     an uncaught exception
+ *
+ * Opt-outs, for things done on purpose; put them on the smallest element that needs them:
+ *   data-layout-overlap-ok   on the thing on top, or on the text beneath: this overlap is meant
+ *   data-layout-bleed-ok     on art or decorative text that is meant to run off the edge
+ *
+ * Runs with reduced motion, so every scroll-triggered reveal is in its final state. Reports the page's
+ * height in screens per size. It does not judge looks: open the screenshots.
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
-const PORT = 4174;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
-const viewports = [
-  { name: 'desktop', width: 1440, height: 900 },
-  { name: 'tablet', width: 820, height: 1180 },
-  { name: 'mobile', width: 360, height: 800 },
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SIZES = [
+  '320x568', '360x640', '375x667', '390x844', '430x932', '480x800', '540x720', '600x960', '700x900',
+  '768x1024', '820x1180', '900x1200', '1024x768', '1024x1366', '1180x820', '1280x600', '1280x800',
+  '1440x900', '1728x1117', '1920x1080', '2560x1440',
+  // Phones on their side.
+  '667x375', '844x390', '932x430',
 ];
+const PARALLEL = 8;
+const THIRD_PARTY = /clarity\.ms|googletagmanager|google-analytics|functions\/conversion/;
 
-const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
-  env: { ...process.env, CI: '1' },
-  stdio: ['ignore', 'pipe', 'pipe'],
+const { values: options } = parseArgs({
+  options: {
+    base: { type: 'string' },
+    variants: { type: 'string' },
+    sizes: { type: 'string', default: SIZES.join(',') },
+    shots: { type: 'string' },
+  },
 });
 
-let serverOutput = '';
-server.stdout.on('data', (chunk) => { serverOutput += chunk; });
-server.stderr.on('data', (chunk) => { serverOutput += chunk; });
+function designs() {
+  const source = readFileSync(join(ROOT, 'src/config/experiment.ts'), 'utf8');
+  const list = /LANDING_VARIANTS\s*=\s*\[([^\]]*)\]/.exec(source)?.[1] ?? '';
+  return Array.from(list.matchAll(/['"]([^'"]+)['"]/g), (match) => match[1]);
+}
 
-async function waitForServer() {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error(`Vite exited before layout tests started.\n${serverOutput}`);
-    try {
-      const response = await fetch(BASE_URL);
-      if (response.ok) return;
-    } catch {
-      // Server is still starting.
+/** Playwright's own browser, or a headless shell of another version when that build is missing. */
+async function launch() {
+  try {
+    return await chromium.launch();
+  } catch (error) {
+    const cache = join(homedir(), 'Library/Caches/ms-playwright');
+    const shells = existsSync(cache) ? readdirSync(cache).filter((name) => name.startsWith('chromium_headless_shell-')).sort().reverse() : [];
+    for (const shell of shells) {
+      const executablePath = join(cache, shell, 'chrome-headless-shell-mac-arm64/chrome-headless-shell');
+      if (existsSync(executablePath)) return chromium.launch({ executablePath });
     }
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    throw error;
   }
-  throw new Error(`Timed out waiting for Vite.\n${serverOutput}`);
 }
 
-async function box(page, selector) {
-  const value = await page.locator(selector).boundingBox();
-  assert.ok(value, `${selector} must render`);
-  return value;
+async function startServer() {
+  const { createServer } = await import('vite');
+  const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 4310, open: false, host: 'localhost' } });
+  await server.listen();
+  return { base: server.resolvedUrls.local[0].replace(/\/$/, ''), close: () => server.close() };
 }
 
-function verticalGap(first, second) {
-  return second.y - (first.y + first.height);
-}
+/** Runs in the page. Returns { height, problems: [rule, message][] }. */
+async function audit() {
+  const W = document.documentElement.clientWidth;
+  const H = window.innerHeight;
+  const problems = new Map();
+  const fail = (rule, message) => problems.set(`${rule} ${message}`, [rule, message]);
+  const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 
-function assertGap(actual, minimum, label, viewport) {
-  assert.ok(actual >= minimum, `${viewport}: ${label} gap must be >= ${minimum}px; received ${actual.toFixed(2)}px`);
-}
+  // Hit testing skips `pointer-events: none`, which is what decorative art usually has.
+  const style = document.createElement('style');
+  style.textContent = '*, *::before, *::after { pointer-events: auto !important; }';
+  document.head.append(style);
+  for (const image of document.images) image.loading = 'eager';
+  await document.fonts.ready;
+  await Promise.race([
+    Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {}))),
+    new Promise((done) => setTimeout(done, 8000)),
+  ]);
 
-async function testViewport(browser, viewport) {
-  const page = await browser.newPage({ viewport });
-  await page.goto(`${BASE_URL}/?hero=v1`, { waitUntil: 'networkidle' });
-
-  const geometry = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  assert.ok(geometry.scrollWidth <= geometry.clientWidth + 1, `${viewport.name}: page must not overflow horizontally`);
-
-  if (viewport.name !== 'mobile') {
-    const painPoints = await page.locator('.d3-movements article').evaluateAll((cards) => cards.map((card) => {
-      const cardBox = card.getBoundingClientRect();
-      const headingBox = card.querySelector('h3')?.getBoundingClientRect();
-      const solutionBox = card.querySelector('p')?.getBoundingClientRect();
-      return {
-        width: cardBox.width,
-        headingLeft: headingBox?.left ?? -1,
-        solutionLeft: solutionBox?.left ?? -1,
-        solutionTop: solutionBox?.top ?? -1,
-      };
-    }));
-    assert.equal(painPoints.length, 4, `${viewport.name}: the problem band must retain four pain points`);
-    const cardWidths = painPoints.map(({ width }) => width);
-    assert.ok(Math.max(...cardWidths) - Math.min(...cardWidths) <= 1, `${viewport.name}: pain points must use equal-width columns`);
-    const solutionTops = painPoints.map(({ solutionTop }) => solutionTop);
-    assert.ok(Math.max(...solutionTops) - Math.min(...solutionTops) <= 1, `${viewport.name}: every Delirio solution must begin on the same Y-axis`);
-    assert.ok(painPoints.every(({ headingLeft, solutionLeft }) => Math.abs(headingLeft - solutionLeft) <= 1), `${viewport.name}: every pain-point heading and solution must share the same left edge`);
-  }
-
-  const hero = await box(page, '.d3-hero');
-  const heroContent = await box(page, '.d3-hero-content');
-  const heroCopy = await box(page, '.d3-hero-copy');
-  const heroActions = await box(page, '.d3-hero-action-group');
-  assert.ok(heroContent.y >= hero.y, `${viewport.name}: Hero content must stay below the Hero top`);
-  assert.ok(heroContent.y + heroContent.height <= hero.y + hero.height, `${viewport.name}: Hero content must remain inside the Hero`);
-  const heroActionGap = verticalGap(heroCopy, heroActions);
-  const minimumHeroActionGap = viewport.name === 'mobile' ? 32 : 48;
-  const maximumHeroActionGap = viewport.name === 'mobile' ? 80 : 96;
-  assertGap(heroActionGap, minimumHeroActionGap, 'Hero editorial-to-action', viewport.name);
-  assert.ok(heroActionGap <= maximumHeroActionGap, `${viewport.name}: Hero CTA must remain associated with its editorial copy; received ${heroActionGap.toFixed(2)}px`);
-
-  const journey = await box(page, '#how-it-works');
-  const coachStudio = await box(page, '#session');
-  const journeyToStudioGap = verticalGap(journey, coachStudio);
-  assert.ok(journey.y < coachStudio.y, `${viewport.name}: product journey must render before the coach studio`);
-  assert.ok(Math.abs(journeyToStudioGap) <= 1, `${viewport.name}: product journey must meet the coach studio without an unintended spacer; received ${journeyToStudioGap.toFixed(2)}px`);
-  const transitionStyles = await page.evaluate(() => ({
-    fadeBackground: getComputedStyle(document.querySelector('.d3-section-fade--dark-to-light')).backgroundImage,
-  }));
-  assert.match(transitionStyles.fadeBackground, /linear-gradient/, `${viewport.name}: problem-to-journey transition must retain its crossfade`);
-  const journeyTheme = await page.evaluate(() => {
-    const section = document.querySelector('#how-it-works');
-    const background = document.querySelector('.d3-plan-live-background img');
-    const sectionStyle = getComputedStyle(section);
-    const backgroundStyle = getComputedStyle(background);
-    const beforeStyle = getComputedStyle(section, '::before');
-    const afterStyle = getComputedStyle(section, '::after');
-    const rgb = sectionStyle.backgroundColor.match(/[\d.]+/g).map(Number);
-    const luminance = ((rgb[0] * .2126) + (rgb[1] * .7152) + (rgb[2] * .0722)) / 255;
-    return {
-      theme: section.getAttribute('data-theme'),
-      luminance,
-      foreground: sectionStyle.color,
-      topGradient: beforeStyle.backgroundImage,
-      bottomGradient: afterStyle.backgroundImage,
-      backgroundFilter: backgroundStyle.filter,
-      backgroundOpacity: Number.parseFloat(backgroundStyle.opacity),
-    };
-  });
-  assert.equal(journeyTheme.theme, 'light', `${viewport.name}: product journey must expose its light theme`);
-  assert.ok(journeyTheme.luminance > .8, `${viewport.name}: product journey background must remain light`);
-  assert.match(journeyTheme.foreground, /18, 19, 15/, `${viewport.name}: product journey foreground must remain dark`);
-  assert.match(journeyTheme.topGradient, /linear-gradient/, `${viewport.name}: product journey must retain its top opacity gradient`);
-  assert.match(journeyTheme.bottomGradient, /linear-gradient/, `${viewport.name}: product journey must retain its bottom opacity gradient`);
-  assert.match(journeyTheme.backgroundFilter, /blur\(/, `${viewport.name}: product journey must retain its blurred background image`);
-  assert.ok(journeyTheme.backgroundOpacity > .4, `${viewport.name}: product journey background image must remain visible`);
-
-  const sessionIntro = await box(page, '#session .coach-trial__intro');
-  const sessionPanel = await box(page, '#session .coach-trial__panel');
-  assertGap(verticalGap(sessionIntro, sessionPanel), viewport.name === 'mobile' ? 32 : 40, 'Coach intro-to-panel', viewport.name);
-
-  await page.getByRole('button', { name: /reed.*select coach/i }).click();
-  const coachControls = await box(page, '.coach-trial__controls');
-  const sessionPanelAfterSelection = await box(page, '#session .coach-trial__panel');
-  assert.ok(coachControls.x >= sessionPanelAfterSelection.x - 1, `${viewport.name}: coach controls must remain inside the session panel`);
-  assert.ok(coachControls.x + coachControls.width <= sessionPanelAfterSelection.x + sessionPanelAfterSelection.width + 1, `${viewport.name}: coach controls must not overflow the session panel`);
-  const controlButtons = await page.locator('.coach-trial__controls button').evaluateAll((buttons) => buttons.map((button) => ({
-    width: button.getBoundingClientRect().width,
-    textFits: button.scrollWidth <= button.clientWidth + 1,
-  })));
-  assert.ok(controlButtons.every(({ width }) => width >= (viewport.name === 'mobile' ? 130 : 140)), `${viewport.name}: coach controls must retain a usable adaptive width`);
-  assert.ok(controlButtons.every(({ textFits }) => textFits), `${viewport.name}: coach control labels must remain inside their buttons`);
-  const selectedGeometry = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  assert.ok(selectedGeometry.scrollWidth <= selectedGeometry.clientWidth + 1, `${viewport.name}: selected coach state must not overflow horizontally`);
-  await page.getByRole('button', { name: 'TEXT', exact: true }).click();
-  const messageViewport = await box(page, '.coach-trial__message-viewport');
-  const composer = await box(page, '.coach-trial__chat-form');
-  assertGap(verticalGap(messageViewport, composer), 12, 'Message history-to-composer', viewport.name);
-  assert.equal(Math.round(composer.height), 70, `${viewport.name}: composer height must remain stable`);
-  const historyWidthRatio = messageViewport.width / composer.width;
-  assert.ok(Math.abs(historyWidthRatio - .75) < .015, `${viewport.name}: message history width must be 75% of the composer; received ${(historyWidthRatio * 100).toFixed(1)}%`);
-  const minimumHistoryHeight = viewport.name === 'desktop' ? 416 : viewport.name === 'tablet' ? 900 : 360;
-  assert.ok(messageViewport.height >= minimumHistoryHeight, `${viewport.name}: message history height must reflect the 50% increase`);
-
-  const deviceFrames = await page.locator('.d3-iphone-frame').evaluateAll((frames) => frames.map((frame) => {
-    const shell = frame.getBoundingClientRect();
-    const screenElement = frame.querySelector('.d3-iphone-screen');
-    const image = screenElement?.querySelector('img');
-    const screen = screenElement?.getBoundingClientRect();
-    const style = getComputedStyle(frame);
-    return {
-      device: frame.getAttribute('data-device'),
-      matte: style.backgroundImage === 'none',
-      screenContained: Boolean(screen)
-        && screen.left >= shell.left
-        && screen.right <= shell.right
-        && screen.top >= shell.top
-        && screen.bottom <= shell.bottom,
-      screenWidthRatio: screen ? screen.width / shell.width : 0,
-      imageLoaded: Boolean(image?.complete && image.naturalWidth > 0 && image.naturalHeight > 0),
-    };
-  }));
-  assert.ok(deviceFrames.length >= 2, `${viewport.name}: all active product screenshots must use the shared phone frame`);
-  assert.ok(deviceFrames.every((frame) => frame.device === 'iphone-15-pro-max'), `${viewport.name}: every product screenshot must use the selected iMock-style device`);
-  assert.ok(deviceFrames.every((frame) => frame.matte), `${viewport.name}: the selected device shell must retain its matte finish`);
-  assert.ok(deviceFrames.every((frame) => frame.screenContained), `${viewport.name}: every screenshot aperture must remain inside its device shell`);
-  assert.ok(deviceFrames.every((frame) => frame.screenWidthRatio > .9), `${viewport.name}: screenshots must retain the intended wide screen aperture`);
-  assert.ok(deviceFrames.every((frame) => frame.imageLoaded), `${viewport.name}: every framed screenshot must load at its native aspect ratio`);
-
-  const faqType = await page.evaluate(() => {
-    const id = getComputedStyle(document.querySelector('.d3-faq-list button span'));
-    const title = getComputedStyle(document.querySelector('.d3-faq-list button b'));
-    return {
-      idSize: Number.parseFloat(id.fontSize),
-      titleWeight: Number.parseInt(title.fontWeight, 10),
-    };
-  });
-  assert.ok(faqType.idSize >= 16, `${viewport.name}: FAQ question IDs must remain legible`);
-  assert.ok(faqType.titleWeight <= 600, `${viewport.name}: FAQ question titles must retain their softer weight`);
-
-  const pricingColors = await page.evaluate(() => {
-    const luminance = (selector) => {
-      const values = getComputedStyle(document.querySelector(selector)).backgroundColor.match(/[\d.]+/g).map(Number);
-      return ((values[0] * .2126) + (values[1] * .7152) + (values[2] * .0722)) / 255;
-    };
-    return {
-      section: luminance('.d3-pricing-wrap'),
-      monthly: luminance('.d3-plan-monthly'),
-      annual: luminance('.d3-plan-annual'),
-    };
-  });
-  assert.ok(pricingColors.section < .15, `${viewport.name}: pricing section must retain its dark theme`);
-  assert.ok(pricingColors.monthly < .2, `${viewport.name}: monthly pricing card must remain dark`);
-  assert.ok(pricingColors.annual < .25, `${viewport.name}: annual pricing card must remain dark`);
-  if (viewport.name !== 'mobile') {
-    const monthlyPlan = await box(page, '.d3-plan-monthly');
-    const annualPlan = await box(page, '.d3-plan-annual');
-    assert.ok(Math.abs(monthlyPlan.y - annualPlan.y) <= 1, `${viewport.name}: monthly and annual pricing card top borders must align`);
-  }
-
-  // The site's terminal action. Apple's badge is fixed-ratio artwork, so a
-  // squeezed footer column shows up here as a distorted or clipped badge.
-  const appCard = await box(page, '.d3-app-card');
-  const storeBadge = await box(page, '.d3-footer-app-badge');
-  assert.ok(storeBadge.x >= appCard.x - 1, `${viewport.name}: App Store badge must remain inside the footer card`);
-  assert.ok(storeBadge.x + storeBadge.width <= appCard.x + appCard.width + 1, `${viewport.name}: App Store badge must not overflow the footer card`);
-  assert.ok(storeBadge.height >= 44, `${viewport.name}: App Store badge must stay a 44px-plus tap target`);
-
-  const typography = await page.evaluate(() => {
-    const size = (selector) => Number.parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
-    const fitSelectors = [
-      '.d3-hero h1',
-      '.d3-section-intro h2',
-      '.coach-trial__intro h2',
-      '.d3-pricing-intro h2',
-      '.d3-pricing-intro>p',
-    ];
-    const clipped = fitSelectors.filter((selector) => {
-      const element = document.querySelector(selector);
-      return element.scrollWidth > element.clientWidth + 1;
-    });
-    const fontSelectors = [
-      '.d3-nav a',
-      '.d3-hero h1',
-      '.d3-section-intro h2',
-      '.coach-trial__body',
-      '.d3-plan-live-body',
-      '.d3-pricing-intro h2',
-      '.d3-faq-list button b',
-    ];
-    const fontMismatches = fontSelectors.filter((selector) => !getComputedStyle(document.querySelector(selector)).fontFamily.includes('Exo 2'));
-    return {
-      hero: size('.d3-hero h1'),
-      heading: size('.d3-section-intro h2'),
-      body: size('.d3-pricing-intro>p'),
-      clipped,
-      fontMismatches,
-    };
-  });
-  assert.deepEqual(typography.clipped, [], `${viewport.name}: representative text must not clip horizontally`);
-  assert.deepEqual(typography.fontMismatches, [], `${viewport.name}: every landing-page text group must use Exo 2`);
-
-  await page.close();
-  process.stdout.write(`✓ ${viewport.name} layout contracts\n`);
-  return typography;
-}
-
-async function testHeroVariant(browser, viewport, variant) {
-  const page = await browser.newPage({ viewport });
-  await page.goto(`${BASE_URL}/?hero=${variant}`, { waitUntil: 'networkidle' });
-  const hero = await box(page, '.d3-hero');
-  const content = await box(page, '.d3-hero-content');
-  const action = await box(page, variant === 'v3' ? '.d3-hero-questionnaire-action' : '.d3-hero-action');
-  assert.ok(content.y >= hero.y && content.y + content.height <= hero.y + hero.height, `${viewport.name}/${variant}: hero content must remain inside the frame`);
-  assert.ok(action.x >= hero.x && action.x + action.width <= hero.x + hero.width, `${viewport.name}/${variant}: CTA must remain horizontally visible`);
-  if (variant === 'v3') {
-    const signal = await box(page, '.d3-hero-coaching-signal');
-    assert.ok(Math.abs(hero.height - viewport.height) <= 1, `${viewport.name}/${variant}: default hero must match the initial viewport height`);
-    assert.ok(signal.y >= hero.y && signal.y + signal.height <= viewport.height, `${viewport.name}/${variant}: coaching signal must be visible before scrolling`);
-    if (viewport.name === 'mobile') {
-      const actions = await box(page, '.d3-hero-action-group');
-      assertGap(verticalGap(actions, signal), 16, 'Hero actions-to-status signal', `${viewport.name}/${variant}`);
+  const describe = (element) => {
+    const name = element.classList?.[0] ? `.${element.classList[0]}` : element.tagName.toLowerCase();
+    const words = (element.getAttribute('alt') || element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 36);
+    return words ? `${name} "${words}"` : name;
+  };
+  const visible = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true });
+  const screenReaderOnly = (element) => {
+    for (let node = element; node && node !== document.body; node = node.parentElement) {
+      const css = getComputedStyle(node);
+      if (css.position !== 'absolute' && css.position !== 'fixed') continue;
+      const box = node.getBoundingClientRect();
+      if ((box.width <= 2 && box.height <= 2) || css.clipPath === 'inset(50%)' || css.clip === 'rect(0px, 0px, 0px, 0px)') return true;
     }
-    const heroFonts = await page.evaluate(() => [
-      '.d3-hero .d3-kicker',
-      '.d3-hero h1',
-      '.d3-hero-typewriter',
-      '.d3-hero-support',
-      '.d3-hero-invitation',
-      '.d3-hero-questionnaire-action',
-      '.d3-hero-capabilities',
-      '.d3-hero-coaching-signal small',
-      '.d3-hero-coaching-signal strong',
-    ].map((selector) => getComputedStyle(document.querySelector(selector)).fontFamily));
-    assert.ok(heroFonts.every((fontFamily) => fontFamily.includes('Exo 2')), `${viewport.name}/${variant}: every hero text group must use Exo 2`);
-    const headingColumns = await page.evaluate(() => {
-      const lines = Array.from(document.querySelectorAll('.d3-hero-heading-line'));
-      const leadText = lines.map((line) => line.querySelector('.d3-hero-heading-lead').textContent);
-      const leadColor = getComputedStyle(lines[0].querySelector('.d3-hero-heading-lead')).color;
-      return { leadText, leadColor };
-    });
-    assert.deepEqual(headingColumns.leadText, ['YOU'], `${viewport.name}/${variant}: only the animated action line should receive the pronoun treatment`);
-    assert.equal(headingColumns.leadColor, 'rgb(255, 255, 255)', `${viewport.name}/${variant}: the action-line pronoun must match the static heading color`);
-    const typewriterColor = await page.locator('.d3-hero-typewriter').evaluate((element) => getComputedStyle(element).color);
-    assert.equal(typewriterColor, 'rgb(200, 216, 192)', `${viewport.name}/${variant}: the animated action word must use the accent color`);
+    return false;
+  };
 
-    await page.getByRole('button', { name: /shape what.s next/i }).click();
-    const questionnaire = await box(page, '.d3-questionnaire');
-    const questionnaireProgress = await box(page, '.d3-questionnaire-progress');
-    const expectedWidthRatio = viewport.name === 'mobile' ? 1 : .82;
-    assert.ok(
-      Math.abs((questionnaire.width / viewport.width) - expectedWidthRatio) < .02,
-      `${viewport.name}/${variant}: questionnaire width must remain ${Math.round(expectedWidthRatio * 100)}% of the viewport`,
-    );
-    assert.ok(questionnaire.y >= 0 && questionnaire.y + questionnaire.height <= viewport.height + 1, `${viewport.name}/${variant}: questionnaire must remain inside the viewport`);
-    assert.ok(Math.abs(questionnaireProgress.x - questionnaire.x) <= 1, `${viewport.name}/${variant}: questionnaire progress must begin at the container edge`);
-    assert.ok(Math.abs(questionnaireProgress.width - questionnaire.width) <= 1, `${viewport.name}/${variant}: questionnaire progress must span the full container width`);
-    assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', `${viewport.name}/${variant}: questionnaire must lock page scrolling`);
-    await page.waitForFunction(() => document.activeElement?.id === 'questionnaire-question');
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'questionnaire-question', `${viewport.name}/${variant}: questionnaire must move focus to the current question`);
-    await page.keyboard.press('Escape');
-    await page.locator('.d3-questionnaire').waitFor({ state: 'detached' });
-    assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', `${viewport.name}/${variant}: closing the questionnaire must restore page scrolling`);
+  // ---- what is painted at a point
+
+  const pictures = new Map();
+  /** The image's alpha, on a small canvas; null if it cannot be read (then it counts as opaque). */
+  const alphaOf = (image) => {
+    const key = image.currentSrc || image.src;
+    if (!pictures.has(key)) {
+      let map = null;
+      try {
+        const scale = Math.min(1, 500 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        let left = canvas.width;
+        let right = 0;
+        for (let i = 3, p = 0; i < data.length; i += 4, p += 1) {
+          if (data[i] < 200) continue;
+          left = Math.min(left, p % canvas.width);
+          right = Math.max(right, (p % canvas.width) + 1);
+        }
+        map = { width: canvas.width, height: canvas.height, data, left: left / canvas.width, right: right / canvas.width };
+      } catch { /* cross-origin */ }
+      pictures.set(key, map);
+    }
+    return pictures.get(key);
+  };
+  const imagePaints = (image, x, y) => {
+    if (!image.naturalWidth) return false;
+    const map = alphaOf(image);
+    if (!map) return true;
+    const box = image.getBoundingClientRect();
+    let u = (x - box.left) / box.width;
+    let v = (y - box.top) / box.height;
+    const fit = getComputedStyle(image).objectFit;
+    if (fit === 'contain' || fit === 'cover') {
+      const pick = fit === 'contain' ? Math.min : Math.max;
+      const scale = pick(box.width / image.naturalWidth, box.height / image.naturalHeight);
+      u = (u - 0.5) * (box.width / (image.naturalWidth * scale)) + 0.5;
+      v = (v - 0.5) * (box.height / (image.naturalHeight * scale)) + 0.5;
+    }
+    if (u < 0 || u >= 1 || v < 0 || v >= 1) return false;
+    return map.data[(Math.floor(v * map.height) * map.width + Math.floor(u * map.width)) * 4 + 3] > 90;
+  };
+  const solid = (css) => css.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0(\.[01]\d*)?\))$/.test(css.backgroundColor);
+  const boxPaints = (element) => solid(getComputedStyle(element))
+    || ['::before', '::after'].some((pseudo) => {
+      const css = getComputedStyle(element, pseudo);
+      return css.content !== 'none' && css.content !== 'normal' && solid(css);
+    });
+  const textRects = (node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return Array.from(range.getClientRects()).filter((rect) => rect.width > 1 && rect.height > 1);
+  };
+  const inside = (rect, x, y) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  const paints = (element, x, y) => {
+    if (!visible(element)) return false;
+    const tag = element.tagName.toLowerCase();
+    if (tag === 'img') return imagePaints(element, x, y);
+    if (tag === 'video' || tag === 'canvas') return !(tag === 'video' && element.readyState < 2);
+    if (tag === 'svg') return false; // Its painted shapes are hits of their own.
+    if (element instanceof SVGElement) return true;
+    if (boxPaints(element)) return true;
+    return Array.from(element.childNodes).some((node) => node.nodeType === 3 && node.data.trim()
+      && textRects(node).some((rect) => inside(rect, x, y)));
+  };
+  /** The painted element above `target` at a point; 'cut' if `target` is not there at all; or null. */
+  const above = (target, x, y) => {
+    for (const element of document.elementsFromPoint(x, y)) {
+      if (element === target || target.contains(element) || element.contains(target)) return null;
+      if (element.closest('[data-layout-overlap-ok]')) continue;
+      if (paints(element, x, y)) return element;
+    }
+    return 'cut';
+  };
+  const grid = (rect, columns, rows) => {
+    const points = [];
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        points.push([rect.left + (rect.width * (column + 0.5)) / columns, rect.top + (rect.height * (row + 0.5)) / rows]);
+      }
+    }
+    return points;
+  };
+
+  // ---- what to look at
+
+  const root = document.querySelector('main').closest('[class$="-page"], [class*="-page "]') ?? document.body;
+  const texts = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const element = node.parentElement;
+    if (!node.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(element.tagName)) continue;
+    if (element.closest('[data-cta]') || element.closest('[data-layout-overlap-ok]')) continue;
+    if (!visible(element) || screenReaderOnly(element)) continue;
+    texts.push({ node, element });
   }
-  await page.close();
-  process.stdout.write(`✓ ${viewport.name} hero ${variant}\n`);
+  const asks = Array.from(document.querySelectorAll('[data-cta]'));
+  const controls = Array.from(root.querySelectorAll('a[href], button, summary, [role="button"]'));
+  const inSentence = (element) => getComputedStyle(element).display === 'inline'
+    && Array.from(element.parentElement.childNodes).some((node) => node !== element && node.textContent.trim().length > 2);
+
+  // ---- the whole page, once
+
+  window.scrollTo({ top: 0, left: 80, behavior: 'instant' });
+  if (document.documentElement.scrollWidth > W || window.scrollX > 0) {
+    const wide = Array.from(root.querySelectorAll('*')).find((element) => element.getBoundingClientRect().right > W + 1);
+    fail('scroll', `the page is ${document.documentElement.scrollWidth}px wide in a ${W}px viewport${wide ? `, from ${describe(wide)}` : ''}`);
+  }
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  await frame();
+
+  const inScroller = (element) => {
+    for (let node = element; node && node !== document.body; node = node.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth) return true;
+    }
+    return false;
+  };
+  const pastEdge = (left, right) => (left < -2 ? `${Math.round(-left)}px past the left edge` : right > W + 2 ? `${Math.round(right - W)}px past the right edge` : '');
+  for (const { node, element } of texts) {
+    if (element.closest('[data-layout-bleed-ok]') || inScroller(element)) continue;
+    for (const rect of textRects(node)) {
+      const past = pastEdge(rect.left, rect.right);
+      if (past) fail('clipped', `${describe(element)} runs ${past}`);
+    }
+  }
+  for (const ask of asks) {
+    const rect = ask.getBoundingClientRect();
+    const past = pastEdge(rect.left, rect.right);
+    if (past) fail('clipped', `download link ${describe(ask)} runs ${past}`);
+  }
+  for (const label of root.querySelectorAll('.callout')) {
+    const rect = label.getBoundingClientRect();
+    const past = pastEdge(rect.left, rect.right);
+    if (past) fail('clipped', `label ${describe(label)} runs ${past}`);
+  }
+  for (const image of root.querySelectorAll('img')) {
+    const file = (image.currentSrc || image.src).split('/').pop();
+    if (!/^(reed|iris)-/.test(file) || !visible(image) || image.closest('[data-layout-bleed-ok]') || inScroller(image)) continue;
+    const rect = image.getBoundingClientRect();
+    const map = alphaOf(image);
+    const past = pastEdge(rect.left + rect.width * (map?.left ?? 0), rect.left + rect.width * (map?.right ?? 1));
+    if (past) fail('clipped', `coach art ${file.replace(/[-.].{8}\.webp$|\.webp$/, '')} runs ${past}`);
+  }
+
+  const heroAsk = asks.find((ask) => ask.closest('main'));
+  if (!heroAsk) fail('hero-ask', 'there is no download link in <main>');
+  else if (H >= 360) {
+    const rect = heroAsk.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > H) fail('hero-ask', `the hero's download link spans ${Math.round(rect.top)}–${Math.round(rect.bottom)} of a ${H}px viewport`);
+  }
+
+  // ---- down the page
+
+  const height = document.documentElement.scrollHeight;
+  const end = Math.max(0, height - H);
+  const stops = new Set([0, end]);
+  for (let y = 0; y < end; y += Math.max(60, H * 0.6)) stops.add(Math.round(y));
+  // Closely around where an in-page link enters or leaves, which is where the header's takes over.
+  for (const ask of asks.filter((link) => link.closest('main'))) {
+    const rect = ask.getBoundingClientRect();
+    for (const edge of [rect.bottom, rect.top - H]) {
+      for (let y = edge - 90; y <= edge + 30; y += 20) if (y > 0 && y < end) stops.add(Math.round(y));
+    }
+  }
+
+  const seen = new Map();
+  /** Whether this box has been seen uncovered yet; once is enough, since a sticky header covers everything in passing. */
+  const look = (key, label, target, rect, columns, rows) => {
+    if (seen.get(key)?.clear) return true;
+    if (rect.top < 0 || rect.bottom > H || rect.right < 0 || rect.left > W) return false;
+    const state = seen.get(key) ?? { label, clear: false, by: null };
+    seen.set(key, state);
+    const hits = grid(rect, columns, rows).filter(([x, y]) => x > 0 && x < W && y > 0 && y < H)
+      .map(([x, y]) => above(target, x, y)).filter(Boolean);
+    if (hits.length < 2) state.clear = true;
+    // The first thing found on top is the culprit; later stops may only add the header.
+    else state.by ??= hits.find((hit) => hit !== 'cut') ?? 'cut';
+    return state.clear;
+  };
+  const showing = (ask) => {
+    const rect = ask.getBoundingClientRect();
+    const top = Math.max(rect.top, 0);
+    const bottom = Math.min(rect.bottom, H);
+    if (bottom - top < 1 || !visible(ask)) return false;
+    const part = { left: rect.left, top, width: rect.width, height: bottom - top };
+    return grid(part, 5, 3).some(([x, y]) => {
+      const hit = document.elementFromPoint(x, y);
+      return hit && ask.contains(hit);
+    });
+  };
+
+  const tapped = new Set();
+  const done = new Set();
+  const counts = [];
+  const settle = async (y) => {
+    window.scrollTo({ top: y, behavior: 'instant' });
+    await frame();
+    let count = asks.filter(showing).length;
+    // The header reacts to a scroll event through React; give a jump time to land before calling it wrong.
+    for (let tries = 0; count !== 1 && tries < 5; tries += 1) {
+      await frame();
+      count = asks.filter(showing).length;
+    }
+    return count;
+  };
+  for (const y of Array.from(stops).sort((a, b) => a - b)) {
+    const count = await settle(y);
+    counts.push([y, count]);
+
+    texts.forEach(({ node, element }, index) => {
+      if (done.has(index)) return;
+      const box = element.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > H) return;
+      const lines = textRects(node).map((rect, line) => look(`${index}:${line}`, describe(element), element, rect, 7, 2));
+      if (lines.every(Boolean) || inScroller(element)) done.add(index);
+    });
+    asks.forEach((ask, index) => {
+      if (visible(ask)) look(`ask:${index}`, `download link ${describe(ask)}`, ask, ask.getBoundingClientRect(), 5, 3);
+    });
+
+    for (const control of controls) {
+      if (tapped.has(control) || !visible(control)) continue;
+      let rect = control.getBoundingClientRect();
+      if (rect.height < 43.5 || rect.width < 43.5) {
+        // It may be growing into place; measure it at rest.
+        await Promise.allSettled(control.getAnimations().map((animation) => animation.finished));
+        rect = control.getBoundingClientRect();
+      }
+      const x = rect.left + rect.width / 2;
+      const middle = rect.top + rect.height / 2;
+      if (rect.width < 2 || x < 0 || x > W || middle < 24 || middle > H - 24) continue;
+      tapped.add(control);
+      if ((rect.width >= 43.5 && rect.height >= 43.5) || inSentence(control) || screenReaderOnly(control)) continue;
+      // Smaller than 44 on paper; a pseudo-element may still extend what can be tapped.
+      const reach = [[21, 0], [-21, 0], [0, 21], [0, -21]].every(([dx, dy]) => document.elementsFromPoint(x + dx, middle + dy)
+        .some((element) => control.contains(element)));
+      if (!reach) fail('tap', `${describe(control)} is ${Math.round(rect.width)}x${Math.round(rect.height)}`);
+    }
+  }
+  const wrong = new Map();
+  counts.forEach(([y, count], index) => {
+    if (count === 1) return;
+    if (count === 0) {
+      // A link sliding behind a floating header shows only above the bar for its last few pixels.
+      let from = index;
+      let to = index;
+      while (counts[from]?.[1] === 0) from -= 1;
+      while (counts[to]?.[1] === 0) to += 1;
+      if ((counts[to]?.[0] ?? height) - (counts[from]?.[0] ?? -height) <= 60) return;
+    }
+    const message = count ? `${count} download links on screen at once` : 'no download link on screen';
+    wrong.set(message, [...(wrong.get(message) ?? []), y]);
+  });
+  for (const [message, at] of wrong) fail('one-ask', `${message} (scrolled ${at.slice(0, 4).join(', ')}${at.length > 4 ? '…' : ''})`);
+  for (const { label, clear, by } of seen.values()) {
+    if (clear) continue;
+    if (by === 'cut') fail('clipped', `${label} is cut off by its container`);
+    else fail('covered', `${label} is under ${describe(by)}`);
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  style.remove();
+
+  return { height, problems: Array.from(problems.values()) };
 }
 
-let browser;
+async function check(browser, base, variant, size) {
+  const [width, height] = size.split('x').map(Number);
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+  try {
+    await context.route(THIRD_PARTY, (route) => route.abort());
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(['error', error.message.split('\n')[0]]));
+    await page.goto(`${base}/?v=${variant}`, { waitUntil: 'load' });
+    await page.waitForSelector(`.${variant}-page main`, { timeout: 20000 });
+    const result = await page.evaluate(audit);
+    if (options.shots) {
+      mkdirSync(options.shots, { recursive: true });
+      await page.screenshot({ path: join(options.shots, `${variant}-${size}.png`), fullPage: true });
+    }
+    return { screens: result.height / height, problems: [...errors, ...result.problems] };
+  } catch (error) {
+    return { screens: NaN, problems: [['error', error.message.split('\n')[0]]] };
+  } finally {
+    await context.close();
+  }
+}
+
+const started = Date.now();
+const variants = options.variants?.split(',') ?? designs();
+const sizes = options.sizes.split(',');
+const server = options.base ? { base: options.base.replace(/\/$/, ''), close: async () => {} } : await startServer();
+const browser = await launch();
+let failures = 0;
 try {
-  await waitForServer();
-  browser = await chromium.launch({ headless: true });
-  const typography = [];
-  for (const viewport of viewports) typography.push(await testViewport(browser, viewport));
-  for (const variant of ['v2.3', 'v3']) {
-    await testHeroVariant(browser, viewports[0], variant);
-    await testHeroVariant(browser, viewports[2], variant);
+  // The dev server compiles on first request; do that once, not in every tab.
+  await check(browser, server.base, variants[0], sizes[0]);
+
+  const jobs = variants.flatMap((variant) => sizes.map((size) => ({ variant, size })));
+  const results = new Map();
+  const queue = [...jobs];
+  await Promise.all(Array.from({ length: PARALLEL }, async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      results.set(job, await check(browser, server.base, job.variant, job.size));
+    }
+  }));
+
+  for (const variant of variants) {
+    console.log(`\n${variant}`);
+    for (const job of jobs.filter((entry) => entry.variant === variant)) {
+      const { screens, problems } = results.get(job);
+      failures += problems.length ? 1 : 0;
+      console.log(`  ${problems.length ? '✗' : '✓'} ${job.size.padEnd(10)} ${screens.toFixed(1).padStart(5)} screens${problems.length ? `   ${problems.length} problem${problems.length > 1 ? 's' : ''}` : ''}`);
+      for (const [rule, message] of problems) console.log(`        ${rule.padEnd(9)} ${message}`);
+    }
   }
-  assert.ok(typography[0].hero > typography[1].hero && typography[1].hero > typography[2].hero, 'Hero type must scale across desktop, tablet, and mobile');
-  assert.ok(typography[0].heading > typography[1].heading && typography[1].heading > typography[2].heading, 'Section headings must scale across desktop, tablet, and mobile');
-  assert.ok(typography[0].body > typography[1].body && typography[1].body > typography[2].body, 'Body type must scale across desktop, tablet, and mobile');
-  process.stdout.write('Layout UX tests passed.\n');
+  console.log(`\n${jobs.length - failures} of ${jobs.length} passed in ${((Date.now() - started) / 1000).toFixed(0)}s`);
 } finally {
-  await browser?.close();
-  server.kill('SIGTERM');
+  await browser.close();
+  await server.close();
 }
+process.exit(failures ? 1 : 0);

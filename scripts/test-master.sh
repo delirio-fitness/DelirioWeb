@@ -12,16 +12,16 @@ usage() {
 Usage: ./scripts/test-master.sh [suite ...]
 
 Suites:
-  all          Jest + accessibility + MSW + types + lint + build + layout (default)
+  all          Jest + types + lint + build + SEO checks (default)
   jest         All Jest tests
-  ui           React Testing Library component and page tests
-  a11y         jest-axe accessibility tests
-  msw          MSW-backed feedback integration tests
-  unit         Hook and utility unit tests
+  ui           React Testing Library component, page and landing-design tests
+  contracts    Each landing design's contract (site rules, structure, jest-axe); alias a11y
+  msw          MSW-backed Firebase credential test
+  unit         Config, content, service, module and utility unit tests
   types        TypeScript validation
   lint         ESLint validation
-  build        Production build
-  layout       Playwright spacing, overlap, and overflow contracts
+  build        Production build with prerendering (npm run build)
+  seo          SEO and prerender checks on build/ (needs a build)
   quality      Types + lint
   file PATH    Run one specific Jest test file
   list         Show available suites
@@ -41,23 +41,23 @@ run_suite() {
       run_jest
       npx tsc --noEmit --pretty false
       npx eslint src --quiet
-      npx vite build --logLevel error
-      node scripts/test-layout.mjs
+      npm run --silent build
+      node scripts/test-seo.mjs
       ;;
     jest)
       run_jest
       ;;
     ui)
-      run_jest --testPathPatterns='src/(components|pages)/.*\.test\.tsx$' --testPathIgnorePatterns='\.a11y\.test\.tsx$'
+      run_jest --testPathPatterns='src/(components|pages|landing|variants)/.*\.test\.tsx$'
       ;;
-    a11y|accessibility)
-      run_jest --testPathPatterns='\.a11y\.test\.tsx$'
+    contracts|a11y|accessibility)
+      run_jest --testPathPatterns='src/variants/[^/]+/Page\.test\.tsx$'
       ;;
     msw|integration)
-      run_jest --runTestsByPath src/components/landing/FeedbackSection.test.tsx src/test/firebaseCredentials.msw.test.ts
+      run_jest --runTestsByPath src/test/firebaseCredentials.msw.test.ts
       ;;
     unit)
-      run_jest --testPathPatterns='src/(hooks|utils)/.*\.test\.(ts|tsx)$'
+      run_jest --testPathPatterns='src/(config|content|modules|services|utils)/.*\.test\.ts$'
       ;;
     types|typecheck)
       npx tsc --noEmit --pretty false
@@ -66,10 +66,10 @@ run_suite() {
       npx eslint src --quiet
       ;;
     build)
-      npx vite build --logLevel error
+      npm run --silent build
       ;;
-    layout|ux|spacing)
-      node scripts/test-layout.mjs
+    seo)
+      node scripts/test-seo.mjs
       ;;
     quality)
       npx tsc --noEmit --pretty false

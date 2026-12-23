@@ -10,30 +10,22 @@
  * from the constants in `src/config/product.ts`.
  */
 
-export { brand, positioning, type Situation } from './positioning';
+export { brand, positioning } from './positioning';
 export { capabilities, getCapability, type Capability, type CapabilityId } from './capabilities';
-export { coaches, coachIntro, coachOrder, type Coach, type CoachId } from './coaches';
 export {
-  coachChannels,
-  coachContact,
-  type ChannelAvailability,
-  type CoachChannel,
-  type CoachChannelId,
-} from './coachContact';
+  coaches,
+  coachIntro,
+  coachOrder,
+  coachReplies,
+  type Coach,
+  type CoachId,
+  type CoachReply,
+} from './coaches';
+export { coachChannels, getCoachChannel, type CoachChannel, type CoachChannelId } from './coachContact';
 export { freeWeek } from './freeWeek';
 export { formatUsd, pricing, type BillingPeriod, type PlanPrice } from './pricing';
 export { requirements } from './requirements';
-export {
-  allFaqItems,
-  faqCategories,
-  faqContact,
-  faqIntro,
-  getFaqCategory,
-  structuredDataFaqItems,
-  type FaqCategory,
-  type FaqCategoryId,
-  type FaqItem,
-} from './faq';
+export { faqContact, faqIntro, faqItems, type FaqItem } from './faq';
 export {
   calls,
   footerNav,
@@ -45,4 +37,3 @@ export {
   type Section,
   type SectionId,
 } from './navigation';
-export { coachProfiles, type CoachProfile } from './landingContent';
