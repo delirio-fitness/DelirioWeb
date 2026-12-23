@@ -3,9 +3,9 @@ import { coachVoices, srcSet } from '../../assets/kit';
 import { coaches, type CoachId } from '../../content';
 import { VoiceButton, type VoiceState } from '../../landing';
 import { labels } from './copy';
-import type { Slot } from './figures';
+import type { Perch, Slot } from './figures';
 
-const SPLIT = '(min-aspect-ratio: 1/1) and (min-width: 600px)';
+const SPLIT = '(min-aspect-ratio: 1/1) and (min-width: 640px)';
 
 /** `sizes` for something `stack` vw wide in portrait and `split` vw wide in landscape. */
 export function sizesFor(stack: number, split: number): string {
@@ -35,12 +35,12 @@ export function Scene({ name, children }: { name: string; children: ReactNode })
   );
 }
 
-/** A die-cut coach from the table in `figures.ts` (outline and shadow are baked into the art). */
+/** A die-cut figure from the table in `figures.ts` (outline and shadow are baked into the art). */
 export function Figure({ slot, sceneVw = 50, className = '' }: { slot: Slot; sceneVw?: number; className?: string }) {
   const { art, stack, split, behind } = slot;
   const { lg } = art.sticker;
   const style = {
-    '--x': stack.x, '--y': stack.y, '--w': stack.w, '--turn': `${stack.turn ?? 0}deg`, '--cut': `${stack.cut ?? 0}%`,
+    '--x': stack.x, '--y': stack.y, '--w': stack.w, '--turn': `${stack.turn ?? 0}deg`,
     '--sx': split.x, '--sy': split.y, '--sw': split.w, '--sturn': `${split.turn ?? 0}deg`,
   } as CSSProperties;
   return (
@@ -55,6 +55,27 @@ export function Figure({ slot, sceneVw = 50, className = '' }: { slot: Slot; sce
       alt={art.alt}
       loading="lazy"
       decoding="async"
+    />
+  );
+}
+
+/** A figure on the top edge of the phone or card it is a child of. `boxVw` is that box's width, portrait then landscape. */
+export function OnEdge({ perch, boxVw }: { perch: Perch; boxVw: readonly [number, number] }) {
+  const { art, x, w, overlaps } = perch;
+  const { lg } = art.sticker;
+  return (
+    <img
+      className="sticker-figure sticker-perch"
+      style={{ '--perch-x': `${x}%`, '--perch-w': `${w}%`, '--perch-lift': `${-art.contactY}%` } as CSSProperties}
+      src={lg.src}
+      srcSet={srcSet(art.sticker)}
+      sizes={sizesFor((boxVw[0] * w) / 100, (boxVw[1] * w) / 100)}
+      width={lg.width}
+      height={lg.height}
+      alt={art.alt}
+      loading="lazy"
+      decoding="async"
+      data-layout-overlap-ok={overlaps ? '' : undefined}
     />
   );
 }

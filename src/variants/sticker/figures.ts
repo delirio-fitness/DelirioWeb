@@ -1,17 +1,22 @@
 import {
-  irisCallingOut,
+  duoHighFive,
   irisCelebrating,
-  irisCheckingPhone,
   irisHandOnHip,
   irisHandOnHipAnklesCrossed,
+  irisLedgeCallout,
+  irisLedgePhone,
   irisThumbsUp,
+  propStopwatch,
+  propTrophy,
   reedArmsFolded,
-  reedArmsFoldedAnkleCrossed,
-  reedArmsFoldedKneeForward,
   reedArmsFoldedLegsCrossed,
+  reedClipboard,
+  reedFistBump,
+  reedLedgeWriting,
   reedOnPhone,
   reedPointing,
-  type CoachArt,
+  type LedgeArt,
+  type StickerArt,
 } from '../../assets/kit';
 
 /**
@@ -25,12 +30,10 @@ export interface Place {
   y: number;
   w: number;
   turn?: number;
-  /** Percentage of the file's height to hide from the bottom, for a body that ends behind something. */
-  cut?: number;
 }
 
 export interface Slot {
-  art: CoachArt;
+  art: StickerArt;
   /** Portrait: the scene is about the width of the screen. */
   stack: Place;
   /** Landscape: see each scene's width in `sticker.css`. */
@@ -40,8 +43,8 @@ export interface Slot {
 }
 
 /**
- * Every coach on the page. To swap a sticker, change its line here: the art, and
- * the two placements fitted to that art's silhouette. Nothing else knows them.
+ * Every sticker on the page. To swap one, change its line here: the art, and the
+ * two placements fitted to that art's silhouette. Nothing else knows them.
  *
  * One folded-arms Reed per view, and no waist-up art beside full bodies (see the
  * kit README).
@@ -60,50 +63,41 @@ export const figures = {
     stack: { x: 63, y: 14, w: 42 },
     split: { x: 60.5, y: 5, w: 43 },
   },
-  /** Head and shoulders over the phone's top edge, calling out. */
-  voiceIris: {
-    art: irisCallingOut,
-    stack: { x: 18, y: 0, w: 44, turn: -4 },
-    split: { x: 36, y: 0, w: 22, turn: -4 },
-    behind: true,
+  /** Beside the countdown on the rest screen. */
+  voiceStopwatch: {
+    art: propStopwatch,
+    stack: { x: 77, y: 87, w: 20, turn: 9 },
+    split: { x: 68, y: 33, w: 11, turn: 9 },
   },
   /** Pointing at the lifter on the screen. He points to the viewer's right only. */
   formReed: {
     art: reedPointing,
     stack: { x: -6, y: 30, w: 47 },
-    split: { x: -5, y: 34, w: 58 },
-  },
-  /** Folded arms resting on the top set card. */
-  loggingReed: {
-    art: reedArmsFolded,
-    stack: { x: 4, y: 0, w: 41, cut: 50 },
-    split: { x: 4, y: 0, w: 41, cut: 50 },
-    behind: true,
+    split: { x: -5, y: 32, w: 58 },
   },
   /** Standing on top of the phone. */
   trackingIris: {
     art: irisCelebrating,
-    stack: { x: 45, y: 0, w: 25 },
-    split: { x: 48, y: 0, w: 24 },
+    stack: { x: 47, y: 0, w: 25 },
+    split: { x: 49, y: 0, w: 24 },
   },
-  /** One foot up, going through the plan beside him. */
+  /** Beside her, on the same edge. */
+  trackingTrophy: {
+    art: propTrophy,
+    stack: { x: 27, y: 29.6, w: 19 },
+    split: { x: 30, y: 28.4, w: 18 },
+  },
+  /** Ticking off the plan on the phone beside him. */
   planReed: {
-    art: reedArmsFoldedKneeForward,
-    stack: { x: -5, y: 26, w: 48 },
-    split: { x: 2, y: 12, w: 43 },
-  },
-  /** Reading the thread. */
-  textsIris: {
-    art: irisCheckingPhone,
-    stack: { x: 14, y: 0, w: 32 },
-    split: { x: 35.5, y: 26.5, w: 14.5 },
-    behind: true,
+    art: reedClipboard,
+    stack: { x: -8, y: 26, w: 48 },
+    split: { x: 0, y: 14.5, w: 41 },
   },
   /** On the other end of the call. */
   callsReed: {
     art: reedOnPhone,
-    stack: { x: 62, y: 21, w: 38 },
-    split: { x: 50, y: 26, w: 14.6 },
+    stack: { x: 61.5, y: 28, w: 38 },
+    split: { x: 53, y: 27.5, w: 17.5 },
     behind: true,
   },
   /** The two answers, cut at the thigh by the wave. */
@@ -117,9 +111,15 @@ export const figures = {
     stack: { x: 49, y: 37, w: 54 },
     split: { x: 68, y: 0, w: 31 },
   },
+  /** Under the FAQ's headline, where landscape has the room. Portrait leaves them out. */
+  faqDuo: {
+    art: duoHighFive,
+    stack: { x: 0, y: 0, w: 0 },
+    split: { x: 2, y: 0, w: 56 },
+  },
   /** On either side of the last ask, feet on the wave. */
   closingReed: {
-    art: reedArmsFoldedAnkleCrossed,
+    art: reedFistBump,
     stack: { x: 9, y: 0, w: 42 },
     split: { x: 0, y: 0, w: 22 },
   },
@@ -129,3 +129,25 @@ export const figures = {
     split: { x: 78, y: 0.5, w: 22 },
   },
 } as const satisfies Record<string, Slot>;
+
+export interface Perch {
+  art: LedgeArt;
+  /** Left edge and width, in percent of the phone or card. Its height on the edge comes from `art.contactY`. */
+  x: number;
+  w: number;
+  /** Its legs hang over text on purpose (told to the layout audit). */
+  overlaps?: boolean;
+}
+
+/**
+ * Figures that lean or sit on the top edge of a phone or a card. Each is a child
+ * of what it sits on, so it tilts and scales with it and can never come off.
+ */
+export const ledges = {
+  /** Iris calling over the top of the rest screen. */
+  voiceIris: { art: irisLedgeCallout, x: 17, w: 62 },
+  /** Reed on the first set card, pencil on what was just said. */
+  loggingReed: { art: reedLedgeWriting, x: 0, w: 32 },
+  /** Iris on the iMessage phone, laughing at the thread. Her legs hide its clock, never the name or a message. */
+  textsIris: { art: irisLedgePhone, x: 1, w: 50, overlaps: true },
+} as const satisfies Record<string, Perch>;

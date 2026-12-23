@@ -37,7 +37,6 @@ export const callouts = {
 export const setCards = [
   { set: 'Set 1', load: '135 lb × 10', done: true },
   { set: 'Set 2', load: '135 lb × 10', done: false },
-  { set: 'Set 3', load: '135 lb × 10', done: false },
 ] as const;
 
 /** Written to be true; the app's home screen shows the same 24 minutes. */

@@ -40,8 +40,8 @@ import {
   usePastHeroCta,
 } from '../../landing';
 import { bubbles, callouts, labels, setCards, thread } from './copy';
-import { figures } from './figures';
-import { Accent, Bubble, Burst, CoachAnswer, Figure, Scene, sizesFor, useStickerReveal, Wave } from './parts';
+import { figures, ledges } from './figures';
+import { Accent, Bubble, Burst, CoachAnswer, Figure, OnEdge, Scene, sizesFor, useStickerReveal, Wave } from './parts';
 import './sticker.css';
 
 /** "Free for 7 days." The rest of the terms is in the pricing section. */
@@ -125,12 +125,13 @@ export default function StickerPage() {
               <Words id="voice" accent={2} />
               <Scene name="voice">
                 <span className="sticker-disc" aria-hidden="true" />
-                <Figure slot={figures.voiceIris} sceneVw={88} />
-                <PhoneFrame screen={captureRestIris} sticker sizes={sizesFor(56, 21)} className="sticker-phone">
+                <PhoneFrame screen={captureRestIris} sticker sizes={sizesFor(58, 22)} className="sticker-phone">
+                  <OnEdge perch={ledges.voiceIris} boxVw={[58, 22]} />
                   <Callout x={60} y={22.5} point="left" className="sticker-callout">{callouts.next}</Callout>
                   <Callout x={50} y={72.5} point="down" className="sticker-callout">{callouts.rest}</Callout>
                 </PhoneFrame>
                 <Bubble coach="iris" tail="left" className="sticker-line">{bubbles.voice}</Bubble>
+                <Figure slot={figures.voiceStopwatch} sceneVw={88} />
               </Scene>
             </div>
             <Wave into="violet" shape={1} />
@@ -158,11 +159,11 @@ export default function StickerPage() {
               <div className="sticker-pair-half">
                 <Words id="logging" accent={2} />
                 <Scene name="logging">
-                  <Figure slot={figures.loggingReed} sceneVw={42} />
                   <Bubble tail="down-right" className="sticker-line">{bubbles.logged}</Bubble>
                   <ul className="sticker-sets">
                     {setCards.map(({ set, load, done }) => (
                       <li key={set} className={done ? 'sticker-set sticker-set--done' : 'sticker-set'}>
+                        {done && <OnEdge perch={ledges.loggingReed} boxVw={[94, 38]} />}
                         <span className="sticker-set-load"><span>{set}</span> {load}</span>
                         <span className="sticker-set-state">{done ? labels.logged : labels.log}{done && <Check aria-hidden="true" />}</span>
                       </li>
@@ -177,6 +178,7 @@ export default function StickerPage() {
                     <Callout x={70} y={26.5} point="up" className="sticker-callout">{callouts.target}</Callout>
                   </PhoneFrame>
                   <Figure slot={figures.trackingIris} sceneVw={42} />
+                  <Figure slot={figures.trackingTrophy} sceneVw={42} />
                   <Burst lines={labels.record} />
                 </Scene>
               </div>
@@ -204,13 +206,14 @@ export default function StickerPage() {
             <div className="sticker-row">
               <Words id="contact" accent={3} />
               <Scene name="contact">
-                <Figure slot={figures.textsIris} sceneVw={88} />
                 <PhoneFrame
                   screen={<MessagesThread coach="iris" lines={thread} stamp={labels.stamp} animate className="sticker-thread" />}
                   sticker
                   sizes={sizesFor(60, 21)}
                   className="sticker-phone sticker-phone--texts"
-                />
+                >
+                  <OnEdge perch={ledges.textsIris} boxVw={[57, 22]} />
+                </PhoneFrame>
                 <Figure slot={figures.callsReed} sceneVw={88} />
                 <PhoneFrame screen={captureCallReed} sticker sizes={sizesFor(46, 21)} className="sticker-phone sticker-phone--calls" />
                 <span className="sticker-tag sticker-tag--plus">{getCoachChannel('imessage').plusTag}</span>
@@ -272,6 +275,7 @@ export default function StickerPage() {
             <div className="sticker-words">
               <h2 id="sticker-faq-title"><Accent text={faqIntro.headline} words={1} /></h2>
               <p>{beforeEmail}<a href={`mailto:${faqContact.email}`}>{faqContact.email}</a>{afterEmail}</p>
+              <Scene name="faq"><Figure slot={figures.faqDuo} sceneVw={36} /></Scene>
             </div>
             <div className="sticker-questions">
               {faqItems.map((item) => (

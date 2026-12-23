@@ -76,8 +76,10 @@ COACHES = [
      "Reed smiling broadly with a phone held to his ear, in his gym kit."),
     ("reedPointing", "reed", "coach-reed_full-body-pose-5_v1", "full-body",
      "Reed with a slight smile, pointing at something just beside him, in his gym kit."),
-    ("reedThumbsUp", "reed", "coach-reed_full-body-pose-6_v1", "full-body",
-     "Reed giving a thumbs-up with a warm, open smile, in his gym kit."),
+    ("reedFistBump", "reed", "coach-reed_full-body-pose-6_v2", "full-body",
+     "Reed holding out a fist for a fist bump, with a small closed smile, in his gym kit."),
+    ("reedClipboard", "reed", "coach-reed_full-body-pose-7_v1", "full-body",
+     "Reed holding up a violet clipboard with a checklist and pointing at it with a pencil, in his gym kit."),
     ("reedWaistUp", "reed", "coach-reed_waist-up-default_v3", "waist-up",
      "Reed from the thighs up, facing the camera with a steady expression, in a black T-shirt and olive cap."),
     ("irisStanding", "iris", "coach-iris_full-body-default_v3", "full-body",
@@ -103,6 +105,34 @@ COACHES = [
      "Iris cheering with both fists raised and a big smile, in her gym kit."),
     ("irisWaistUp", "iris", "coach-iris_waist-up-default_v3", "waist-up",
      "Iris from the thighs up, facing the camera with a faint smile, in a black sports bra."),
+]
+
+# Figures made to sit on an edge (a phone, a card). `contact` is the master row that goes on the
+# edge; `scale` is how much larger the master draws the coach than a full-body master does.
+# name, coach, catalog id, framing, box, heights, contact, scale, alt
+LEDGES = [
+    ("reedLedgeWatching", "reed", "coach-reed_waist-up-ledge-watching_v1", "ledge-lean", (-112, -121, 2256, 1944), (675, 1350), 1823, 1.95,
+     "Reed leaning on his folded arms and looking down with a small, approving smile."),
+    ("reedLedgeWriting", "reed", "coach-reed_full-body-ledge-writing_v1", "ledge-seat", (428, -30, 1120, 2160), (750, 1500), 1278, 1,
+     "Reed sitting on an edge, writing below him with an oversized yellow pencil."),
+    ("irisLedgeCallout", "iris", "coach-iris_waist-up-ledge-callout_v1", "ledge-lean", (-32, -127, 2016, 2016), (700, 1400), 1889, 2,
+     "Iris leaning on her forearm and calling out, one hand cupped beside her smiling mouth."),
+    ("irisLedgePhone", "iris", "coach-iris_full-body-ledge-phone_v1", "ledge-seat", (476, -30, 1120, 2160), (750, 1500), 1346, 1,
+     "Iris sitting on an edge with her legs crossed, laughing at a message on her phone."),
+]
+
+# Both coaches in one picture, at the full bodies' scale and on their box height.
+DUO = ("duoHighFive", "marketing-brand_duo-high-five_v1", "8,-20,2592,2880",
+       "Reed and Iris giving each other a high-five, both in gym kit.")
+
+# name, catalog id, box, large height (the small file is half), alt. Drawn with the figures' outline width.
+PROPS = [
+    ("propKettlebell", "marketing_prop-kettlebell_v1", "-80,-80,714,918", 638, "A black and violet kettlebell."),
+    ("propDumbbell", "marketing_prop-dumbbell_v1", "-80,-80,912,862", 598, "A black hex dumbbell."),
+    ("propTrophy", "marketing_prop-trophy_v1", "-80,-80,878,894", 620, "A gold trophy cup."),
+    ("propStopwatch", "marketing_prop-stopwatch_v1", "-80,-80,773,967", 672, "A black stopwatch with a violet hand."),
+    ("propWaterBottle", "marketing_prop-water-bottle_v1", "-80,-80,548,982", 682, "A violet sports water bottle."),
+    ("propTowel", "marketing_prop-towel_v1", "-80,-80,866,825", 572, "A folded white gym towel with violet stripes."),
 ]
 
 HEADS = [
@@ -233,6 +263,19 @@ def dims(path: Path) -> tuple[int, int]:
         return im.size
 
 
+def sticker_line(height: int, times: int) -> list[str]:
+    """The full bodies' 16 px outline and shadow at 2000 px tall, as fractions of another file height."""
+    return [w for flag, px in (("--outline", 16), ("--shadow-offset", 16), ("--shadow-blur", 20))
+            for w in (flag, f"{px * times / height:.5f}")]
+
+
+def art_jobs(path: str, cid: str, box: str, heights: tuple[int, int], line: list[str]):
+    # `--box=` because these boxes start with a minus sign, which argparse reads as a flag.
+    return [(cid, f"src/assets/kit/{path}{'-sticker' if sticker else ''}-{h}.webp",
+             [f"--box={box}", "--height", str(h)] + (["--sticker"] + line if sticker else []))
+            for h in heights for sticker in (False, True)]
+
+
 def coach_jobs(masters: Path):
     jobs = []
     for name, coach, cid, framing, _ in COACHES:
@@ -244,6 +287,14 @@ def coach_jobs(masters: Path):
                 out = f"src/assets/kit/coaches/{stem}{'-sticker' if sticker else ''}-{h}.webp"
                 args = ["--box", box, "--height", str(h)] + (["--sticker"] + extra if sticker else [])
                 jobs.append((cid, out, args))
+    for name, _, cid, framing, box, heights, _, _, _ in LEDGES:
+        lean = framing == "ledge-lean"
+        line = sticker_line(heights[1], 2 if lean else 1) + (["--bleed-bottom"] if lean else [])
+        jobs += art_jobs(f"coaches/{kebab(name)}", cid, ",".join(map(str, box)), heights, line)
+    name, cid, box, _ = DUO
+    jobs += art_jobs(f"coaches/{kebab(name)}", cid, box, BODY_HEIGHTS, [])
+    for name, cid, box, height, _ in PROPS:
+        jobs += art_jobs(f"props/{kebab(name)}", cid, box, (height // 2, height), sticker_line(height, 1))
     for name, coach, cid, _, _ in HEADS:
         stem = kebab(name)
         for h in HEAD_HEIGHTS:
@@ -255,8 +306,10 @@ def kebab(name: str) -> str:
     return "".join("-" + c.lower() if c.isupper() else c for c in name)
 
 
-def build_coaches(masters: Path, pins: list) -> None:
-    jobs = coach_jobs(masters)
+def build_coaches(masters: Path, pins: list, names: set[str]) -> None:
+    jobs = [j for j in coach_jobs(masters)
+            if not names or Path(j[1]).stem.rsplit("-", 1)[0].removesuffix("-sticker") in {kebab(n) for n in names}]
+    (KIT / "props").mkdir(parents=True, exist_ok=True)
     (KIT / "coaches").mkdir(parents=True, exist_ok=True)
     (KIT / "heads").mkdir(parents=True, exist_ok=True)
 
@@ -491,6 +544,35 @@ def write_manifest() -> None:
         names.append(name)
     body.append(f"\n/** Every full-body and waist-up figure, in kit order (Reed first). */\nexport const coachFigures: readonly CoachArt[] = [{', '.join(names)}];")
 
+    def art(path: str, cid: str, heights, alt: str) -> str:
+        sm, lg = (imp(f"src/assets/kit/{path}-{h}.webp") for h in heights)
+        ssm, slg = (imp(f"src/assets/kit/{path}-sticker-{h}.webp") for h in heights)
+        return f"""  catalogId: '{cid}',
+  alt: {json.dumps(alt)},
+  sm: {sm},
+  lg: {lg},
+  sticker: {{ sm: {ssm}, lg: {slg} }},
+}};"""
+
+    body.append("\n// ---------------------------------------------------------------- coaches: on an edge")
+    names = []
+    for name, coach, cid, framing, box, heights, contact, scale, alt in LEDGES:
+        contact_y = round((contact - box[1]) / box[3] * 100, 2)
+        body.append(f"export const {name}: LedgeArt = {{\n  coach: '{coach}',\n  framing: '{framing}',\n"
+                    f"  contactY: {contact_y:g},\n  bodyHeight: {round(box[3] / scale / 2880, 3):g},\n"
+                    + art(f"coaches/{kebab(name)}", cid, heights, alt))
+        names.append(name)
+    body.append(f"\nexport const ledgeFigures: readonly LedgeArt[] = [{', '.join(names)}];")
+    name, cid, _, alt = DUO
+    body.append(f"/** Both coaches in one picture. Same height box as the full bodies, so equal CSS heights are equal scale. */\nexport const {name}: StickerArt = {{\n" + art(f"coaches/{kebab(name)}", cid, BODY_HEIGHTS, alt))
+
+    body.append("\n// ---------------------------------------------------------------- props")
+    names = []
+    for name, cid, _, height, alt in PROPS:
+        body.append(f"export const {name}: StickerArt = {{\n" + art(f"props/{kebab(name)}", cid, (height // 2, height), alt))
+        names.append(name)
+    body.append(f"\nexport const props: readonly StickerArt[] = [{', '.join(names)}];")
+
     body.append("\n// ---------------------------------------------------------------- coaches: heads")
     names = []
     for name, coach, cid, expression, alt in HEADS:
@@ -589,11 +671,8 @@ export type KitImage = {
   height: number;
 };
 
-export type CoachArt = {
-  coach: Coach;
-  /** full-body: one shared box for every pose of both coaches (same scale, same baseline).
-   *  waist-up: runs off the bottom edge; place it on an edge. */
-  framing: 'full-body' | 'waist-up';
+/** Cut-out art, plain and as a die-cut sticker. */
+export type StickerArt = {
   /** The catalog master this was derived from (see .delirio-assets.lock). */
   catalogId: string;
   alt: string;
@@ -603,6 +682,24 @@ export type CoachArt = {
   lg: KitImage;
   /** Same canvas and figure position, with a baked white die-cut outline and soft shadow. */
   sticker: { sm: KitImage; lg: KitImage };
+};
+
+export type CoachArt = StickerArt & {
+  coach: Coach;
+  /** full-body: one shared box for every pose of both coaches (same scale, same baseline).
+   *  waist-up: runs off the bottom edge; place it on an edge.
+   *  ledge-lean, ledge-seat: made to sit on an edge; see `LedgeArt`. */
+  framing: 'full-body' | 'waist-up' | 'ledge-lean' | 'ledge-seat';
+};
+
+/** A figure made to sit on the top edge of a phone or card.
+ *  ledge-lean: behind the edge, the file's bottom flush on it. ledge-seat: in front, legs over the face. */
+export type LedgeArt = CoachArt & {
+  framing: 'ledge-lean' | 'ledge-seat';
+  /** The row that goes on the edge, as a percent of the file's height from the top (plain and sticker alike). */
+  contactY: number;
+  /** Show the file at this fraction of a full-body file's height to give both coaches the same head size. */
+  bodyHeight: number;
 };
 
 export type CoachHead = {
@@ -709,6 +806,11 @@ def contact_sheet() -> None:
         reed, iris = by_coach(suffix)
         label_row(title, reed, ground, 300)
         label_row("", iris, ground, 300)
+    extra = [n for n, *_ in LEDGES] + [DUO[0]]
+    for title, suffix, ground in (("On an edge, and the duo (plain)", "", grey), ("Stickers", "-sticker", violet), ("", "-sticker", cream)):
+        label_row(title, [(next((KIT / "coaches").glob(f"{kebab(n)}{suffix}-[0-9]*.webp")), kebab(n)) for n in extra], ground, 300)
+    for title, suffix, ground in (("Props (plain)", "", grey), ("Stickers", "-sticker", violet), ("", "-sticker", cream)):
+        label_row(title, [(KIT / f"props/{kebab(n)}{suffix}-{h}.webp", kebab(n)) for n, _, _, h, _ in PROPS], ground, 200)
     label_row("Heads, 256/640 px", [(KIT / f"heads/{kebab(n)}-640.webp", kebab(n)) for n, *_ in HEADS], grey, 200)
     caps = [(KIT / f"captures/{s}-400.webp", s) for _, s, *_ in CAPTURES]
     for i in range(0, len(caps), 12):
@@ -727,6 +829,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("masters", type=Path)
     p.add_argument("--app", type=Path, default=Path("/Users/amiralsad/Projects/DelirioApp"))
+    p.add_argument("--names", default="", help="comma list of export names: limits the 'coaches' step to these figures, heads and props")
     p.add_argument("--only", default="bezel,coaches,captures,loop,voices,manifest,sheet",
                    help="comma list; 'readme' rewrites captures/README.md alone ('captures' also does)")
     a = p.parse_args()
@@ -737,7 +840,7 @@ def main() -> None:
     if "voices" in only:
         build_voices(a.app)
     if "coaches" in only:
-        build_coaches(a.masters, pins)
+        build_coaches(a.masters, pins, set(filter(None, a.names.split(','))))
     if "captures" in only:
         build_captures(a.app, a.masters, pins)
     if "readme" in only and "captures" not in only:
