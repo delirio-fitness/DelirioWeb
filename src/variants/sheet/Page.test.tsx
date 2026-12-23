@@ -2,8 +2,11 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom';
 import { capabilities, coachIntro, footerNav, freeWeek, legalNav, positioning } from '../../content';
 import { describeLandingContract } from '../../landing/contract';
-import { thread } from './copy';
+import { labels, thread } from './copy';
 import Page from './Page';
+
+// axe reads every element's computed style: seconds in jsdom on this page, and more on a busy machine.
+jest.setTimeout(20000);
 
 describeLandingContract('sheet', Page);
 
@@ -37,11 +40,39 @@ describe('the sheet', () => {
     for (const { href } of [...(footerNav.find(({ title }) => title === 'Follow')?.links ?? []), ...legalNav]) expect(hrefs).toContain(href);
   });
 
-  it('puts no link, voice button or question on a sticker that can be moved', () => {
+  it('puts no link or question on a sticker that can be moved', () => {
     const { container } = renderPage();
     const controls = Array.from(container.querySelectorAll('[data-sheet-sticker] :is(a, button, summary)'));
-    // The video's own pause button, which never starts a drag (below).
-    expect(controls.map((control) => control.className)).toEqual(['phone-frame-toggle']);
+    // The video's pause button and the call to pick up, neither of which starts a drag (below).
+    expect(controls.map((control) => control.classList[control.classList.length - 1])).toEqual(['phone-frame-toggle', 'sheet-answer']);
+  });
+
+  it('keeps the invitation to peel one from screen readers', () => {
+    renderPage();
+    expect(screen.getByText(labels.peel.join('')).closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('answers Reed’s call: his recording plays, the sticker shows it, and hanging up rings again', () => {
+    const handlers: Record<string, () => void> = {};
+    const audio = { play: jest.fn(() => Promise.resolve()), pause: jest.fn(), duration: 6.45, currentTime: 0, removeEventListener: jest.fn(), addEventListener: (type: string, run: () => void) => { handlers[type] = run; } };
+    const { Audio } = window;
+    window.Audio = jest.fn(() => audio) as unknown as typeof window.Audio;
+    const { container } = renderPage();
+    const call = container.querySelector<HTMLElement>('.sheet-call');
+    if (!call) throw new Error('no call');
+    expect(call).toHaveTextContent(labels.calling);
+
+    fireEvent.click(within(call).getByRole('button', { name: 'Hear Reed' }));
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(call).toHaveAttribute('data-call', 'loading');
+    act(() => handlers.playing());
+    expect(call).toHaveAttribute('data-call', 'playing');
+    expect(call).toHaveTextContent('Reed 0:00');
+
+    fireEvent.click(within(call).getByRole('button', { name: 'Stop Reed' }));
+    expect(audio.pause).toHaveBeenCalled();
+    expect(call).toHaveTextContent(labels.calling);
+    window.Audio = Audio;
   });
 });
 
@@ -162,11 +193,14 @@ describe('picking a sticker up', () => {
 
   it('never starts from a button on a sticker', () => {
     const { container } = kettlebell();
-    const toggle = container.querySelector<HTMLElement>('.phone-frame-toggle');
-    if (!toggle) throw new Error('no toggle');
-    point('pointerdown', toggle, 100, 100);
-    point('pointermove', window, 200, 100);
-    expect(container.querySelector('[data-held], [data-pressed]')).toBeNull();
+    const buttons = container.querySelectorAll<HTMLElement>('[data-sheet-sticker] button');
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      point('pointerdown', button, 100, 100);
+      point('pointermove', window, 200, 100);
+      expect(container.querySelector('[data-held], [data-pressed]')).toBeNull();
+      point('pointerup', window, 200, 100);
+    }
   });
 
   it('puts a held sticker back on Escape, under whatever was laid over it', () => {

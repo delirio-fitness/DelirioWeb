@@ -55,9 +55,8 @@ export const loose = {
 
 export type LooseSpot = keyof typeof loose;
 
-/** The badges in the coaches section, still and while their voice plays; and the caller. */
+/** The badges in the coaches section, still and while their voice plays. */
 export const heads = {
   iris: { still: irisHeadNeutral, talking: irisHeadHappy },
   reed: { still: reedHeadNeutral, talking: reedHeadListening },
-  caller: { still: reedHeadListening, talking: reedHeadListening },
 } as const satisfies Record<string, { still: CoachHead; talking: CoachHead }>;

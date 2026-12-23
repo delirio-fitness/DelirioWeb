@@ -1,7 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { coachVoices, phoneBezel, srcSet, type AppCapture, type ProductLoop, type StickerArt } from '../../assets/kit';
 import { coaches, type CoachId } from '../../content';
-import { PhoneFrame, VoiceButton } from '../../landing';
+import { PhoneFrame, VoiceButton, type VoiceState } from '../../landing';
 import { labels } from './copy';
 import { heads, ledges, loose, type LedgeSpot, type LooseSpot } from './figures';
 
@@ -196,6 +196,53 @@ export function Badge({ coach }: { coach: CoachId }) {
         <p className="sheet-transcript">{coachVoices[coach].transcript}</p>
         <VoiceButton coach={coach} className="sheet-voice" onStateChange={(state) => setTalking(state === 'playing')} />
       </div>
+    </div>
+  );
+}
+
+/** A telephone handset; turned over, it hangs up. */
+const HANDSET = 'M6.6 3.8 8.5 3.4c.6-.1 1.100.2 1.300.7l1.100 2.700c.2.5.1 1-.3 1.400L9.500 9.300c.9 1.900 2.400 3.400 4.300 4.300l1.100-1.200c.3-.4.9-.5 1.400-.3l2.700 1.100c.5.2.8.7.7 1.300l-.4 1.900c-.2.9-1 1.600-1.900 1.600C10.800 18 5 12.200 5 5.700c0-.9.700-1.700 1.600-1.900Z';
+
+/** Reed, ringing. Pick up and he talks: his own recorded line, the one his badge plays. */
+export function Call() {
+  const [state, setState] = useState<VoiceState>('idle');
+  const [seconds, setSeconds] = useState(0);
+  const answered = state === 'playing';
+
+  useEffect(() => {
+    if (!answered) return;
+    const timer = window.setInterval(() => setSeconds((count) => count + 1), 1000);
+    return () => {
+      window.clearInterval(timer);
+      setSeconds(0);
+    };
+  }, [answered]);
+
+  const head = answered ? heads.reed.talking : heads.reed.still;
+  return (
+    <Sticker spot="call" backing={<span className="sheet-call-back" />}>
+      <div className="sheet-call" data-call={state}>
+        <img src={head.sm.src} width={head.sm.width} height={head.sm.height} alt="" loading="lazy" decoding="async" draggable={false} />
+        <p>
+          {answered ? labels.onCall : labels.calling}
+          {answered && <span className="sheet-timer"> {`0:${String(seconds).padStart(2, '0')}`}</span>}
+        </p>
+        {answered && <span className="sheet-wave" aria-hidden="true"><i /><i /><i /><i /></span>}
+        <VoiceButton coach="reed" className="sheet-answer" onStateChange={setState}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={HANDSET} /></svg>
+        </VoiceButton>
+      </div>
+    </Sticker>
+  );
+}
+
+/** Shows that the stickers come off, by being half off itself. There only while they can be moved. */
+export function PeelHint() {
+  return (
+    <div aria-hidden="true">
+      <Sticker spot="hint" backing={<span className="sheet-card-back" />}>
+        <p className="sheet-hint">{labels.peel[0]}<br />{labels.peel[1]}</p>
+      </Sticker>
     </div>
   );
 }

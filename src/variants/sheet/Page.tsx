@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { captureProgramPushReed, captureWorkoutSetReedCamera, loopWorkoutSetIris } from '../../assets/kit';
 import {
-  brand,
   calls,
   coachIntro,
   coachOrder,
@@ -19,17 +18,14 @@ import {
 } from '../../content';
 import { AppStoreLink, Callout, headerCtaVisibility, MessagesThread, useAskOnScreen, usePastHeroCta } from '../../landing';
 import { labels, lines, sets, thread } from './copy';
-import { heads, loose } from './figures';
-import { Badge, Bubble, Burst, Lettering, Loose, Phone, SetCards, Sticker } from './parts';
+import { loose } from './figures';
+import { Badge, Bubble, Burst, Call, Lettering, Loose, PeelHint, Phone, SetCards, Sticker } from './parts';
 import { useSlap } from './useSlap';
 import { useStickers } from './useStickers';
 import './sheet.css';
 
 /** `sizes` for art that fills the share of the board given for phones, tablets and wider. */
 const share = (narrow: number, middle: number, wide: number) => `(max-width: 599px) ${narrow}vw, (max-width: 999px) ${middle}vw, ${wide}vw`;
-
-/** A telephone handset, for the two buttons on the call. */
-const HANDSET = 'M6.6 3.8 8.500 3.400c.6-.1 1.100.2 1.300.7l1.100 2.700c.2.5.1 1-.3 1.400L9.500 9.300c.9 1.900 2.400 3.400 4.300 4.300l1.100-1.200c.3-.4.9-.5 1.400-.3l2.700 1.100c.5.2.8.7.7 1.300l-.4 1.900c-.2.9-1 1.600-1.900 1.600C10.800 18 5 12.200 5 5.700c0-.9.700-1.700 1.600-1.900Z';
 
 const follow = footerNav.find(({ title }) => title === 'Follow')?.links ?? [];
 const contact = footerNav.flatMap(({ links }) => links).filter(({ href }) => href.startsWith('mailto:'));
@@ -59,7 +55,7 @@ export default function SheetPage() {
       <a className="sheet-skip" href="#main-content">{calls.skipToContent}</a>
 
       <header className="sheet-header">
-        <Link className="sheet-wordmark" to="/" aria-label={labels.home}>{brand.name}</Link>
+        <Link className="sheet-wordmark" to="/" aria-label={labels.home}><span className="sheet-mark" /></Link>
         <div className="sheet-header-ask" ref={headerAsk}>
           <AppStoreLink className="sheet-header-cta" {...headerCtaVisibility(showHeaderCta)}>{calls.downloadShort}</AppStoreLink>
         </div>
@@ -84,7 +80,7 @@ export default function SheetPage() {
             <Phone spot="program" screen={captureProgramPushReed} sizes={share(42, 29, 21)}>
               <Callout x={36} y={16.5} point="up">{labels.planDays}</Callout>
             </Phone>
-            <Bubble spot="says-short" from="you" tail="right">{lines.planYou}</Bubble>
+            <Bubble spot="says-short" from="you" tail="down-right">{lines.planYou}</Bubble>
             <Bubble spot="says-done" from="reed" tail="left">{lines.planReed}</Bubble>
             <Loose spot="bottle" sizes={share(18, 10, 7)} />
 
@@ -114,17 +110,11 @@ export default function SheetPage() {
             <Burst spot="record">{labels.record}</Burst>
 
             <Lettering as="h2" className="sheet-at-contact">{getCapability('contact').headline}</Lettering>
-            <Phone spot="thread" screen={<MessagesThread coach="iris" lines={thread} animate />} sizes={share(48, 31, 20)} ledge="thread" ledgeSizes={share(24, 16, 11)} />
+            <Phone spot="thread" screen={<MessagesThread coach="iris" lines={thread} animate startAt={2} />} sizes={share(48, 31, 20)} ledge="thread" ledgeSizes={share(24, 16, 11)} />
             {plusTag && <p className="sheet-tag sheet-at-plus">{plusTag}</p>}
             <Loose spot="dumbbell" sizes={share(28, 14, 9)} />
-            <Sticker spot="call" backing={<span className="sheet-call-back" />}>
-              <p className="sheet-call">
-                <img src={heads.caller.still.sm.src} width={heads.caller.still.sm.width} height={heads.caller.still.sm.height} alt="" loading="lazy" decoding="async" draggable={false} />
-                <span>{labels.calling}</span>
-                <svg className="sheet-decline" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(135 12 12)" d={HANDSET} /></svg>
-                <svg className="sheet-accept" viewBox="0 0 24 24" aria-hidden="true"><path d={HANDSET} /></svg>
-              </p>
-            </Sticker>
+            <Call />
+            <PeelHint />
           </section>
 
           <section id="coaches" className="sheet-scene sheet-coaches">

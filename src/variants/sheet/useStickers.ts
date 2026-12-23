@@ -236,6 +236,9 @@ export function useStickers(page: RefObject<HTMLElement>): void {
     window.addEventListener('click', click, true);
     window.addEventListener('keydown', key);
 
+    // For the sticker that invites a visitor to peel one: only where they can.
+    root.setAttribute('data-play', '');
+
     const sheet = root.querySelector('[data-sheet-board]') ?? root;
     let width = sheet.clientWidth;
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
@@ -247,6 +250,7 @@ export function useStickers(page: RefObject<HTMLElement>): void {
     resize?.observe(sheet);
 
     return () => {
+      root.removeAttribute('data-play');
       cancel();
       root.removeEventListener('pointerdown', down);
       root.removeEventListener('mousedown', native);

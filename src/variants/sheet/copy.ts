@@ -9,7 +9,7 @@ export const labels = {
   /** On the split squat loop: Iris's ring, and the reps. */
   voiceRing: 'Iris, in your ear',
   voiceReps: 'Reps to hit',
-  planDays: 'Your week',
+  planDays: 'Day by day',
   formCamera: 'You, on camera',
   formCoach: 'Reed, watching',
   logged: 'Logged',
@@ -17,7 +17,11 @@ export const labels = {
   liftName: 'Bench press',
   lifts: ['55', '60', '65 lb'],
   record: 'New record',
+  /** The call sticker, ringing, then answered (a timer follows the name). */
   calling: 'Reed is calling',
+  onCall: 'Reed',
+  /** On the loose sticker that shows the others can be picked up. */
+  peel: ['Go on,', 'peel one.'],
   freeWeek: ['Free', 'for 7 days'],
   says: 'says:',
   youSay: 'You say:',
