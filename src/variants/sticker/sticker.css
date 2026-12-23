@@ -1483,11 +1483,12 @@
 /* ---------------------------------------------------------------- the last ask */
 
 .sticker-page .sticker-closing {
-  padding-bottom: calc(1.2 * var(--u));
+  /* Their soles just under the crest of the wave, which is an even arch here so both stand level. */
+  padding-bottom: calc(var(--sticker-wave) - 3.8 * var(--u));
 }
 
 .sticker-page .sticker-scene--closing {
-  aspect-ratio: 100 / 105;
+  aspect-ratio: 100 / 103;
 }
 
 /* Behind the two hands, where they meet. */
@@ -1544,7 +1545,7 @@
 
   .sticker-page .sticker-scene--closing {
     grid-area: 1 / 2 / 5 / 3;
-    aspect-ratio: 100 / 113;
+    aspect-ratio: 100 / 109;
   }
 
   .sticker-page .sticker-slap {

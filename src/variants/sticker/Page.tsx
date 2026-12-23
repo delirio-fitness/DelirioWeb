@@ -299,7 +299,7 @@ export default function StickerPage() {
               ))}
             </div>
           </div>
-          <Wave into="cream" shape={2} />
+          <Wave into="cream" />
         </section>
 
         <section className="sticker-section sticker-cream sticker-closing" aria-labelledby="sticker-closing-title">
@@ -314,7 +314,7 @@ export default function StickerPage() {
               <Figure slot={figures.closingDuo} sceneVw={38} />
             </Scene>
           </div>
-          <Wave into="violet" />
+          <Wave into="violet" shape={2} />
         </section>
       </main>
 
