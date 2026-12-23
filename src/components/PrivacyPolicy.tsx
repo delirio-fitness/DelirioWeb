@@ -5,7 +5,7 @@ export default function PrivacyPolicy() {
     <LandingLegalShell>
       <>
         <h1>Privacy Policy</h1>
-        <p className="legal-updated">Last updated: December 1, 2026</p>
+        <p className="legal-updated">Last updated: December 23, 2026</p>
         <p>
           Delirio (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) provides an AI-powered fitness coaching
           mobile application. This Privacy Policy explains what information we collect, how we use and share it, and the
@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
         <ul>
           <li>Name</li>
           <li>Email address</li>
-          <li>Phone number</li>
+          <li>Phone number, if you add one so you can text with your coach</li>
           <li>Date of birth</li>
           <li>Gender</li>
           <li>Height, weight, and other body metrics</li>
@@ -29,7 +29,7 @@ export default function PrivacyPolicy() {
           </li>
         </ul>
         <p>
-          You can sign in using Apple, Google, email and password, or your phone number. We use your phone number to
+          You can sign in using Apple, Google, or email and password. If you add your phone number, we use it to
           deliver your coach&rsquo;s messages when you text with your coach: by iMessage, through our messaging
           provider Blooio. We may use SMS, through Twilio, as a backup. We will not share, sell, or rent
           your mobile phone number or your texting opt-in data to third parties for marketing purposes.
@@ -69,7 +69,7 @@ export default function PrivacyPolicy() {
         <p>
           Workouts start with the camera off. If you turn the camera on during a workout, Delirio first asks, once,
           whether you want your coach to use it for form feedback, and says that short clips of your workout video go
-          to Google&rsquo;s Gemini. Only if you accept does the app capture short video segments (roughly five seconds
+          to Google&rsquo;s Gemini. Only if you accept does the app capture short video segments (a few seconds
           each) from your device camera and send them to our form-analysis service, which uses Google&rsquo;s Gemini
           (through Google Cloud&rsquo;s Vertex AI) to read your technique and turn it into real-time feedback. You can
           turn the camera off again at any time with the camera button in the workout; segments are sent only while it
@@ -442,9 +442,11 @@ export default function PrivacyPolicy() {
         </p>
         <p>
           Separately, two actions are reported from our own servers to Meta, through Meta&rsquo;s Conversions API:
-          arriving on the home page, and choosing a link that takes you to the App Store. What we send is the name of that action, the campaign parameters in the
-          link you arrived from, which version of the page you saw, your IP address, and your browser&rsquo;s user-agent
-          string. That is the complete list. <strong>We do not send Meta your email address in any form</strong>, hashed
+          arriving on the home page, and choosing a link that takes you to the App Store. What we send
+          is the name and time of that action, a random ID for it, the campaign parameters in the link you arrived from
+          (including Meta&rsquo;s own click identifier and when you arrived with it), which version of the page you saw,
+          the address of our site, your IP address, and your browser&rsquo;s user-agent string. For an App Store link we
+          also send a fixed score that is the same for every visitor. That is the complete list. <strong>We do not send Meta your email address in any form</strong>, hashed
           or otherwise &mdash; the website never asks you for one. We also do not send Meta the page you were on, its
           title, or where you came from. Arriving is reported only for the home page &mdash; visiting this policy, or any
           other page here, sends nothing unless you choose an App Store link from it.
@@ -462,6 +464,12 @@ export default function PrivacyPolicy() {
           . We use Google Analytics to measure website traffic and the App Store handoff event described above. Google
           Analytics is not configured here for Google Signals, ad personalization, website remarketing, or audience
           building.
+        </p>
+        <p>
+          <strong>Cookies on this website.</strong> Google Analytics and Microsoft Clarity each store cookies in your
+          browser so they can tell one visit from another. The site also remembers, until you close the tab, the campaign
+          link you arrived from and which version of the page you saw. You can block or delete cookies in your browser
+          settings, and the site works the same without them.
         </p>
         <p>
           Your browser tells our own server that the action happened, and our server is what contacts Meta. Because that
@@ -596,19 +604,21 @@ export default function PrivacyPolicy() {
         </ul>
         <p>
           <strong>Notification records.</strong> The notification record for an installation of the app is deleted when
-          you sign out of the app on that device, when you use Fresh Start to reset your account, when you delete your
+          you sign out of the app on that device, when you use Start Fresh to reset your account, when you delete your
           account, or when Google or Apple reports that its token is no longer valid. Otherwise we keep it while your
           account is active.
         </p>
         <p>
-          <strong>Our website.</strong> The site collects nothing from you, so there is nothing new to retain. If you
+          <strong>Our website.</strong> The site has no form and never asks you for anything. The analytics it uses are
+          described under <a href="#advertising-attribution-and-tracking">Advertising, Attribution, and Tracking</a>, and
+          Google and Microsoft keep those records under their own retention periods. If you
           joined the waitlist during the period it existed, we may still hold the record it created; you can have it
           deleted at any time by emailing us, and you do not need to give a reason.
         </p>
 
-        <h2 id="fresh-start">Fresh Start</h2>
+        <h2 id="fresh-start">Start Fresh</h2>
         <p>
-          Fresh Start resets your coaching relationship so you can begin again. It erases your conversations, your
+          Start Fresh resets your coaching relationship so you can begin again. It erases your conversations, your
           coach&rsquo;s notes about you, your plan, reminders, check-ins and current status, your onboarding answers and
           profile details (including your name, body measurements, goals, and phone number), and your notification
           records. It does not erase your workout and activity history, your personal records, your photos, your sign-in
