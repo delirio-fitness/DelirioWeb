@@ -15,7 +15,7 @@ module.exports = {
     // reaches it as `.../config/runtime`.
     '^(?:.*\\/config|\\.)\\/runtime$': '<rootDir>/src/test/runtimeMock.cjs',
     '\\.(css|less|scss|sass)$': '<rootDir>/src/test/styleMock.cjs',
-    '\\.(png|jpe?g|gif|webp|avif|svg|mp4|m4v|webm|woff2?)$': '<rootDir>/src/test/fileMock.cjs',
+    '\\.(png|jpe?g|gif|webp|avif|svg|mp4|m4v|webm|mp3|woff2?)$': '<rootDir>/src/test/fileMock.cjs',
   },
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testEnvironment: 'jsdom',

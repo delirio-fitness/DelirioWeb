@@ -5,7 +5,7 @@
 """Rebuild the redesign asset kit in src/assets/kit/ from its sources.
 
     delirio-assets fetch <id> --to MASTERS        # each catalog id named below, no --lock
-    uv run scripts/assets/build_kit.py MASTERS [--app /path/to/DelirioApp] [--only coaches,heads,captures,loop,sheet]
+    uv run scripts/assets/build_kit.py MASTERS [--app /path/to/DelirioApp] [--only bezel,coaches,captures,loop,voices,manifest,sheet]
 
 Writes every kit file, `src/assets/kit/index.ts`, `captures/README.md`, the contact
 sheet, and `MASTERS/pins.tsv`: one line per catalog-derived file with the catalog id,
@@ -15,13 +15,20 @@ the repo path and the exact transform, ready for
 Coach art goes through scripts/assets/coach_art.py; the app captures and the loop are
 not catalog assets (the catalog has no such captures and no video kind), so they are
 converted from the app repo's work directory (CAPTURE_DIR) and recorded in captures/README.md.
-Captures are only resized and converted: no crop, no retouching.
+Captures are resized and converted, never cropped or retouched, with one addition: the SwiftUI
+preview renders carry no status bar, so they get the 9:41 one the app repo's own snapshot
+gallery draws (`status_bar_added`). Simulator captures already have a real one.
+
+The phone frame comes from the app repo's bezel through scripts/assets/bezel.py, and the
+coaches' recorded lines from its coach picker; neither is a catalog asset.
 """
 import argparse
+import importlib.util
 import json
 import os
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,6 +37,13 @@ from PIL import Image, ImageDraw, ImageFont
 REPO = Path(__file__).resolve().parents[2]
 KIT = REPO / "src/assets/kit"
 COACH_ART = "scripts/assets/coach_art.py"
+BEZEL_ART = "scripts/assets/bezel.py"
+
+# In the DelirioApp checkout.
+BEZEL = "scripts/bezels/iphone-17-pro.png"
+SNAPSHOT_GALLERY = "scripts/snapshot-gallery.py"
+STATUS_BAR_DEVICE = "iPhone 17 Pro"
+VOICE_DIR = "DelirioApp/Resources/Audio/UX/voicelines/coachSelection"
 
 # Shared crop boxes, in master pixels. Every full-body file sits on one 1400x2880 box
 # centred on the master canvas, so all poses of both coaches share scale and baseline.
@@ -194,6 +208,19 @@ LOOP = {
     "alt": "A Bulgarian split squat set in progress in the Delirio app, 20 lb each for 11 reps, with Iris coaching.",
 }
 
+# name, coach, file stem in VOICE_DIR, every word of the recording.
+# The app prints only the second half of each (`selectionVoicelineQuote`, the same words as
+# `coaches[id].quote` in src/content); the recording opens with the coach's name first. Checked
+# against the audio with a local Whisper transcription on 2026-12-22.
+VOICES = [
+    ("voiceReed", "reed", "reed",
+     "I\u2019m Reed. I like to keep it simple. Show up, do the work, and I\u2019ll make sure you\u2019re doing it right."),
+    ("voiceIris", "iris", "iris",
+     "Hey, I\u2019m Iris. I pay attention to how things feel. If something\u2019s off, I want to know."),
+]
+# The sources differ by 1.6 LU and sit near -25 LUFS, quiet beside anything else on a phone.
+VOICE_LUFS = -17
+
 APP_VERSION = "2.6.0 (build 27), Debug build of DelirioApp PR #429"
 
 
@@ -247,20 +274,94 @@ def cwebp_args(width: int) -> list[str]:
     return ["-quiet", "-q", "80", "-m", "6", "-sharp_yuv", "-resize", str(width), "0"]
 
 
+def snapshot_gallery(app: Path):
+    """The app repo's snapshot-gallery.py as a module, for its bezel geometry and status bar."""
+    spec = importlib.util.spec_from_file_location("snapshot_gallery", app / SNAPSHOT_GALLERY)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    # It draws the clock in SF at the font file's default weight, Regular. iOS draws it Semibold,
+    # and these captures sit beside simulator ones that show the real thing.
+    regular = module.status_font
+
+    def semibold(size):
+        font = regular(size)
+        try:
+            axes = [axis["default"] for axis in font.get_variation_axes()]
+            names = [axis["name"] for axis in font.get_variation_axes()]
+            axes[names.index(b"Weight")] = 590
+            font.set_variation_by_axes(axes)
+        except (OSError, ValueError):
+            pass  # a fallback font with no weight axis
+        return font
+
+    module.status_font = semibold
+    return module
+
+
+def status_bar_added(gallery, source: Path) -> Image.Image:
+    """`source` with the gallery's 9:41 status bar in the ears beside the Dynamic Island."""
+    spec = gallery.DEVICE_SPECS[STATUS_BAR_DEVICE]
+    bezel = gallery.load_bezel(STATUS_BAR_DEVICE)
+    x, y, w, h = spec["cutout"]
+    shot = Image.open(source).convert("RGBA")
+    if shot.size != (w, h):
+        sys.exit(f"{source.name} is {shot.size}, not a {STATUS_BAR_DEVICE} screen")
+    canvas = Image.new("RGBA", bezel.size, (0, 0, 0, 0))
+    canvas.paste(shot, (x, y))
+    gallery.draw_status_bar(canvas, STATUS_BAR_DEVICE, spec, bezel)
+    return canvas.crop((x, y, x + w, y + h)).convert("RGB")
+
+
 def build_captures(app: Path, masters: Path, pins: list) -> None:
     out_dir = KIT / "captures"
     out_dir.mkdir(parents=True, exist_ok=True)
-    for _, stem, src, *_ in CAPTURES:
-        for w in CAPTURE_WIDTHS:
-            run(["cwebp", *cwebp_args(w), str(app / CAPTURE_DIR / src), "-o", str(out_dir / f"{stem}-{w}.webp")])
+    gallery = snapshot_gallery(app)
+    with tempfile.TemporaryDirectory() as tmp:
+        for _, stem, src, kind, *_ in CAPTURES:
+            source = app / CAPTURE_DIR / src
+            if kind == "preview":
+                framed = Path(tmp) / f"{stem}.png"
+                status_bar_added(gallery, source).save(framed)
+                source = framed
+            for w in CAPTURE_WIDTHS:
+                run(["cwebp", *cwebp_args(w), str(source), "-o", str(out_dir / f"{stem}-{w}.webp")])
     write_capture_readme()
+
+
+def build_bezel(app: Path) -> None:
+    done = subprocess.run(["uv", "run", "-q", BEZEL_ART, str(app / BEZEL), str(KIT / "frame")],
+                          check=True, cwd=REPO, capture_output=True, text=True)
+    (KIT / "frame/geometry.json").write_text(done.stdout)
+
+
+def build_voices(app: Path) -> None:
+    out = KIT / "voice"
+    out.mkdir(parents=True, exist_ok=True)
+    for _, _, stem, _ in VOICES:
+        source = app / VOICE_DIR / f"{stem}.mp3"
+        # Two-pass loudnorm in linear mode: one plain gain, no compression of the performance.
+        aim = f"loudnorm=I={VOICE_LUFS}:TP=-1:LRA=11"
+        probe = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(source), "-af", f"{aim}:print_format=json", "-f", "null", "-"],
+                               check=True, capture_output=True, text=True).stderr
+        m = json.loads(probe[probe.rindex("{"):probe.rindex("}") + 1])
+        measured = (f"measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+                    f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map_metadata", "-1", "-af", f"{aim}:{measured}",
+             "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "64k", str(out / f"{stem}.mp3")])
+
+
+def seconds(path: Path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         check=True, capture_output=True, text=True).stdout
+    return round(float(out), 2)
 
 
 def write_capture_readme() -> None:
     rows = []
     for name, stem, src, kind, date, coach, screen, _ in CAPTURES:
         rows.append(f"| `{stem}-{{400,800}}.webp` | `{name}` | `{CAPTURE_DIR}/{src}` | {date} | "
-                    f"{'simulator capture (real 9:41 status bar)' if kind == 'simulator' else 'SwiftUI preview render (no status bar)'} | "
+                    f"{'simulator capture (real 9:41 status bar)' if kind == 'simulator' else 'SwiftUI preview render (9:41 status bar added here)'} | "
                     f"{APP_VERSION} | {coach or '-'} |")
     text = f"""# App captures
 
@@ -278,7 +379,13 @@ whose own `README.md` says how each file was produced:
   seeded data, with a clean 9:41 status bar baked in. Where a coach speaks, the words are the live
   staging coach's.
 - **preview render**: a SwiftUI preview rendered with fixture data (the ui-snapshots pipeline).
-  No status bar; put one in the frame if the layout needs it.
+  The render has no status bar, so `build_kit.py` draws the 9:41 one the app repo's own
+  `{SNAPSHOT_GALLERY}` puts on its framed snapshots. Nothing else in the image is touched.
+
+Checked under the phone frame's Dynamic Island on 2026-12-22: no capture puts content behind it.
+`exercise-history-iris` is a sheet over the history list, and the dimmed week strip behind the
+sheet runs under the status bar's clock and battery, as it does on a phone; prefer another capture
+where the top of the screen is what people look at.
 
 App version: every file was captured on 2026-12-02 from DelirioApp 2.6.0 (build 27), a Debug build
 of the `marketing-capture-fixtures` branch (DelirioApp PR #429), after the debug-profile and preview
@@ -300,10 +407,9 @@ What the pages may and may not do with them:
 
 - **Every `chat` capture, `workout-call-voice-log-reed` and `check-in-note-reed` show sample
   conversations**, written as preview fixtures: the real chat screen, not a real member's messages.
-  Show them as what the chat looks like, with a caption that says the conversation is a sample;
-  never call them real conversations.
+  Never call them real conversations.
 - **The camera view in `workout-set-reed-camera` and `workout-set-reed-reverse-fly` is a sample
-  image** (a different person in a different gym). Wherever one is shown, say so beside it.
+  image** (a different person in a different gym). Never call it a real member or a real set.
 - **Keep `results-records` off pages**: it shows a "Form Score" whose basis has not been confirmed.
   The profile's sessions list starts with one too, just under the tab bar in `profile-iris`.
 - **Keep `check-in-note-reed` off pages**: the user's note about doing Thursday's workout on
@@ -325,7 +431,7 @@ Not in the kit: the December session-detail and profile-session captures (a "For
 and the November iMessage thread (catalog `screenshot_imessage-coach-thread_v1`; the coach
 discussing a user's shoulder) and chat renders removed after the claims audit of 2026-12-01
 (rescheduling, a workout streak, the coach guessing at the cause of back pain). There is no
-iMessage capture: show iMessage in words.
+iMessage capture: `MessagesThread` (src/landing) draws a conversation inside the phone frame.
 """
     (KIT / "captures/README.md").write_text(text)
 
@@ -437,9 +543,39 @@ def write_manifest() -> None:
   poster: {poster},
 }};""")
 
+    body.append("\n// ---------------------------------------------------------------- phone frame")
+    geometry = json.loads((KIT / "frame/geometry.json").read_text())
+    (sw, sh), (cx, cy, cw, ch), pad = geometry["size"], geometry["cutout"], geometry["pad"]
+    plate_grow, plate_radius = geometry["plate"]
+    sm, lg = (imp(f"src/assets/kit/frame/bezel-{w}.webp") for w in (540, 1350))
+    ssm, slg = (imp(f"src/assets/kit/frame/bezel-sticker-{w}.webp") for w in (636, 1590))
+    body.append(f"""/** The iPhone 17 Pro bezel. Use it through `PhoneFrame` (src/landing), which knows the geometry. */
+export const phoneBezel: PhoneBezel = {{
+  width: {sw},
+  height: {sh},
+  cutout: {{ x: {cx}, y: {cy}, width: {cw}, height: {ch}, radius: {geometry["clipRadius"]} }},
+  plate: {{ grow: {plate_grow}, radius: {plate_radius} }},
+  sm: {sm},
+  lg: {lg},
+  sticker: {{ pad: {pad}, sm: {ssm}, lg: {slg} }},
+}};""")
+
+    body.append("\n// ---------------------------------------------------------------- the coaches' voices")
+    for name, coach, stem, transcript in VOICES:
+        imports.append(f"import {import_name(stem + '-mp3')} from './voice/{stem}.mp3';")
+        body.append(f"""export const {name}: CoachVoice = {{
+  coach: '{coach}',
+  transcript: {json.dumps(transcript, ensure_ascii=False)},
+  durationSeconds: {seconds(KIT / f"voice/{stem}.mp3")},
+  src: {import_name(stem + '-mp3')},
+}};""")
+    body.append("export const coachVoices: Readonly<Record<Coach, CoachVoice>> = { "
+                + ", ".join(f"{coach}: {name}" for name, coach, *_ in VOICES) + " };")
+
     header = """// GENERATED by scripts/assets/build_kit.py -- edit the tables there, not this file.
 //
-// The redesign asset kit: optimised coach art, app captures and a product loop. Import from
+// The redesign asset kit: optimised coach art, app captures, a product loop, the phone frame
+// and the coaches' recorded lines. Import from
 // here and nothing else; README.md beside this file says what each family is for and what to
 // watch for. Every image comes at two sizes: pair them with `srcSet()`.
 
@@ -483,7 +619,7 @@ export type AppCapture = {
   screen: string;
   /** The coach whose colour and art the screen carries; null for coach-neutral screens. */
   coach: Coach | null;
-  /** simulator: real 9:41 status bar. preview: SwiftUI preview render, no status bar. */
+  /** simulator: real 9:41 status bar. preview: SwiftUI preview render, 9:41 status bar drawn in. */
   source: 'simulator' | 'preview';
   /** The app is dark-only; kept so a frame can ask. */
   theme: 'dark' | 'light';
@@ -505,6 +641,29 @@ export type ProductLoop = {
   /** VP9, no audio track. List it first in <source> order; Safari takes the mp4. */
   webm: string;
   poster: KitImage;
+};
+
+export type PhoneBezel = {
+  /** The bezel's own pixel size; every measure below is in these pixels. */
+  width: number;
+  height: number;
+  /** Where the screen shows, and the corner radius that keeps a screen inside the body's curve. */
+  cutout: { x: number; y: number; width: number; height: number; radius: number };
+  /** A black plate behind the screen: how far it extends past the cutout, and its radius. */
+  plate: { grow: number; radius: number };
+  sm: KitImage;
+  lg: KitImage;
+  /** With a baked white die-cut outline and soft shadow, on a canvas `pad` larger on every side. */
+  sticker: { pad: number; sm: KitImage; lg: KitImage };
+};
+
+export type CoachVoice = {
+  coach: Coach;
+  /** Every word of the recording. Longer than `coaches[id].quote`, which leaves out the greeting. */
+  transcript: string;
+  durationSeconds: number;
+  /** MP3, mono, 64 kbit/s. */
+  src: string;
 };
 
 /** `srcset` for a two-size kit image, e.g. `<img src={a.lg.src} srcSet={srcSet(a)} sizes="…">`. */
@@ -568,11 +727,15 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("masters", type=Path)
     p.add_argument("--app", type=Path, default=Path("/Users/amiralsad/Projects/DelirioApp"))
-    p.add_argument("--only", default="coaches,captures,loop,manifest,sheet",
+    p.add_argument("--only", default="bezel,coaches,captures,loop,voices,manifest,sheet",
                    help="comma list; 'readme' rewrites captures/README.md alone ('captures' also does)")
     a = p.parse_args()
     only = set(a.only.split(","))
     pins: list = []
+    if "bezel" in only:
+        build_bezel(a.app)
+    if "voices" in only:
+        build_voices(a.app)
     if "coaches" in only:
         build_coaches(a.masters, pins)
     if "captures" in only:
