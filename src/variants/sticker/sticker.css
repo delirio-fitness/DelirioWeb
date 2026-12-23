@@ -49,11 +49,21 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Portrait tablets: the same page, set a little smaller and closer. */
+@media (max-aspect-ratio: 99999/100000) and (min-width: 600px) {
+  .sticker-page {
+    --u: min(100vw / 39, 100svh / 72);
+    --sticker-wave: calc(4 * var(--u));
+    --sticker-gap: 3;
+  }
+}
+
 @media (min-aspect-ratio: 1/1) and (min-width: 640px) {
   .sticker-page {
     /* 14.4px at 1440x900, 24.5px at 2560x1440. */
     --u: max(7px, min(1vw, 1.7svh));
-    --sticker-text: max(15px, 1.4 * var(--u));
+    --sticker-text: max(16px, 1.5 * var(--u));
+    --sticker-gap: 4.3;
   }
 }
 
@@ -76,13 +86,14 @@
 
 .sticker-page .sticker-violet {
   --sticker-accent-ink: var(--sticker-yellow);
-  --sticker-disc-fill: var(--sticker-cream);
+  --sticker-disc-fill: #8560de;
   background: var(--sticker-violet);
   color: var(--sticker-white);
 }
 
 .sticker-page .sticker-cream {
   --sticker-accent-ink: var(--sticker-violet);
+  --sticker-disc-fill: #dccff5;
   background: var(--sticker-cream);
   color: var(--sticker-ink);
 }
@@ -257,7 +268,7 @@
 .sticker-page .sticker-section {
   position: relative;
   overflow: clip;
-  padding: calc(4.6 * var(--u)) 0 calc(var(--sticker-wave) + 1.5 * var(--u));
+  padding: calc(var(--sticker-gap, 4.6) * var(--u)) 0 calc(var(--sticker-wave) + var(--sticker-gap, 4.6) * 0.33 * var(--u));
 }
 
 .sticker-page .sticker-wave {
@@ -378,6 +389,15 @@
 @container (max-width: 179px) {
   .sticker-page .sticker-callout {
     display: none;
+  }
+}
+
+/* Always a tint of its own ground, never the next one's: a disc in the next ground's
+   colour runs into the wave and leaves spikes where the two curves meet. */
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-figure.sticker-perch {
+    left: var(--perch-sx);
+    width: var(--perch-sw);
   }
 }
 
@@ -549,7 +569,7 @@
 }
 
 .sticker-page .sticker-words > .sticker-free {
-  font-size: max(14.5px, 1.2 * var(--u));
+  font-size: max(14.5px, 1.35 * var(--u));
 }
 
 .sticker-page .sticker-free strong {
@@ -587,7 +607,7 @@
 
 @media (min-aspect-ratio: 1/1) and (min-width: 640px) {
   .sticker-page .sticker-hero {
-    padding-bottom: calc(3 * var(--u));
+    padding-bottom: calc(2 * var(--u));
   }
 
   .sticker-page .sticker-hero .sticker-row {
@@ -625,7 +645,6 @@
 /* ---------------------------------------------------------------- voice: rising out of the wave */
 
 .sticker-page .sticker-voice-beat {
-  --sticker-disc-fill: var(--sticker-violet);
   --sticker-h2: 5.4;
 
   padding-bottom: 0;
@@ -686,34 +705,33 @@
   .sticker-page .sticker-voice-beat .sticker-words > p {
     z-index: 6;
     align-self: start;
-    justify-self: start;
-    width: calc(26 * var(--u));
-    margin-top: calc(1.5 * var(--u));
+    justify-self: end;
+    width: calc(100% - 44.5 * var(--u));
+    margin-top: calc(29 * var(--u));
+    font-size: max(16px, 2 * var(--u));
   }
 
   .sticker-page .sticker-scene--voice {
-    aspect-ratio: 100 / 61;
+    aspect-ratio: 100 / 65;
   }
 
   .sticker-page .sticker-scene--voice .sticker-disc {
-    top: 24cqw;
-    left: 17cqw;
-    width: 66cqw;
+    top: 18cqw;
+    left: 1cqw;
+    width: 60cqw;
   }
 
   .sticker-page .sticker-scene--voice .sticker-phone {
-    --callout-overhang: 12cqw;
-
-    top: 15cqw;
-    left: 38cqw;
-    width: 24cqw;
+    top: 15.5cqw;
+    left: 17cqw;
+    width: 27cqw;
   }
 
   .sticker-page .sticker-scene--voice .sticker-line {
-    top: 1cqw;
-    left: 62cqw;
-    max-width: 37cqw;
-    font-size: max(18px, 3.1 * var(--u));
+    top: 5cqw;
+    left: 46cqw;
+    max-width: 53cqw;
+    font-size: max(20px, 4 * var(--u));
   }
 }
 
@@ -924,7 +942,7 @@
 /* ---------------------------------------------------------------- plan */
 
 .sticker-page .sticker-plan-beat {
-  --sticker-h2: 4.4;
+  --sticker-h2: 5.7;
 }
 
 .sticker-page .sticker-scene--plan {
@@ -952,7 +970,7 @@
 
 @media (min-aspect-ratio: 1/1) and (min-width: 640px) {
   .sticker-page .sticker-plan-beat {
-    --sticker-h2: 6.1;
+    --sticker-h2: 6.2;
   }
 
   .sticker-page .sticker-scene--plan {
@@ -984,6 +1002,12 @@
 
 .sticker-page .sticker-scene--contact {
   aspect-ratio: 100 / 160;
+}
+
+.sticker-page .sticker-scene--contact .sticker-disc {
+  top: 30cqw;
+  left: 14cqw;
+  width: 100cqw;
 }
 
 .sticker-page .sticker-phone--texts {
@@ -1032,35 +1056,50 @@
     text-align: center;
   }
 
+  /* The headline sits on a full violet disc, held between the two phones. */
   .sticker-page .sticker-contact-beat {
-    --sticker-h2: 5.7;
+    --sticker-h2: 5;
   }
 
   .sticker-page .sticker-contact-beat .sticker-words {
-    width: calc(34 * var(--u));
+    align-self: center;
+    width: calc(38 * var(--u));
+    margin-top: calc(10.5 * var(--u));
+    color: var(--sticker-white);
+    --sticker-accent-ink: var(--sticker-yellow);
+  }
+
+  .sticker-page .sticker-contact-beat .sticker-words > p {
+    max-width: calc(29 * var(--u));
   }
 
   .sticker-page .sticker-scene--contact {
-    aspect-ratio: 100 / 62.5;
+    aspect-ratio: 100 / 63;
+  }
+
+  .sticker-page .sticker-scene--contact .sticker-disc {
+    top: 12.5cqw;
+    left: 25cqw;
+    width: 50cqw;
+    background: var(--sticker-violet);
   }
 
   .sticker-page .sticker-phone--texts,
   .sticker-page .sticker-phone--calls {
-    top: 13cqw;
-    left: 2.5cqw;
-    width: 25cqw;
+    top: 12.5cqw;
+    left: 1.5cqw;
+    width: 24.5cqw;
     rotate: -4deg;
   }
 
   .sticker-page .sticker-phone--calls {
-    top: 6cqw;
-    left: 72.5cqw;
+    left: 74cqw;
     rotate: 4deg;
   }
 
   .sticker-page .sticker-tag--plus {
-    top: 59cqw;
-    left: 20cqw;
+    top: 58cqw;
+    left: 18cqw;
   }
 }
 
@@ -1179,6 +1218,12 @@
   (min-aspect-ratio: 1/1) and (min-width: 640px) and (max-width: 760px) {
   .sticker-page .sticker-hero {
     padding-top: 68px;
+    padding-bottom: calc(5 * var(--u));
+  }
+
+  .sticker-page .sticker-words > .sticker-free {
+    font-size: 14px;
+    letter-spacing: -0.015em;
   }
 
   .sticker-page .sticker-hero-words {
@@ -1187,10 +1232,6 @@
 
   .sticker-page .sticker-scene--coaches {
     margin-top: calc(6 * var(--u));
-  }
-
-  .sticker-page .sticker-scene--contact {
-    margin-top: calc(4 * var(--u));
   }
 }
 
@@ -1508,21 +1549,21 @@
 }
 
 .sticker-page .sticker-scene .sticker-bubble {
-  --sticker-wait: 0.3s;
+  --sticker-wait: 0.15s;
 }
 
 .sticker-page .sticker-scene .sticker-callout,
 .sticker-page .sticker-scene .sticker-tag,
 .sticker-page .sticker-scene .sticker-burst {
-  --sticker-wait: 0.55s;
+  --sticker-wait: 0.3s;
 }
 
 .sticker-page .sticker-scene .sticker-callout + .sticker-callout {
-  --sticker-wait: 0.75s;
+  --sticker-wait: 0.42s;
 }
 
 .sticker-page .sticker-set--done .sticker-set-state {
-  --sticker-wait: 0.9s;
+  --sticker-wait: 0.6s;
 }
 
 .sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-figure,

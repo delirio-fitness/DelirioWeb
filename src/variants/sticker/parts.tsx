@@ -61,15 +61,15 @@ export function Figure({ slot, sceneVw = 50, className = '' }: { slot: Slot; sce
 
 /** A figure on the top edge of the phone or card it is a child of. `boxVw` is that box's width, portrait then landscape. */
 export function OnEdge({ perch, boxVw }: { perch: Perch; boxVw: readonly [number, number] }) {
-  const { art, x, w, overlaps } = perch;
+  const { art, x, w, split = { x, w }, overlaps } = perch;
   const { lg } = art.sticker;
   return (
     <img
       className="sticker-figure sticker-perch"
-      style={{ '--perch-x': `${x}%`, '--perch-w': `${w}%`, '--perch-lift': `${-art.contactY}%` } as CSSProperties}
+      style={{ '--perch-x': `${x}%`, '--perch-w': `${w}%`, '--perch-sx': `${split.x}%`, '--perch-sw': `${split.w}%`, '--perch-lift': `${-art.contactY}%` } as CSSProperties}
       src={lg.src}
       srcSet={srcSet(art.sticker)}
-      sizes={sizesFor((boxVw[0] * w) / 100, (boxVw[1] * w) / 100)}
+      sizes={sizesFor((boxVw[0] * w) / 100, (boxVw[1] * split.w) / 100)}
       width={lg.width}
       height={lg.height}
       alt={art.alt}
@@ -164,7 +164,7 @@ export function useStickerReveal(root: RefObject<HTMLElement>) {
         entry.target.setAttribute('data-sticker-revealed', '');
         observer.unobserve(entry.target);
       }
-    }, { threshold: 0.25 });
+    }, { threshold: 0.12 });
     for (const target of element.querySelectorAll('[data-sticker-reveal]')) {
       if (target.getBoundingClientRect().top < window.innerHeight) target.setAttribute('data-sticker-revealed', '');
       else observer.observe(target);

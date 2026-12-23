@@ -44,8 +44,8 @@ import { figures, ledges } from './figures';
 import { Accent, Bubble, Burst, CoachAnswer, Figure, OnEdge, Scene, sizesFor, useStickerReveal, Wave } from './parts';
 import './sticker.css';
 
-/** "Free for 7 days." The rest of the terms is in the pricing section. */
-const FREE_FOR = `${freeWeek.terms.split('. ')[0]}.`;
+/** "No card needed.", the half of the terms the headline beside it does not say. */
+const NO_CARD = freeWeek.terms.slice(freeWeek.terms.indexOf('. ') + 2);
 const FOLLOW = footerNav.find((group) => group.title === 'Follow')?.links ?? [];
 const NOT_TODAY = coachReplies[0];
 
@@ -96,7 +96,7 @@ export default function StickerPage() {
               <h1 id="sticker-hero-title"><Accent text={positioning.statement} words={3} /></h1>
               <p>{positioning.summary}</p>
               <div className="sticker-ask" ref={heroAsk}><AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink></div>
-              <p className="sticker-free"><strong>{freeWeek.headline}</strong> {FREE_FOR}</p>
+              <p className="sticker-free"><strong>{freeWeek.headline}</strong> {NO_CARD}</p>
             </div>
             <Scene name="hero">
               <span className="sticker-disc" aria-hidden="true" />
@@ -125,8 +125,8 @@ export default function StickerPage() {
               <Words id="voice" accent={2} />
               <Scene name="voice">
                 <span className="sticker-disc" aria-hidden="true" />
-                <PhoneFrame screen={captureRestIris} sticker sizes={sizesFor(58, 22)} className="sticker-phone">
-                  <OnEdge perch={ledges.voiceIris} boxVw={[58, 22]} />
+                <PhoneFrame screen={captureRestIris} sticker sizes={sizesFor(58, 25)} className="sticker-phone">
+                  <OnEdge perch={ledges.voiceIris} boxVw={[58, 25]} />
                   <Callout x={60} y={22.5} point="left" className="sticker-callout">{callouts.next}</Callout>
                   <Callout x={50} y={72.5} point="down" className="sticker-callout">{callouts.rest}</Callout>
                 </PhoneFrame>
@@ -188,7 +188,7 @@ export default function StickerPage() {
 
           <section className="sticker-section sticker-violet sticker-plan-beat" aria-labelledby="sticker-plan">
             <div className="sticker-row">
-              <Words id="plan" accent={3} />
+              <Words id="plan" accent={2} />
               <Scene name="plan">
                 <span className="sticker-disc" aria-hidden="true" />
                 <PhoneFrame screen={captureProgramPushReed} sticker sizes={sizesFor(58, 22)} className="sticker-phone">
@@ -206,16 +206,18 @@ export default function StickerPage() {
             <div className="sticker-row">
               <Words id="contact" accent={3} />
               <Scene name="contact">
+                <span className="sticker-disc" aria-hidden="true" />
                 <PhoneFrame
-                  screen={<MessagesThread coach="iris" lines={thread} stamp={labels.stamp} animate className="sticker-thread" />}
+                  screen={<MessagesThread coach="iris" lines={thread} stamp={labels.stamp} animate startAt={3} className="sticker-thread" />}
                   sticker
                   sizes={sizesFor(60, 21)}
                   className="sticker-phone sticker-phone--texts"
                 >
                   <OnEdge perch={ledges.textsIris} boxVw={[57, 22]} />
                 </PhoneFrame>
-                <Figure slot={figures.callsReed} sceneVw={88} />
-                <PhoneFrame screen={captureCallReed} sticker sizes={sizesFor(46, 21)} className="sticker-phone sticker-phone--calls" />
+                <PhoneFrame screen={captureCallReed} sticker sizes={sizesFor(42, 22)} className="sticker-phone sticker-phone--calls">
+                  <OnEdge perch={ledges.callsReed} boxVw={[42, 22]} />
+                </PhoneFrame>
                 <span className="sticker-tag sticker-tag--plus">{getCoachChannel('imessage').plusTag}</span>
               </Scene>
             </div>

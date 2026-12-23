@@ -12,8 +12,8 @@ import {
   reedArmsFoldedLegsCrossed,
   reedClipboard,
   reedFistBump,
+  reedLedgeWatching,
   reedLedgeWriting,
-  reedOnPhone,
   reedPointing,
   type LedgeArt,
   type StickerArt,
@@ -66,8 +66,8 @@ export const figures = {
   /** Beside the countdown on the rest screen. */
   voiceStopwatch: {
     art: propStopwatch,
-    stack: { x: 77, y: 87, w: 20, turn: 9 },
-    split: { x: 68, y: 33, w: 11, turn: 9 },
+    stack: { x: 73, y: 90, w: 22, turn: 9 },
+    split: { x: 39.5, y: 43, w: 13.5, turn: 10 },
   },
   /** Pointing at the lifter on the screen. He points to the viewer's right only. */
   formReed: {
@@ -92,13 +92,6 @@ export const figures = {
     art: reedClipboard,
     stack: { x: -8, y: 26, w: 48 },
     split: { x: 0, y: 14.5, w: 41 },
-  },
-  /** On the other end of the call. */
-  callsReed: {
-    art: reedOnPhone,
-    stack: { x: 61.5, y: 28, w: 38 },
-    split: { x: 53, y: 27.5, w: 17.5 },
-    behind: true,
   },
   /** The two answers, cut at the thigh by the wave. */
   coachIris: {
@@ -135,6 +128,8 @@ export interface Perch {
   /** Left edge and width, in percent of the phone or card. Its height on the edge comes from `art.contactY`. */
   x: number;
   w: number;
+  /** The same, in landscape, where it differs. */
+  split?: { x: number; w: number };
   /** Its legs hang over text on purpose (told to the layout audit). */
   overlaps?: boolean;
 }
@@ -145,9 +140,11 @@ export interface Perch {
  */
 export const ledges = {
   /** Iris calling over the top of the rest screen. */
-  voiceIris: { art: irisLedgeCallout, x: 17, w: 62 },
+  voiceIris: { art: irisLedgeCallout, x: 17, w: 62, split: { x: 20, w: 58 } },
   /** Reed on the first set card, pencil on what was just said. */
   loggingReed: { art: reedLedgeWriting, x: 0, w: 32 },
   /** Iris on the iMessage phone, laughing at the thread. Her legs hide its clock, never the name or a message. */
   textsIris: { art: irisLedgePhone, x: 1, w: 50, overlaps: true },
+  /** Reed on the other phone, watching his own call. */
+  callsReed: { art: reedLedgeWatching, x: 13, w: 74, split: { x: 19, w: 62 } },
 } as const satisfies Record<string, Perch>;
