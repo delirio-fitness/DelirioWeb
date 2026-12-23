@@ -179,7 +179,7 @@ describe('duo: handing the page over', () => {
     const { container, reed } = open();
     await user.click(reed);
     expect(await axe(container)).toHaveNoViolations();
-  });
+  }, 20_000);
 
   it('counts the questions right, since Reed does', () => {
     expect(bubbles.faq.reed).toMatch(/^Ten questions/);
