@@ -77,6 +77,17 @@ describe('MessagesThread', () => {
     expect(states()).toEqual([null, null, null, null]);
   });
 
+  it('keeps the lines before startAt in place, and brings in the rest', () => {
+    jest.useFakeTimers();
+    mockObserver();
+    render(<MessagesThread animate startAt={2} coach="iris" lines={LINES} />);
+    report?.(0);
+    expect(states()).toEqual([null, null, 'waiting', 'waiting']);
+    report?.(0.5);
+    for (let i = 0; i < 20; i += 1) act(() => { jest.advanceTimersByTime(500); });
+    expect(states()).toEqual([null, null, null, null]);
+  });
+
   it('leaves a thread that is already on screen alone', () => {
     mockObserver();
     render(<MessagesThread animate coach="iris" lines={LINES} />);
