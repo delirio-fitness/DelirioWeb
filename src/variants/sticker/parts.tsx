@@ -101,8 +101,15 @@ const BURST = Array.from({ length: 28 }, (_, i) => {
   return `${(50 + radius * Math.sin(angle)).toFixed(1)} ${(50 - radius * Math.cos(angle)).toFixed(1)}`;
 }).join('L');
 
-/** The store frames' yellow starburst. */
-export function Burst({ lines, className = '' }: { lines: readonly string[]; className?: string }) {
+/** The store frames' yellow starburst. Without words it is decoration. */
+export function Burst({ lines, className = '' }: { lines?: readonly string[]; className?: string }) {
+  if (!lines) {
+    return (
+      <span className={`sticker-burst ${className}`.trim()} aria-hidden="true">
+        <svg viewBox="0 0 100 100" focusable="false"><path d={`M${BURST}Z`} /></svg>
+      </span>
+    );
+  }
   return (
     <p className={`sticker-burst ${className}`.trim()}>
       {/* The words are printed on the star: the layout audit measures a tilted line by its upright box. */}
