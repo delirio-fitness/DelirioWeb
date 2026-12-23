@@ -9,6 +9,9 @@ import Page from './Page';
 
 expect.extend(toHaveNoViolations);
 
+// axe reads every element's computed style: seconds in jsdom on this page, and more on a busy machine.
+jest.setTimeout(20000);
+
 describeLandingContract('duo', Page);
 
 function setScroll(y: number) {
@@ -179,7 +182,25 @@ describe('duo: handing the page over', () => {
     const { container, reed } = open();
     await user.click(reed);
     expect(await axe(container)).toHaveNoViolations();
-  }, 20_000);
+  });
+
+  it('puts the free week beside the hero’s button, for either host', async () => {
+    const user = userEvent.setup();
+    const { container, reed } = open();
+    const offer = () => container.querySelector('.duo-offer')?.textContent;
+    expect(offer()).toBe('Your first week is on us. No card needed.');
+    await user.click(reed);
+    expect(offer()).toBe('Your first week is on us. No card needed.');
+  });
+
+  it('shows no coach picture twice on one host’s page', async () => {
+    const user = userEvent.setup();
+    const { container, reed } = open();
+    const pictures = () => Array.from(container.querySelectorAll('.duo-figure img, .duo-ledge img, .duo-window img, .duo-high-five'), (image) => image.getAttribute('src'));
+    expect(new Set(pictures()).size).toBe(pictures().length);
+    await user.click(reed);
+    expect(new Set(pictures()).size).toBe(pictures().length);
+  });
 
   it('counts the questions right, since Reed does', () => {
     expect(bubbles.faq.reed).toMatch(/^Ten questions/);

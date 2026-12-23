@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { coachVoices, duoHighFive, irisHeadHappy, irisHeadNeutral, reedHeadListening, reedHeadNeutral, srcSet, type CoachHead } from '../../assets/kit';
+import { coachVoices, duoHighFive, irisHeadHappy, irisHeadNeutral, irisHeadOnPhone, reedHeadListening, reedHeadNeutral, reedHeadOnPhone, srcSet, type CoachHead } from '../../assets/kit';
 import {
   brand,
   calls,
@@ -24,7 +24,7 @@ import {
 } from '../../content';
 import { AppStoreLink, headerCtaVisibility, MessagesThread, PhoneFrame, useAskOnScreen, usePastHeroCta, VoiceButton, type VoiceState } from '../../landing';
 import { bubbles, callouts, headlines, labels, spoken, threads, threadStamp } from './copy';
-import { portraits, waiting } from './figures';
+import { portraits, trophies, waiting } from './figures';
 import textFont from './fonts/instrument-sans.woff2';
 import voiceFont from './fonts/recursive-voice.woff2';
 import { otherHost, useHandover, warm } from './handover';
@@ -35,7 +35,13 @@ type Hand = (next: CoachId, from: Element) => void;
 
 const heads: Record<CoachId, CoachHead> = { iris: irisHeadNeutral, reed: reedHeadNeutral };
 const speaking: Record<CoachId, CoachHead> = { iris: irisHeadHappy, reed: reedHeadListening };
+/** Looking down at the phone they are texting you from. */
+const texting: Record<CoachId, CoachHead> = { iris: irisHeadOnPhone, reed: reedHeadOnPhone };
 const transcripts = { iris: coachVoices.iris.transcript, reed: coachVoices.reed.transcript };
+
+/** "No card needed.", the second half of the free week's terms. */
+const NO_CARD = freeWeek.terms.slice(freeWeek.terms.indexOf('. ') + 2);
+const FOLLOW = footerNav.find(({ title }) => title === 'Follow')?.links ?? [];
 
 /** The hero's two buttons. The one without the page waits in a window of their own colour. */
 function HeroSwitch({ hand }: { hand: Hand }) {
@@ -90,19 +96,25 @@ function HeaderSwitch({ hand, shown }: { hand: Hand; shown: boolean }) {
   );
 }
 
+/** The host on the line: their head in a window of their own colour and shape. */
+function Window({ host, head, className, talking = false }: { host: CoachId; head: CoachHead; className: string; talking?: boolean }) {
+  return (
+    <div className={`duo-window ${className}`} data-by={host} data-voice={host} data-talking={talking ? '' : undefined}>
+      <img src={head.lg.src} srcSet={srcSet(head)} sizes="(max-width: 899px) 34vw, 14vw" width={head.lg.width} height={head.lg.height} alt="" loading="lazy" decoding="async" />
+    </div>
+  );
+}
+
 /** The host's own voice: what they say, the button that plays it, and a window that shakes while they talk. */
 function Speaker() {
   const host = useHost();
   const [state, setState] = useState<VoiceState>('idle');
-  const head = speaking[host];
   return (
     <>
       <Bubble by="host" lines={transcripts} tail="bottom-right" className="duo-hear">
         <VoiceButton key={host} coach={host} className="duo-hear-button" onStateChange={setState} />
       </Bubble>
-      <div className="duo-speaker" key={host} data-by={host} data-voice={host} data-talking={state === 'playing' ? '' : undefined}>
-        <img src={head.lg.src} srcSet={srcSet(head)} sizes="(max-width: 899px) 34vw, 14vw" width={head.lg.width} height={head.lg.height} alt="" loading="lazy" decoding="async" />
-      </div>
+      <Window key={host} host={host} head={speaking[host]} className="duo-speaker" talking={state === 'playing'} />
     </>
   );
 }
@@ -182,9 +194,10 @@ export default function DuoPage() {
               <h1 className="duo-h1 duo-voice">{positioning.statement}</h1>
               <p className="duo-sentence">{positioning.summary}</p>
               <div className="duo-ask" ref={heroAsk}><AppStoreLink className="duo-cta">{calls.download}</AppStoreLink></div>
+              <p className="duo-offer"><b>{freeWeek.headline}</b> {NO_CARD}</p>
             </div>
             <div className="duo-hero-stage" ref={heroStage}>
-              <Stage ratio={1.06} className="duo-stage--hero">
+              <Stage ratio={1.09} className="duo-stage--hero">
                 <Phone slot="hero" ledge={<Ledge slot="hero" eager />}>
                   <Label lines={callouts.today} at={{ iris: { x: 34, y: 45, point: 'down' }, reed: { x: 26, y: 45, point: 'down' } }} />
                 </Phone>
@@ -197,12 +210,11 @@ export default function DuoPage() {
           <section id="how-it-works" className="duo-tiles" aria-label={sections['how-it-works'].label}>
             <Tile id="plan" ground="tint" stage={(
               <Stage ratio={0.94}>
-                <Phone slot="plan">
+                <Phone slot="plan" ledge={<Ledge slot="plan" />}>
                   <Label lines={callouts.edit} at={{ iris: { x: 93, y: 22.5, point: 'up' }, reed: { x: 93, y: 22.5, point: 'up' } }} />
                 </Phone>
-                <Figure slot="plan" />
-                <Bubble by="host" lines={bubbles.plan} tail="bottom-left" className="duo-plan-line" />
-                <Bubble by="other" lines={{ iris: bubbles.heckle.iris, reed: bubbles.heckle.reed }} tail="right" className="duo-heckle" />
+                <Bubble by="host" lines={bubbles.plan} tail="right" className="duo-plan-line" />
+                <Bubble by="other" lines={{ iris: bubbles.heckle.iris, reed: bubbles.heckle.reed }} tail="bottom-left" className="duo-heckle" />
                 <img className="duo-heckler" data-layout-bleed-ok="" key={host} src={heads[other].sm.src} width={256} height={256} alt="" loading="lazy" decoding="async" />
               </Stage>
             )} />
@@ -221,26 +233,26 @@ export default function DuoPage() {
                   <Label lines={callouts.camera} at={{ iris: { x: 65, y: 20, point: 'right' }, reed: { x: 65, y: 20, point: 'right' } }} />
                 </Phone>
                 <Figure slot="form" />
-                <Bubble by="host" lines={bubbles.form} tail="bottom-left" className="duo-plan-line" />
+                <Bubble by="host" lines={bubbles.form} tail="bottom-left" className="duo-form-line" />
               </Stage>
             )} />
             <Tile id="logging" ground="sun" sentence="tracking" flip stage={(
-              <Stage ratio={0.93}>
-                <Phone slot="logging" />
+              <Stage ratio={0.86}>
                 <div className="duo-card">
                   <Bubble by="you" lines={spoken} className="duo-spoken" />
-                  <Ledge slot="logging" />
+                  <Sticker key={host} art={trophies[host]} sizes="(max-width: 899px) 20vw, 8vw" alt="" className="duo-trophy" />
                 </div>
-                <Bubble by="host" lines={bubbles.logged} tail="top-left" className="duo-logged" />
+                <Figure slot="logging" />
+                <Bubble by="host" lines={bubbles.logged} tail="bottom-left" className="duo-logged" />
               </Stage>
             )} />
             <Tile id="contact" ground="deep" tag={<p className="duo-tag"><b>{imessage.name}</b> {imessage.plusTag}</p>} stage={(
               <Stage ratio={1.3} className="duo-stage--thread">
                 <div className="duo-phone duo-thread" key={`thread-${host}`} data-by={host}>
-                  <PhoneFrame sticker sizes="(max-width: 899px) 62vw, 360px" screen={<MessagesThread coach={host} lines={threads[host]} stamp={threadStamp} animate />} />
+                  <PhoneFrame sticker sizes="(max-width: 899px) 62vw, 360px" screen={<MessagesThread coach={host} lines={threads[host]} stamp={threadStamp} animate startAt={2} />} />
                 </div>
                 <Bubble by="host" lines={bubbles.call} tail="bottom-right" className="duo-ring" />
-                <Figure slot="contact" />
+                <Window key={host} host={host} head={texting[host]} className="duo-texting" />
               </Stage>
             )} />
           </section>
@@ -316,16 +328,15 @@ export default function DuoPage() {
         </main>
 
         <footer className="duo-footer duo-ground-deep">
-          <span className="duo-wordmark duo-wordmark--footer"><span role="img" aria-label={brand.name} /></span>
-          <div className="duo-footer-groups">
-            {footerNav.map(({ title, links }) => (
-              <div key={title}>
-                <p className="duo-voice">{title}</p>
-                <ul>{links.map(({ label, href }) => <li key={href + label}><a href={href}>{label}</a></li>)}</ul>
-              </div>
-            ))}
-          </div>
-          <ul className="duo-legal">{legalNav.map(({ label, href }) => <li key={href}><Link to={href}>{label}</Link></li>)}</ul>
+          <span className="duo-wordmark"><span role="img" aria-label={brand.name} /></span>
+          <nav aria-label={labels.follow}>
+            <ul>
+              <li className="duo-voice" aria-hidden="true">{labels.follow}</li>
+              {FOLLOW.map(({ label, href }) => <li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+            </ul>
+          </nav>
+          <ul>{legalNav.map(({ label, href }) => <li key={href}><Link to={href}>{label}</Link></li>)}</ul>
+          <p>© {new Date().getFullYear()} {brand.name}</p>
         </footer>
       </div>
     </HostContext.Provider>

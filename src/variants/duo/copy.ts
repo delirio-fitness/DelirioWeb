@@ -16,6 +16,7 @@ export const labels = {
   home: 'Delirio, home',
   nav: 'Sections',
   you: 'You',
+  follow: 'Follow',
   /** The two buttons. Never "choose your coach": the page is handed over, nothing is picked. */
   pages: { iris: 'Iris’s page', reed: 'Reed’s page' } satisfies Lines,
   pagesGroup: 'Whose page is it',
@@ -37,11 +38,11 @@ export const headlines = {
   },
   logging: {
     iris: 'Say it out loud. I’ll write it down.',
-    reed: 'Say what you lifted. I’ll log it.',
+    reed: 'Say the numbers. I’ll log them all.',
   },
   contact: {
     iris: 'I’ll text you. Sometimes I even call.',
-    reed: 'I’ll text you. I also call. Pick up.',
+    reed: 'I’ll text you. Sometimes I call. Pick up.',
   },
 } as const satisfies Record<string, Lines>;
 
@@ -70,10 +71,10 @@ export const bubbles = {
   },
   call: {
     iris: 'Pick up! I have questions.',
-    reed: 'It’s Reed. This won’t take long.',
+    reed: 'Still ringing. I’ve got all day.',
   },
   price: {
-    iris: 'Take the week. See if you like me. I hope so.',
+    iris: 'Take the week. See if you like me!',
     reed: 'Seven days. No card. No speech either.',
   },
   faq: {
@@ -86,7 +87,7 @@ export const bubbles = {
   },
 } as const satisfies Record<string, Lines>;
 
-/** What you say out loud to log a set: the numbers in the capture beside it. */
+/** What you say out loud to log a set: the figure standing on them is taking them down. */
 export const spoken: Lines = { iris: '“20 for 11”', reed: '“135 for 10”' };
 
 /** Arrow labels on the phones, naming what is on the screen. */
