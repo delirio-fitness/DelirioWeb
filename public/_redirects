@@ -31,8 +31,8 @@
 # page's. The address bar keeps /?v=<id>, and every document's canonical URL is
 # https://delirio.fit/.
 #
-# - `v=<id>` is a literal value: an unknown or misspelt ?v= matches none of
-#   these and gets `/`, the default design, like a bare visit.
+# - `v=<id>` is a literal value: an unknown, misspelt or retired ?v= matches
+#   none of these and gets `/`, the default design, like a bare visit.
 # - Other parameters (fbclid, utm_*) do not stop a match, and the whole query
 #   string is passed through, so attribution is read as usual.
 # - `200!` is required: `/` exists as a file (index.html), which would
@@ -43,8 +43,6 @@
 # - If a rule ever fails to apply, the page is still right: `/` hides itself
 #   and the app renders the assigned design, as it does under `vite preview`.
 /  v=sticker  /landing/sticker.html  200!
-/  v=duo      /landing/duo.html      200!
-/  v=sheet    /landing/sheet.html    200!
 
 # Legacy legal paths.
 /terms      /terms-of-service     301!

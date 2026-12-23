@@ -4,7 +4,8 @@
 
 - Build command: `npm run build` (Vite client build, server build of `src/entry-server.tsx`, then
   `scripts/prerender.mjs`). Publish directory: `build/`.
-- The build prerenders the five routes and writes `build/landing/<id>.html` for every landing design.
+- The build prerenders the five routes and writes `build/landing/<id>.html` for every landing design,
+  then deletes from `build/assets/` the kit images that no document, script or stylesheet names.
 - **All redirect and rewrite rules live in `public/_redirects`**, which Vite copies to
   `build/_redirects`. They do **not** live in `netlify.toml` — read "netlify.toml is not applied" below
   before you move or add any.
@@ -86,24 +87,26 @@ visitor comes back.
 
 ## Landing designs on a deploy preview
 
-`/?v=<id>` is served `build/landing/<id>.html` by three rules in `_redirects`
-(`/  v=<id>  /landing/<id>.html  200!`). Nothing local runs those rules — `npm run dev` and `vite
+`/?v=<id>` is served `build/landing/<id>.html` by one rule per design in `_redirects`
+(`/  v=<id>  /landing/<id>.html  200!`). With one design, its document and `/` are the same page, so only
+checks 3, 4 and 6 can fail; do 1, 2 and 5 when a second design is added, with its id. Nothing local runs those rules — `npm run dev` and `vite
 preview` serve `/` for every `?v=` and fall back to the head script — so check them on a deploy
 preview before the change reaches production:
 
 1. Each design is served its own document:
    ```
-   curl -s 'https://<preview>/?v=duo' | grep -o 'data-landing-variant="[a-z]*"' | head -1
+   curl -s 'https://<preview>/?v=<id>' | grep -o 'data-landing-variant="[a-z]*"' | head -1
    ```
-   prints `data-landing-variant="duo"`; likewise `sheet` and `sticker`.
+   prints `data-landing-variant="<id>"`.
 2. Ad parameters do not stop the match: the same request with
-   `&fbclid=test&utm_source=facebook&utm_campaign=x` appended still prints `duo`. Netlify's
+   `&fbclid=test&utm_source=facebook&utm_campaign=x` appended still prints `<id>`. Netlify's
    documentation suggests extra parameters might prevent a match; its own matcher library says they do
    not. If it prints `sticker`, ad visits fall back to the hide-and-replace path and extra rule lines
    are needed.
-3. `/?v=nonsense`, `/?v=thread`, `/?v=classic`, `/?v=b` and bare `/` print `sticker`, with status 200.
+3. `/?v=nonsense`, bare `/` and every retired id (`a`, `b`, `c`, `classic`, `screen`, `thread`, `duo`,
+   `sheet`) print `sticker`, with status 200.
 4. Each of those responses has exactly one `<link rel="canonical" href="https://delirio.fit/">`.
-5. In a phone browser, `/?v=duo` requests no `*-sticker-1000.webp` and paints duo at once.
+5. In a phone browser, `/?v=<id>` requests none of the default page's images and paints at once.
 6. `/app` and `/app/iris` still hand off, `/terms` 301s, and an unknown path 404s.
 
 ## Release checklist

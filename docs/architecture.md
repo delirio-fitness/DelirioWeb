@@ -11,6 +11,7 @@ Where things live. The rules that govern them, and how a request reaches a rende
 | `src/App.tsx` | Routes, and `SeoRoute`, which keeps head metadata right on client navigation. |
 | `src/pages/Landing.tsx` | `/`: resolves the design and renders it inside `LandingFrame`. |
 | `src/variants/<id>/` | One complete landing design each. Rules in `src/variants/README.md`. |
+| `docs/retired-designs.md` | The designs no longer in the build: what they were, what to reuse, how to bring one back. |
 | `src/variants/registry.ts` | Design id → page component; the default eager, the rest lazy chunks. |
 | `src/landing/` | What designs share: `AppStoreLink`, header-CTA hooks, `PhoneFrame`, `MessagesThread`, `Callout`, `VoiceButton`, `LandingFrame`, the contract suite. |
 | `src/content/` | Every product fact and word of copy, as typed data. |
@@ -30,7 +31,7 @@ Where things live. The rules that govern them, and how a request reaches a rende
 | `src/test/` | Jest setup and module mocks; the Firebase MSW credential test. |
 | `public/` | Copied to `build/` as is: `_redirects`, `_headers`, `app.html`, `404.html`, icons, crawl files. |
 | `netlify/functions/conversion.mts` | The Conversions API reporter; the only server code. |
-| `scripts/prerender.mjs` | Writes the route documents and one document per landing design. |
+| `scripts/prerender.mjs` | Writes the route documents and one document per landing design, and leaves unused kit images out of the build. |
 | `scripts/test-seo.mjs` | Checks the built documents and `_redirects`. |
 | `scripts/test-layout.mjs` | `npm run test:layout`: opens every design at 24 sizes in a browser and fails on clipped, covered or untappable things. |
 | `scripts/assets/` | Derive the kit, favicons and social card from catalog masters. |

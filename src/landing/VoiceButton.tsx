@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { coachVoices } from '../assets/kit';
 import { coaches, type CoachId } from '../content';
 import './VoiceButton.css';
@@ -8,11 +8,6 @@ export type VoiceState = 'idle' | 'loading' | 'playing';
 
 export interface VoiceButtonProps {
   coach: CoachId;
-  /**
-   * What the button shows, if not its icon and "Hear Iris". Keep those words
-   * visible or leave text out: they are the button's accessible name.
-   */
-  children?: ReactNode | ((state: VoiceState) => ReactNode);
   /** For a speech bubble or a pose that goes with the voice. */
   onStateChange?: (state: VoiceState) => void;
   className?: string;
@@ -31,7 +26,7 @@ let stopSpeaker: (() => void) | null = null;
  * Unstyled apart from a 44px minimum size. For CSS: `data-voice-state` is `idle`,
  * `loading` or `playing`, and `--voice-progress` runs from 0 to 1.
  */
-export function VoiceButton({ coach, children, onStateChange, className = '', style }: VoiceButtonProps) {
+export function VoiceButton({ coach, onStateChange, className = '', style }: VoiceButtonProps) {
   const button = useRef<HTMLButtonElement>(null);
   const stop = useRef<(() => void) | null>(null);
   const [state, setState] = useState<VoiceState>('idle');
@@ -86,7 +81,6 @@ export function VoiceButton({ coach, children, onStateChange, className = '', st
 
   const { name } = coaches[coach];
   const label = state === 'idle' ? `Hear ${name}` : `Stop ${name}`;
-  const content = typeof children === 'function' ? children(state) : children;
 
   return (
     <button
@@ -98,14 +92,10 @@ export function VoiceButton({ coach, children, onStateChange, className = '', st
       aria-label={label}
       onClick={() => (stop.current ? stop.current() : start())}
     >
-      {content ?? (
-        <>
-          <svg className="voice-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d={state === 'idle' ? 'M8 5l11 7-11 7z' : 'M7 7h10v10H7z'} />
-          </svg>
-          <span>{label}</span>
-        </>
-      )}
+      <svg className="voice-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={state === 'idle' ? 'M8 5l11 7-11 7z' : 'M7 7h10v10H7z'} />
+      </svg>
+      <span>{label}</span>
     </button>
   );
 }

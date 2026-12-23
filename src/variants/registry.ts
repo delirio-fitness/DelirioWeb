@@ -21,15 +21,14 @@ type PageModule = { default: ComponentType };
  */
 const loaders: Record<LandingVariant, () => Promise<PageModule>> = {
   sticker: () => import('./sticker/Page'),
-  duo: () => import('./duo/Page'),
-  sheet: () => import('./sheet/Page'),
 };
 
 const lazyPages: Record<LandingVariant, ComponentType> = {
   sticker: lazy(loaders.sticker),
-  duo: lazy(loaders.duo),
-  sheet: lazy(loaders.sheet),
 };
+
+/** A function, not an inline comparison, which with one design listed would narrow every other to `never`. */
+const isDefault = (variant: LandingVariant): boolean => variant === DEFAULT_LANDING_VARIANT;
 
 /** Designs whose chunk `preloadLandingPage` has already fetched. */
 const loadedPages: Partial<Record<LandingVariant, ComponentType>> = {};
@@ -46,12 +45,12 @@ export { DefaultLandingPage };
  * path (and `LandingFrame`'s fallback to the default) still applies then.
  */
 export async function preloadLandingPage(variant: LandingVariant): Promise<void> {
-  if (variant === DEFAULT_LANDING_VARIANT || loadedPages[variant]) return;
+  if (isDefault(variant) || loadedPages[variant]) return;
   loadedPages[variant] = (await loaders[variant]()).default;
 }
 
 /** The page component for a cell: the eager default, a preloaded design, or a lazy one. */
 export function landingPageFor(variant: LandingVariant): ComponentType {
-  if (variant === DEFAULT_LANDING_VARIANT) return DefaultLandingPage;
+  if (isDefault(variant)) return DefaultLandingPage;
   return loadedPages[variant] ?? lazyPages[variant];
 }

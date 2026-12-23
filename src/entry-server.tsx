@@ -12,8 +12,8 @@ export { preloadLandingPage } from './variants/registry';
 
 /**
  * Prerenders one route. `search` is the query string the router sees, which is
- * how a landing design other than the default is rendered: `('/', '?v=duo')`,
- * after `preloadLandingPage('duo')`. The SEO head is always the path's own,
+ * how a landing design other than the default is rendered: `('/', '?v=<id>')`,
+ * after `preloadLandingPage('<id>')`. The SEO head is always the path's own,
  * so every landing document carries `/`'s title and canonical URL.
  */
 export function renderRoute(pathname: string, search = '') {

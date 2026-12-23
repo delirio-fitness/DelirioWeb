@@ -41,7 +41,7 @@ describe.each(pages)('legal page %s', (path, Page) => {
    */
   it('frames the page with its own header and footer, borrowing no landing design', () => {
     const { container } = renderPage();
-    expect(container.querySelector('[class*="d3-"], [class*="sticker-"], [class*="duo-"], [class*="sheet-"]')).toBeNull();
+    expect(container.querySelector('[class*="d3-"], [class*="sticker-"]')).toBeNull();
 
     const header = container.querySelector('header.legal-header');
     expect(header).not.toBeNull();

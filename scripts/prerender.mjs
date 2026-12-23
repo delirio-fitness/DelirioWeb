@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -134,6 +134,15 @@ for (const variant of LANDING_VARIANTS) {
   }
   await write(resolve(clientBuild, 'landing', `${variant}.html`), html);
 }
+
+// Vite writes out every image the asset kit's manifest imports, used or not.
+// Only what a document, script or stylesheet names is published.
+const published = await readdir(clientBuild, { recursive: true });
+const sources = await Promise.all(published.filter((file) => /\.(?:html|js|css)$/.test(file)).map((file) => readFile(resolve(clientBuild, file), 'utf8')));
+const unused = (await readdir(resolve(clientBuild, 'assets')))
+  .filter((file) => !/\.(?:js|css)$/.test(file) && !sources.some((source) => source.includes(file)));
+await Promise.all(unused.map((file) => rm(resolve(clientBuild, 'assets', file))));
+console.log(`Prerendered ${routes.length} routes and ${LANDING_VARIANTS.length} landing design(s); left out ${unused.length} unused assets.`);
 
 await rm(serverBuild, { recursive: true, force: true });
 await rm(resolve(clientBuild, '.vite'), { recursive: true, force: true });

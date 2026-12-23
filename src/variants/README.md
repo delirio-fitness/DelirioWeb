@@ -5,12 +5,11 @@ Each directory here is one complete design of the landing page `/`, selected by 
 | id | What it is |
 |---|---|
 | `sticker` | Violet-and-cream, matching the App Store page's sticker look. **The default**, and what the build prerenders into `/`. |
-| `duo` | A page hosted by one coach, who speaks its headlines. Tapping the other coach hands the whole page over: colour, shapes, lettering, screens, lines and voice. Opt-in. |
-| `sheet` | The whole product as one sheet of stickers, about five phone screens long. Stickers peel, and can be picked up and thrown. Opt-in. |
 
 The ids are fixed in `src/config/experiment.ts`; `registry.ts` maps them to pages. A visitor keeps the
 design they arrived on for the rest of the tab, and any id not in that list (including the retired
-`a`, `b`, `c`, `classic`, `screen` and `thread`) gets the default.
+`a`, `b`, `c`, `classic`, `screen`, `thread`, `duo` and `sheet`) gets the default. What the last four
+were, and how to bring one back, is in `docs/retired-designs.md`. How to add a design is in `CLAUDE.md`.
 
 ## The rules
 
@@ -113,8 +112,8 @@ marking; any `jest-axe` violation; a root element without `<id>-page`. Add your 
 
 ## Previewing
 
-`npm run dev`, then `http://localhost:3000/?v=duo` (or `sheet`). The choice sticks for the tab;
-`?v=sticker` goes back to the default.
+`npm run dev`, then `http://localhost:3000/` for the default or `/?v=<id>` for another. The choice sticks
+for the tab; `?v=sticker` goes back to the default.
 
 ## How a design is served
 
@@ -134,6 +133,6 @@ design. `npm run test:seo` checks every document and that `_redirects` has one l
 
 `DEFAULT_LANDING_VARIANT` in `src/config/experiment.ts`, plus the eager import in `registry.ts`, which
 must name the same design (`registry.test.tsx` fails until it does). Nothing else: the prerender, the
-head script and `npm run test:seo` follow the constant. The tests that prove a `?v=` was read pin an
-opt-in design rather than the default (asking for the default and getting it proves nothing), so they
-name designs explicitly; when the default moves, move them off it.
+head script and `npm run test:seo` follow the constant. The tests that prove a `?v=` was read ask for a
+stand-in second design, `other`, that they add to the list (asking for the default and getting it proves
+nothing).

@@ -8,7 +8,7 @@ import { publishLandingVariant, resolveLandingVariant, type LandingVariant } fro
  *
  * In the browser the cell comes from the page's own URL and the tab's session
  * store. The build's prerender has neither, so there it comes from the URL the
- * router is rendering (`/?v=duo` for `build/landing/duo.html`; see
+ * router is rendering (`/?v=<id>` for `build/landing/<id>.html`; see
  * `scripts/prerender.mjs`).
  */
 export function useLandingVariant(): LandingVariant {

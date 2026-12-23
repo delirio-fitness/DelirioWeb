@@ -20,24 +20,30 @@ describe('landing design registry', () => {
     expect(landingPageFor(DEFAULT_LANDING_VARIANT)).toBe(DefaultLandingPage);
   });
 
-  it('loads every other design lazily, so the default page never downloads it', () => {
-    for (const variant of LANDING_VARIANTS.filter((id) => id !== DEFAULT_LANDING_VARIANT)) {
-      expect({ variant, lazy: (landingPageFor(variant) as unknown as { $$typeof: symbol }).$$typeof === REACT_LAZY })
-        .toEqual({ variant, lazy: true });
-    }
+  /**
+   * A design that is not the default is lazy, so the default page never
+   * downloads it, until `main.tsx` or the build's prerender has fetched it:
+   * then the first render gets the component itself rather than a lazy one that
+   * shows nothing until its chunk arrives. There is one design, so it stands in
+   * for an opt-in one here: the registry is loaded with another id as default.
+   */
+  it('loads a design that is not the default lazily, and hands back the component itself once preloaded', async () => {
+    const [variant] = LANDING_VARIANTS;
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock('../config/experiment', () => ({
+        ...jest.requireActual<object>('../config/experiment'),
+        DEFAULT_LANDING_VARIANT: 'other',
+      }));
+      const registry = await import('./registry');
+      const design = await import(`./${variant}/Page`) as { default: unknown };
+      expect((registry.landingPageFor(variant) as unknown as { $$typeof: symbol }).$$typeof).toBe(REACT_LAZY);
+      await registry.preloadLandingPage(variant);
+      expect(registry.landingPageFor(variant)).toBe(design.default);
+    });
+    jest.dontMock('../config/experiment');
   });
 
-  /**
-   * `main.tsx` and the build's prerender fetch a design before rendering it, so
-   * the first render has the component itself rather than a lazy one that
-   * shows nothing until its chunk arrives.
-   */
-  it('hands back the component itself once a design is preloaded', async () => {
-    const variant = LANDING_VARIANTS.find((id) => id !== DEFAULT_LANDING_VARIANT)!;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const designModule = require(`./${variant}/Page`) as { default: unknown };
-    await preloadLandingPage(variant);
-    expect(landingPageFor(variant)).toBe(designModule.default);
+  it('has nothing to preload for the default', async () => {
     await preloadLandingPage(DEFAULT_LANDING_VARIANT);
     expect(landingPageFor(DEFAULT_LANDING_VARIANT)).toBe(DefaultLandingPage);
   });

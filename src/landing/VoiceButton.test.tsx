@@ -79,11 +79,6 @@ describe('VoiceButton', () => {
     expect(FakeAudio.made[2].pause).toHaveBeenCalled();
   });
 
-  it('gives custom content the state, and keeps its name', () => {
-    render(<VoiceButton coach="reed">{(state) => <b>{state}</b>}</VoiceButton>);
-    expect(screen.getByRole('button', { name: 'Hear Reed' })).toHaveTextContent('idle');
-  });
-
   it.each(['reed', 'iris'] as const)('%s’s transcript ends with the quote the app and the site print', (id) => {
     expect(coachVoices[id].transcript.endsWith(coaches[id].quote)).toBe(true);
   });

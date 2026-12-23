@@ -83,6 +83,10 @@ for (const design of designs) {
     if (!links.some((link) => link.startsWith(`assets/landing-${design}-`) && link.endsWith('.js'))) throw new Error(`${file} does not preload the ${design} chunk`);
   }
 }
+const published = await readdir(resolve(root, 'build'), { recursive: true });
+const sources = await Promise.all(published.filter((file) => /\.(?:html|js|css)$/.test(file)).map((file) => readFile(resolve(root, 'build', file), 'utf8')));
+const unused = assets.filter((file) => !/\.(?:js|css)$/.test(file) && !sources.some((source) => source.includes(file)));
+if (unused.length) throw new Error(`build/assets ships files nothing uses: ${unused.join(', ')}`);
 if (await readFile(resolve(root, 'build/.vite/manifest.json'), 'utf8').then(() => true, () => false)) throw new Error('the build manifest was published');
 
 const robots = await readFile(resolve(root, 'build/robots.txt'), 'utf8');
@@ -92,4 +96,4 @@ if (!sitemap.includes('https://delirio.fit/support/')) throw new Error('sitemap 
 if (sitemap.includes('terms-of-service') || sitemap.includes('/app') || sitemap.includes('/landing') || sitemap.includes('ai-fitness-coach')) throw new Error('sitemap contains a noindex or redirect page');
 
 console.log(`SEO build checks passed for ${routes.length} rendered routes.`);
-console.log(`Landing build checks passed: / prerenders ${defaultDesign}; ${otherDesigns.join(", ")} load on demand; every design has its own document at /landing/<id>.html, rewritten from /?v=<id>.`);
+console.log(`Landing build checks passed: / prerenders ${defaultDesign}; ${otherDesigns.length ? `${otherDesigns.join(", ")} load on demand` : "it is the only design"}; every design has its own document at /landing/<id>.html, rewritten from /?v=<id>.`);

@@ -14,7 +14,7 @@ Stack: React 18 + TypeScript (strict), Vite 6, `react-router-dom` v7, Jest + Rea
 
 ## How a request becomes a page
 
-Routes: `/` (the landing page, in one of three designs), `/support`, `/terms-of-service`,
+Routes: `/` (the landing page), `/support`, `/terms-of-service`,
 `/privacy-policy`, `/data-deletion`, and `/app` / `/app/<token>` (the static download interstitial
 `public/app.html`, not React).
 
@@ -24,8 +24,9 @@ document with `/`'s title and canonical URL, so search engines see one page. On 
 decides what file a URL gets, first match wins:
 
 - `/app/*` and `/app` → `app.html` (200 rewrites).
-- `/  v=<id>  /landing/<id>.html  200!`, one line per design, so `/?v=duo` is served duo's own
-  markup and images. The match is literal, so an unknown `?v=` falls through to `/` and the default.
+- `/  v=<id>  /landing/<id>.html  200!`, one line per design, so a design's link is served its own
+  markup and images. The match is literal, so an unknown or retired `?v=` falls through to `/` and the
+  default.
   `200!` is required because `/` exists as a file.
 - `/terms`, `/privacy` and the retired SEO-guide paths → 301s.
 
@@ -86,15 +87,18 @@ is correct — do not "fix" it because the website itself runs no coaching.
 
 ## Landing designs
 
-`/` renders one of three complete designs, each a directory under `src/variants/`: **`sticker`, the
-default** (what bare `delirio.fit` serves and what the build prerenders into `/`), and two opt-in by
-`?v=<id>`: `duo`, a two-coach page, and `sheet`, a very short, one-board page. `src/config/experiment.ts`
-resolves the design, remembers it in `sessionStorage` for the tab, and publishes it as
-`window.delirioLandingVariant`; `LandingFrame` puts it on `data-landing-variant` (a `display: contents`
-wrapper); every conversion carries it to Meta as `content_category: landing_<id>`. Any other value,
-including the retired `a`, `b`, `c`, `classic`, `screen` and `thread`, gets the default, and a design
-whose chunk fails to load renders the default rather than a blank page.
-Every fallback goes through `DEFAULT_LANDING_VARIANT`, never a literal.
+`/` renders **`sticker`**, the design the owner chose on 2026-12-23. It is the only one today, and the
+machinery for more is kept: a design is a directory under `src/variants/`, and any but the default is
+opt-in by `?v=<id>`. `src/config/experiment.ts` resolves the design, remembers it in `sessionStorage` for
+the tab, and publishes it as `window.delirioLandingVariant`; `LandingFrame` puts it on
+`data-landing-variant` (a `display: contents` wrapper); every conversion carries it to Meta as
+`content_category: landing_<id>`. A design whose chunk fails to load renders the default rather than a
+blank page. Every fallback goes through `DEFAULT_LANDING_VARIANT`, never a literal.
+
+**Every retired id gets the default**, in a link or remembered by a tab: `a`, `b`, `c`, `classic`,
+`screen`, `thread`, `duo`, `sheet`, and anything else not listed. `experiment.test.ts` and
+`Landing.test.tsx` hold that list. **`docs/retired-designs.md`** says what the last four were, what is
+worth reusing from each, and how to view one or bring it back; read it before starting a new design.
 
 `experiment.ts` records that no ad had pointed here and no `landing_*` figure existed in Events
 Manager when the ids were last reassigned. Once a design has carried real traffic, give a new design a
@@ -118,9 +122,9 @@ new id rather than reusing an old one.
 
 **To change the default:** `DEFAULT_LANDING_VARIANT` in `experiment.ts` plus the eager import in
 `registry.ts` (`registry.test.tsx` fails until they agree). The prerender, head script, `_redirects` and
-`test:seo` follow. Tests that prove a `?v=` was read must pin a **non-default** design — asking for the
-default and getting it passes with the URL and the session store both ignored — so move them off the
-new default.
+`test:seo` follow. Tests that prove a `?v=` was read must ask for a **non-default** design — asking for
+the default and getting it passes with the URL and the session store both ignored — so they add a
+stand-in, `other`, to the list.
 
 **To add a design:** the id in `LANDING_VARIANTS` (and in the list `experiment.test.ts` pins), a loader
 and lazy entry in `registry.ts`, `src/variants/<id>/Page.tsx` (default export, one root element with
@@ -171,9 +175,9 @@ and `/data-deletion` say so, because nothing here has deleted them.
 
 Each design has three store links: header, hero and closing section. **The page shows exactly one
 download ask at any scroll position, never two and never none**: the header's shows only while no part
-of the hero's or the closing section's is on screen. All three designs decide that with
-`useAskOnScreen`, which measures the hero and closing links' boxes against the header bar's bottom edge
-on scroll, resize and page-height changes; scroll depth and intersection observers lag the layout and
+of the hero's or the closing section's is on screen. `useAskOnScreen` decides that by measuring the hero
+and closing links' boxes against the header bar's bottom edge on scroll, resize and page-height changes;
+scroll depth and intersection observers lag the layout and
 were what let two asks show at once. Fade the header link with `opacity` only: a transition on
 `visibility` keeps it visible beside the in-page ask for the length of the fade.
 
@@ -355,6 +359,8 @@ paste a replacement in; re-fetch, or re-derive and `pin`.
   what must not be shown side by side. `scripts/assets/build_kit.py` generates it — rebuild, do not
   edit. **App captures are not catalog assets**: the lockfile does not track them, nothing will say when
   a screen goes stale, and `src/assets/kit/captures/README.md` is their only record.
+  Much of it is on no page: the prerender leaves out of `build/` every file nothing uses, and
+  `test:seo` checks that.
 - **The site's identity is the app icon's violet, `#6A3CCD`.** The favicons, `public/logo.png`
   (apple-touch-icon), `public/icon-512.png` (structured-data logo), `public/og-image.png` (social card)
   and the wordmark in `src/assets/brand/` are catalog-derived and pinned; `scripts/assets/` derives
@@ -414,10 +420,9 @@ Before reporting any code change as done:
    `npm run build && npm run test:seo`.
 4. **Browser-test the change.** Start `npm run dev` and use the `playwright-cli` skill
    (`.claude/skills/playwright-cli/`) to drive a real browser against `http://localhost:3000`. Visit the
-   affected route — for a landing change, each design it touches (`/?v=duo`, `/?v=sheet`; the choice
-   sticks for the tab, `?v=sticker` goes back) — exercise the change end-to-end, and check
-   `playwright-cli console` for new errors or warnings. Typecheck and lint confirm code correctness;
-   only the browser confirms feature correctness. If you cannot exercise the flow in a browser, say so
+   affected route (for a design that is not the default, `/?v=<id>`; the choice sticks for the tab),
+   exercise the change end-to-end, and check `playwright-cli console` for new errors or warnings.
+   Typecheck and lint confirm code correctness; only the browser confirms feature correctness. If you cannot exercise the flow in a browser, say so
    rather than claiming success. On a machine without Google Chrome installed, `playwright-cli open`
    needs `--browser chromium` (the owner's machine was one such on 2026-12-01).
 5. **Test mobile first.** Most real traffic lands on a phone. Check every UI change at a phone viewport;
@@ -449,5 +454,5 @@ browser session across tasks; if `playwright-cli` says "browser is not open", st
 `src/components/landing/AppStoreLink.tsx`, and an unused eslint-disable directive in
 `src/modules/clarity/clarity.ts`. Don't add to that count without reason.
 
-`npm test`: all pass. Of 19 suites, **one skips itself**: `src/test/firebaseCredentials.msw.test.ts`
+`npm test`: all pass. Of 20 suites, **one skips itself**: `src/test/firebaseCredentials.msw.test.ts`
 needs the gitignored `secrets/firebase.js`. `npm run build && npm run test:seo` pass.

@@ -25,7 +25,7 @@ npm run test:seo
 Open Graph title and prerendered markup; that `/` prerenders the default design and loads no other
 design's code; that each `build/landing/<id>.html` holds its own design with `/`'s head and links its
 own stylesheet and chunk; that `_redirects` has exactly one `/?v=<id>` rewrite per design; that the
-build manifest was not published; and that `robots.txt` and `sitemap.xml` are right.
+build manifest was not published; that `build/assets/` holds no file nothing uses; and that `robots.txt` and `sitemap.xml` are right.
 
 `public/robots.txt` and `public/sitemap.xml` are deliberately small static files. Add a route to both
 `src/config/seo.ts` and the sitemap only when it is intended to be indexed. Never add `/app`,
