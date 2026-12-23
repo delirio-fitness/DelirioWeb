@@ -1,8 +1,11 @@
 /* The `sticker` design: the App Store page, continued.
-   Violet and cream grounds, yellow for the words that carry a headline, ink for
-   type, die-cut coach stickers, real app screens in phone bodies drawn here.
-   Every selector starts with `.sticker-page`; every class and keyframes name
-   with `sticker-` (src/variants/rules.test.ts). */
+
+   Layout in one paragraph. Everything is measured in --u, one unit of the page,
+   which follows whichever of the window's sides is tighter. There are two
+   arrangements, chosen by the window's SHAPE and not by a pixel width: portrait
+   (one column) and landscape (`(min-aspect-ratio: 1/1) and (min-width: 640px)`).
+   Each scene is a box of fixed proportions whose contents are placed in `cqw`,
+   so it can only ever be scaled as a whole. Coaches are placed from figures.ts. */
 
 @font-face {
   font-family: 'Sticker Poppins';
@@ -26,22 +29,42 @@
   --sticker-cream: #f7f2e8;
   --sticker-yellow: #ffd640;
   --sticker-ink: #111114;
-  --sticker-white: #ffffff;
-  --sticker-shadow: rgba(24, 10, 60, 0.34);
+  --sticker-white: #fff;
+  --sticker-shadow: rgb(24 10 60 / 0.34);
   --sticker-display: 'Sticker Poppins', ui-rounded, system-ui, sans-serif;
-  --sticker-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --sticker-gutter: 20px;
-  --sticker-max: 1200px;
 
+  /* 10px on a 390x844 phone; grows with a tablet, never past what its height can hold. */
+  --u: max(min(100vw / 39, 9.6px), min(100vw / 39, 100svh / 66));
+  --sticker-text: max(16.5px, 1.4 * var(--u));
+  --sticker-wave: calc(5 * var(--u));
+  --sticker-spring: cubic-bezier(0.2, 1.5, 0.4, 1);
+
+  overflow-x: clip;
   background: var(--sticker-violet);
   color: var(--sticker-ink);
-  font-family: var(--sticker-body);
-  font-size: 17px;
-  line-height: 1.5;
-  overflow-x: clip;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--sticker-text);
+  line-height: 1.42;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+}
+
+/* Portrait tablets: the same page, set a little smaller and closer. */
+@media (max-aspect-ratio: 99999/100000) and (min-width: 600px) {
+  .sticker-page {
+    --u: min(100vw / 39, 100svh / 72);
+    --sticker-wave: calc(4 * var(--u));
+    --sticker-gap: 3;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page {
+    /* 14.4px at 1440x900, 24.5px at 2560x1440. */
+    --u: max(7px, min(1vw, 1.7svh));
+    --sticker-text: max(16px, 1.5 * var(--u));
+    --sticker-gap: 4.3;
+  }
 }
 
 .sticker-page *,
@@ -50,400 +73,210 @@
   box-sizing: border-box;
 }
 
-.sticker-page img,
-.sticker-page video {
-  display: block;
-  max-width: none;
+.sticker-page .sticker-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.sticker-page [id] {
-  scroll-margin-top: 12px;
-}
+/* ---------------------------------------------------------------- grounds, type */
 
-/* ------------------------------------------------------------- grounds */
-
-.sticker-page .sticker-ground-violet {
-  --sticker-accent: var(--sticker-yellow);
-  --sticker-focus: var(--sticker-yellow);
-  --sticker-disc-fill: var(--sticker-cream);
+.sticker-page .sticker-violet {
+  --sticker-accent-ink: var(--sticker-yellow);
+  --sticker-disc-fill: #8560de;
   background: var(--sticker-violet);
   color: var(--sticker-white);
 }
 
-.sticker-page .sticker-ground-cream {
-  --sticker-accent: var(--sticker-violet);
-  --sticker-focus: var(--sticker-violet);
-  --sticker-disc-fill: var(--sticker-violet);
+.sticker-page .sticker-cream {
+  --sticker-accent-ink: var(--sticker-violet);
+  --sticker-disc-fill: #dccff5;
   background: var(--sticker-cream);
   color: var(--sticker-ink);
 }
 
-.sticker-page .sticker-accent {
-  color: var(--sticker-accent);
-}
-
-/* As on the store frames, the words that carry a headline take their own line. */
-.sticker-page h1 .sticker-accent,
-.sticker-page h2 .sticker-accent {
-  display: block;
-}
-
-/* ------------------------------------------------------------- type */
-
 .sticker-page h1,
 .sticker-page h2,
-.sticker-page h3,
-.sticker-page h4 {
+.sticker-page h3 {
+  margin: 0;
   font-family: var(--sticker-display);
   font-weight: 800;
-  margin: 0;
-}
-
-.sticker-page h1,
-.sticker-page h2 {
-  letter-spacing: -0.05em;
-  line-height: 0.94;
-  text-wrap: balance;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
 }
 
 .sticker-page h1 {
-  font-size: clamp(44px, 11.6vw, 104px);
+  font-size: calc(5.55 * var(--u));
 }
 
 .sticker-page h2 {
-  font-size: clamp(42px, 11vw, 88px);
+  font-size: calc(var(--sticker-h2, 4.8) * var(--u));
 }
 
-.sticker-page h3 {
-  font-size: clamp(26px, 6.6vw, 34px);
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+.sticker-page .sticker-accent {
+  display: block;
+  color: var(--sticker-accent-ink);
 }
-
-.sticker-page p {
-  margin: 0;
-}
-
-.sticker-page ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.sticker-page .sticker-fine {
-  font-size: 14px;
-  line-height: 1.5;
-  opacity: 0.86;
-}
-
-.sticker-page .sticker-sr {
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
-
-/* ------------------------------------------------------------- focus */
 
 .sticker-page a:focus-visible,
 .sticker-page button:focus-visible,
 .sticker-page summary:focus-visible {
-  outline: 3px solid var(--sticker-focus, var(--sticker-violet));
+  outline: 3px solid var(--sticker-accent-ink, var(--sticker-violet));
   outline-offset: 3px;
 }
 
 .sticker-page .sticker-skip {
-  background: var(--sticker-yellow);
+  position: fixed;
+  top: -120px;
+  left: 12px;
+  z-index: 100;
+  padding: 12px 18px;
   border-radius: 12px;
+  background: var(--sticker-yellow);
   color: var(--sticker-ink);
   font-family: var(--sticker-display);
   font-weight: 600;
-  left: 12px;
-  padding: 12px 18px;
-  position: fixed;
-  top: -120px;
-  z-index: 100;
-  --sticker-focus: var(--sticker-ink);
 }
 
 .sticker-page .sticker-skip:focus {
   top: 12px;
 }
 
-/* ------------------------------------------------------------- header */
+/* ---------------------------------------------------------------- header
+   Two stickers: the wordmark, and the download link once the in-page one is gone.
+   With room for the section links, the first becomes a bar and holds the second. */
 
 .sticker-page .sticker-header {
-  left: 0;
-  padding: 0 12px;
-  pointer-events: none;
   position: fixed;
-  right: 0;
-  top: 10px;
+  inset: 10px 12px auto;
   z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: max(700px, 88 * var(--u));
+  margin: 0 auto;
+  pointer-events: none;
 }
 
-.sticker-page .sticker-header-bar {
-  --sticker-focus: var(--sticker-violet);
-  align-items: center;
-  background: var(--sticker-white);
-  border-radius: 999px;
-  box-shadow: 0 10px 28px rgba(24, 10, 60, 0.24);
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  margin: 0 auto;
-  max-width: var(--sticker-max);
-  min-height: 58px;
-  padding: 6px 6px 6px 20px;
+.sticker-page .sticker-header > * {
   pointer-events: auto;
 }
 
-.sticker-page .sticker-wordmark {
-  color: var(--sticker-ink);
-  font-family: var(--sticker-display);
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.sticker-page .sticker-header .sticker-wordmark {
+.sticker-page .sticker-header-bar {
+  display: flex;
   align-items: center;
-  color: var(--sticker-violet);
-  display: inline-flex;
-  min-height: 44px;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--sticker-white);
+  box-shadow: 0 6px 20px rgb(24 10 60 / 0.24);
 }
 
-/* The brand's own DELIRIO wordmark (the D monogram doing double duty as the
-   first letter), from the asset catalog: src/assets/brand, 960x190, pinned in
-   .delirio-assets.lock. A mask, so it takes the colour of the text around it;
-   the display face stays for everything else. */
+.sticker-page .sticker-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sticker-violet);
+}
+
+/* The brand's own wordmark (src/assets/brand), as a mask so it takes a colour. */
 .sticker-page .sticker-mark {
-  aspect-ratio: 960 / 190;
-  background-color: currentColor;
   display: block;
   height: 21px;
+  aspect-ratio: 960 / 190;
+  background-color: currentColor;
   -webkit-mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
   mask: url('../../assets/brand/logo-brand_wordmark_black_v2.png') center / contain no-repeat;
-}
-
-.sticker-page .sticker-wordmark--footer .sticker-mark {
-  height: 34px;
-  margin-bottom: 10px;
-}
-
-@media (forced-colors: active) {
-  .sticker-page .sticker-mark {
-    background-color: CanvasText;
-    forced-color-adjust: none;
-  }
 }
 
 .sticker-page .sticker-header-nav {
   display: none;
 }
 
-.sticker-page .sticker-header-cta {
-  align-items: center;
-  background: var(--sticker-violet);
-  border-radius: 999px;
-  color: var(--sticker-white);
+.sticker-page .sticker-header-nav a {
   display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--sticker-ink);
+  font-family: var(--sticker-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sticker-page .sticker-header-nav a:hover {
+  color: var(--sticker-violet);
+}
+
+
+.sticker-page .sticker-header-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 3px solid var(--sticker-white);
+  border-radius: 999px;
+  background: var(--sticker-violet);
+  box-shadow: 0 6px 20px rgb(24 10 60 / 0.24);
+  color: var(--sticker-white);
   font-family: var(--sticker-display);
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  min-height: 46px;
-  padding: 0 22px;
   text-decoration: none;
-  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: opacity 0.2s, scale 0.3s var(--sticker-spring);
 }
 
 .sticker-page .sticker-header-cta[aria-hidden='true'] {
   opacity: 0;
-  transform: scale(0.85);
+  scale: 0.8;
 }
 
 .sticker-page .sticker-header-cta:hover {
   background: var(--sticker-violet-deep);
 }
 
-/* ------------------------------------------------------------- shared pieces */
+@media (min-width: 720px) {
+  .sticker-page .sticker-header {
+    inset-inline: 20px;
+  }
 
-.sticker-page .sticker-cta {
-  align-items: center;
-  background: var(--sticker-yellow);
-  border-radius: 999px;
-  box-shadow: 0 0 0 4px var(--sticker-white), 0 14px 26px var(--sticker-shadow);
-  color: var(--sticker-ink);
-  display: inline-flex;
-  font-family: var(--sticker-display);
-  font-size: 21px;
-  font-weight: 800;
-  justify-content: center;
-  letter-spacing: -0.03em;
-  min-height: 62px;
-  padding: 0 34px;
-  text-decoration: none;
-  transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
+  .sticker-page .sticker-header-bar {
+    flex: 1;
+    min-height: 56px;
+    padding: 0 22px;
+  }
+
+  .sticker-page .sticker-header-nav {
+    display: flex;
+    margin-left: 18px;
+  }
+
+  .sticker-page .sticker-header-cta {
+    position: absolute;
+    right: 3px;
+    box-shadow: none;
+  }
 }
 
-.sticker-page .sticker-cta:hover {
-  transform: rotate(-2deg) scale(1.03);
-}
+/* ---------------------------------------------------------------- sections */
 
-.sticker-page .sticker-cta:active {
-  transform: scale(0.98);
-}
-
-.sticker-page .sticker-cta:focus-visible {
-  outline-color: var(--sticker-ink);
-  outline-offset: 7px;
-}
-
-.sticker-page .sticker-tag {
-  background: var(--sticker-white);
-  border-radius: 14px;
-  box-shadow: 0 8px 16px var(--sticker-shadow);
-  color: var(--sticker-ink);
-  display: inline-block;
-  font-family: var(--sticker-display);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  padding: 9px 14px 8px;
-  white-space: nowrap;
-}
-
-.sticker-page .sticker-tag--plus {
-  background: var(--sticker-yellow);
-  box-shadow: 0 0 0 4px var(--sticker-white), 0 10px 18px var(--sticker-shadow);
-}
-
-.sticker-page .sticker-figure {
-  height: 100%;
-  width: auto;
-}
-
-.sticker-page .sticker-phone {
-  background: var(--sticker-ink);
-  border: 5px solid var(--sticker-white);
-  border-radius: 16% / 7.4%;
-  box-shadow: 0 20px 34px var(--sticker-shadow);
-  padding: 3.2%;
-}
-
-.sticker-page .sticker-phone img,
-.sticker-page .sticker-phone video {
-  border-radius: 12.5% / 5.8%;
-  height: auto;
-  width: 100%;
-}
-
-.sticker-page .sticker-phone--loop {
+.sticker-page .sticker-section {
   position: relative;
+  overflow: clip;
+  padding: calc(var(--sticker-gap, 4.6) * var(--u)) 0 calc(var(--sticker-wave) + var(--sticker-gap, 4.6) * 0.33 * var(--u));
 }
-
-.sticker-page .sticker-phone--loop video {
-  aspect-ratio: 600 / 1304;
-  background: #2a2a2e;
-  object-fit: cover;
-}
-
-.sticker-page .sticker-loop-toggle {
-  --sticker-focus: var(--sticker-violet);
-  align-items: center;
-  background: var(--sticker-white);
-  border: 0;
-  border-radius: 50%;
-  bottom: -14px;
-  box-shadow: 0 8px 18px var(--sticker-shadow);
-  color: var(--sticker-ink);
-  cursor: pointer;
-  display: flex;
-  height: 52px;
-  justify-content: center;
-  padding: 0;
-  position: absolute;
-  right: -14px;
-  width: 52px;
-  z-index: 4;
-}
-
-.sticker-page .sticker-loop-toggle svg {
-  fill: currentColor;
-  height: 22px;
-  width: 22px;
-}
-
-.sticker-page .sticker-bubble {
-  align-items: center;
-  background: var(--sticker-white);
-  border-radius: 26px;
-  color: var(--sticker-ink);
-  display: flex;
-  filter: drop-shadow(0 10px 14px rgba(24, 10, 60, 0.28));
-  font-family: var(--sticker-display);
-  font-size: 18px;
-  font-weight: 600;
-  gap: 10px;
-  letter-spacing: -0.02em;
-  line-height: 1.18;
-  padding: 14px 18px 15px;
-  position: relative;
-}
-
-.sticker-page .sticker-bubble::after {
-  background: inherit;
-  border-radius: 0 0 4px 0;
-  bottom: -9px;
-  content: '';
-  height: 22px;
-  left: 30px;
-  position: absolute;
-  transform: rotate(45deg) skew(12deg, 12deg);
-  width: 22px;
-}
-
-.sticker-page .sticker-bubble--you {
-  background: var(--sticker-yellow);
-  font-size: clamp(30px, 8.4vw, 46px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  padding: 16px 22px 18px;
-}
-
-.sticker-page .sticker-bubble-head {
-  background: var(--sticker-cream);
-  border-radius: 50%;
-  flex: none;
-  height: 44px;
-  width: 44px;
-}
-
-/* ------------------------------------------------------------- waves and discs */
 
 .sticker-page .sticker-wave {
-  bottom: -1px;
-  display: block;
-  height: clamp(44px, 8vw, 112px);
-  left: 0;
-  pointer-events: none;
   position: absolute;
+  inset: auto 0 -1px;
+  z-index: 5;
   width: 100%;
-  z-index: 1;
-}
-
-.sticker-page .sticker-wave--flip {
-  transform: scaleX(-1);
+  height: var(--sticker-wave);
 }
 
 .sticker-page .sticker-wave--violet {
@@ -454,1531 +287,1355 @@
   fill: var(--sticker-cream);
 }
 
-.sticker-page .sticker-wave--ink {
-  fill: var(--sticker-ink);
+.sticker-page .sticker-row,
+.sticker-page .sticker-pair-half {
+  display: grid;
+  justify-items: center;
+  gap: calc(2 * var(--u));
 }
 
-.sticker-page .sticker-disc,
-.sticker-page .sticker-hero-disc {
-  background: var(--sticker-disc-fill);
-  border-radius: 50%;
-  position: absolute;
-  z-index: 0;
-}
-
-/* ------------------------------------------------------------- hero */
-
-.sticker-page .sticker-hero {
-  padding: 104px var(--sticker-gutter) 0;
+.sticker-page .sticker-words {
   position: relative;
+  z-index: 6;
+  display: grid;
+  gap: calc(1.5 * var(--u));
+  justify-items: start;
+  width: min(100% - 36px, 36 * var(--u));
 }
 
-.sticker-page .sticker-hero-inner {
-  margin: 0 auto;
-  max-width: var(--sticker-max);
+.sticker-page .sticker-words > p {
+  max-width: 34em;
+  text-wrap: pretty;
 }
 
-.sticker-page .sticker-hero h1 {
-  max-width: 9.6em;
-}
-
-.sticker-page .sticker-hero-summary {
-  font-size: 18px;
-  line-height: 1.45;
-  margin-top: 18px;
-  max-width: 31ch;
-}
-
-.sticker-page .sticker-hero-ask {
-  align-items: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 28px;
-}
-
-.sticker-page .sticker-hero-cta {
-  display: flex;
-  flex-direction: column;
-}
-
-.sticker-page .sticker-hero-free {
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.sticker-page .sticker-hero-free strong {
-  color: var(--sticker-accent);
-  font-family: var(--sticker-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.sticker-page .sticker-hero-req {
-  font-size: 14px;
-  margin-top: 6px;
-  opacity: 0.86;
-}
-
-.sticker-page .sticker-hero-art {
-  --sticker-hero-h: 420px;
-  height: var(--sticker-hero-h);
-  margin: 28px auto 0;
-  max-width: 420px;
+.sticker-page .sticker-scene {
   position: relative;
-  z-index: 2;
+  width: min(100%, 40 * var(--u));
+  container-type: inline-size;
 }
 
-.sticker-page .sticker-hero-disc {
-  aspect-ratio: 1;
-  bottom: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 380px;
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page h1 {
+    font-size: calc(5.9 * var(--u));
+  }
+
+  .sticker-page h2 {
+    font-size: calc(var(--sticker-h2, 6.1) * var(--u));
+  }
+
+  .sticker-page .sticker-row {
+    grid-template-columns: 36fr 50fr;
+    align-items: center;
+    gap: calc(2 * var(--u));
+    width: min(100% - 40px, 88 * var(--u));
+    margin: 0 auto;
+  }
+
+  .sticker-page .sticker-row--flip {
+    grid-template-columns: 50fr 36fr;
+  }
+
+  .sticker-page .sticker-row--flip > .sticker-words {
+    order: 2;
+  }
+
+  .sticker-page .sticker-words,
+  .sticker-page .sticker-scene {
+    width: 100%;
+  }
 }
 
-.sticker-page .sticker-hero-phone {
-  display: none;
-}
+/* ---------------------------------------------------------------- pieces of a scene */
 
-.sticker-page .sticker-hero-coach {
-  bottom: -18px;
-  height: 100%;
-  margin: 0;
+.sticker-page .sticker-figure {
   position: absolute;
-}
-
-.sticker-page .sticker-hero-coach--reed {
-  left: max(-6px, calc(50% - 0.47 * var(--sticker-hero-h)));
-  rotate: -3deg;
-  z-index: 2;
-}
-
-.sticker-page .sticker-hero-coach--iris {
-  right: max(-6px, calc(50% - 0.47 * var(--sticker-hero-h)));
-  rotate: 3deg;
+  top: calc(var(--y) * 1cqw);
+  left: calc(var(--x) * 1cqw);
   z-index: 3;
+  display: block;
+  width: calc(var(--w) * 1cqw);
+  max-width: none;
+  height: auto;
+  rotate: var(--turn);
 }
 
-.sticker-page .sticker-hero-coach .sticker-tag {
-  position: absolute;
-  top: 26%;
-}
-
-.sticker-page .sticker-hero-coach--reed .sticker-tag {
-  left: 0;
-  rotate: -8deg;
-}
-
-.sticker-page .sticker-hero-coach--iris .sticker-tag {
-  right: 0;
-  rotate: 7deg;
-}
-
-/* ------------------------------------------------------------- beats */
-
-.sticker-page .sticker-beat {
-  overflow-x: clip;
-  padding: 76px var(--sticker-gutter) 124px;
-  position: relative;
-}
-
-.sticker-page .sticker-beat-inner {
-  display: grid;
-  gap: 30px;
-  grid-template-areas: 'title' 'stage' 'text';
-  margin: 0 auto;
-  max-width: var(--sticker-max);
-}
-
-.sticker-page .sticker-beat-title {
-  grid-area: title;
-  max-width: 8.4em;
-}
-
-.sticker-page .sticker-beat-text {
-  display: grid;
-  gap: 14px;
-  grid-area: text;
-  max-width: 36ch;
-}
-
-.sticker-page .sticker-beat-text > p:first-child {
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-/* A stage: phone right, coach sticker overlapping its left edge, a bubble on top.
-   `--flip` mirrors it. Rotation lives on `rotate` so motion can own `transform`. */
-.sticker-page .sticker-stage {
-  --sticker-phone-w: 214px;
-  --sticker-phone-right: 6px;
-  --sticker-figure-h: 330px;
-  grid-area: stage;
-  height: 486px;
-  position: relative;
-}
-
-.sticker-page .sticker-stage .sticker-disc {
-  aspect-ratio: 1;
-  left: 50%;
-  top: 52%;
-  translate: -50% -50%;
-  width: min(360px, 96%);
-}
-
-.sticker-page .sticker-stage .sticker-phone {
-  position: absolute;
-  right: var(--sticker-phone-right);
-  rotate: 4deg;
-  top: 6px;
-  width: var(--sticker-phone-w);
+.sticker-page .sticker-figure--behind {
   z-index: 1;
 }
 
-.sticker-page .sticker-stage .sticker-stage-figure {
-  bottom: -6px;
-  height: var(--sticker-figure-h);
-  left: -16px;
+.sticker-page .sticker-phone {
   position: absolute;
-  rotate: -3deg;
   z-index: 2;
 }
 
-.sticker-page .sticker-stage .sticker-stage-bubble {
-  left: 0;
-  max-width: 200px;
-  position: absolute;
-  rotate: -3deg;
-  top: 4px;
-  z-index: 3;
+/* A hair below the edge, so the flat cut of a leaning figure never shows a gap. */
+.sticker-page .sticker-figure.sticker-perch {
+  top: 0.4%;
+  left: var(--perch-x);
+  width: var(--perch-w);
+  rotate: none;
+  transform: translateY(var(--perch-lift));
+  transform-origin: 50% 0;
 }
 
-.sticker-page .sticker-beat--flip .sticker-stage .sticker-phone {
-  left: 6px;
-  right: auto;
-  rotate: -4deg;
-}
+.sticker-page .sticker-phone .sticker-callout {
+  --callout-size: 5.4cqw;
 
-.sticker-page .sticker-beat--flip .sticker-stage .sticker-stage-figure {
-  left: auto;
-  right: -16px;
-  rotate: 3deg;
-}
-
-.sticker-page .sticker-beat--flip .sticker-stage .sticker-stage-bubble {
-  left: auto;
-  right: 0;
-  rotate: 3deg;
-}
-
-.sticker-page .sticker-beat--flip .sticker-stage .sticker-stage-bubble::after {
-  left: auto;
-  right: 30px;
-}
-
-/* Form: the beat is flipped, but Reed points only to the viewer's right, so
-   inside the stage he stands left of the phone, his fingertip at its edge. */
-.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-phone {
-  left: auto;
-  right: var(--sticker-phone-right);
-  rotate: 4deg;
-}
-
-.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-figure {
-  left: -16px;
-  right: auto;
-  rotate: 0deg;
-}
-
-.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-bubble {
-  left: 0;
-  right: auto;
-  rotate: -3deg;
-}
-
-.sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-bubble::after {
-  left: 30px;
-  right: auto;
-}
-
-/* Logging: no figure; the visitor's line and the coach saying it back. */
-.sticker-page .sticker-stage.sticker-stage--logging .sticker-bubble--said {
-  max-width: none;
-  rotate: -5deg;
-  top: 34px;
   z-index: 4;
+  font-family: var(--sticker-display);
+  letter-spacing: -0.03em;
 }
 
-.sticker-page .sticker-stage--logging .sticker-bubble--said::after {
-  left: auto;
-  right: 26px;
+@container (max-width: 179px) {
+  .sticker-page .sticker-callout {
+    display: none;
+  }
 }
 
-.sticker-page .sticker-stage.sticker-stage--logging .sticker-bubble--echo {
-  bottom: 70px;
-  left: 0;
-  max-width: 230px;
-  rotate: 2deg;
-  top: auto;
+/* Always a tint of its own ground, never the next one's: a disc in the next ground's
+   colour runs into the wave and leaves spikes where the two curves meet. */
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-figure.sticker-perch {
+    left: var(--perch-sx);
+    width: var(--perch-sw);
+  }
 }
 
-/* ------------------------------------------------------------- contact */
-
-.sticker-page .sticker-contact {
-  padding-bottom: 136px;
-}
-
-.sticker-page .sticker-contact-inner {
-  margin: 0 auto;
-  max-width: var(--sticker-max);
-}
-
-.sticker-page .sticker-contact-head {
-  display: grid;
-  gap: 18px;
-}
-
-/* The beat grid's area names mean nothing outside it; left in place they would
-   open implicit columns. */
-.sticker-page .sticker-contact .sticker-beat-title,
-.sticker-page .sticker-channel .sticker-stage {
-  grid-area: auto;
-}
-
-.sticker-page .sticker-contact-summary {
-  font-size: 18px;
-  max-width: 38ch;
-}
-
-.sticker-page .sticker-contact-feature {
-  display: grid;
-  gap: 56px;
-  margin-top: 40px;
-}
-
-.sticker-page .sticker-channel {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-}
-
-.sticker-page .sticker-channel .sticker-stage {
-  margin-bottom: 18px;
-  width: 100%;
-}
-
-.sticker-page .sticker-channel > p {
-  max-width: 38ch;
-}
-
-/* iMessage has no screen to show (no capture of it is fit to publish): Iris,
-   reading the phone in her hands, stands alone and larger on the disc, with the
-   Delirio Plus tag at her shoulder. */
-.sticker-page .sticker-channel .sticker-stage.sticker-stage--texts {
-  --sticker-figure-h: 440px;
-}
-
-.sticker-page .sticker-stage.sticker-stage--texts .sticker-stage-figure {
-  left: 50%;
-  rotate: -2deg;
-  translate: -50% 0;
-}
-
-.sticker-page .sticker-stage--texts .sticker-tag--plus {
-  left: calc(50% + 52px);
+.sticker-page .sticker-disc {
   position: absolute;
-  rotate: -7deg;
-  top: 16%;
-  z-index: 3;
+  z-index: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sticker-disc-fill);
 }
 
-.sticker-page .sticker-stage.sticker-stage--calls .sticker-phone {
-  left: 6px;
-  right: auto;
-  rotate: -4deg;
-}
-
-.sticker-page .sticker-stage.sticker-stage--calls .sticker-stage-figure {
-  left: auto;
-  right: -10px;
-  rotate: 2deg;
-}
-
-.sticker-page .sticker-chip {
-  background: var(--sticker-yellow);
-  border-radius: 12px;
+.sticker-page .sticker-tag {
+  position: absolute;
+  z-index: 4;
+  padding: 0.5em 0.75em 0.44em;
+  border-radius: 0.8em;
+  background: var(--sticker-white);
+  box-shadow: 0 0.35em 0.8em var(--sticker-shadow);
   color: var(--sticker-ink);
   font-family: var(--sticker-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-  max-width: 38ch;
-  padding: 8px 12px;
+  font-size: max(14px, 1.7 * var(--u));
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.sticker-page .sticker-contact-more {
-  display: grid;
-  gap: 14px;
-  margin-top: 48px;
-}
-
-.sticker-page .sticker-channel-card {
-  background: var(--sticker-violet-deep);
-  border-radius: 26px;
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-  padding: 24px 22px;
-}
-
-.sticker-page .sticker-channel-card h3 {
-  font-size: 24px;
-}
-
-/* The chat card carries the app's chat screen: the phone first, then the words. */
-.sticker-page .sticker-channel-card--chat {
-  gap: 22px;
-  justify-items: stretch;
-}
-
-.sticker-page .sticker-chat-phone {
-  justify-self: center;
-  rotate: -2deg;
-  width: min(200px, 62%);
-}
-
-.sticker-page .sticker-channel-card-text {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-}
-
-.sticker-page .sticker-channel-card-text > p:not(.sticker-chip) {
-  max-width: 38ch;
-}
-
-/* Only the Plus line is a sticker; the other availability notes are plain
-   print with a small marker, so nothing here looks like a button. */
-.sticker-page .sticker-channel-card .sticker-chip,
-.sticker-page .sticker-channel--calls .sticker-chip {
-  background: transparent;
-  border-radius: 0;
-  color: var(--sticker-white);
-  font-size: 14px;
-  padding: 0 0 0 18px;
-  position: relative;
-}
-
-.sticker-page .sticker-channel-card .sticker-chip::before,
-.sticker-page .sticker-channel--calls .sticker-chip::before {
-  background: var(--sticker-yellow);
-  border-radius: 50%;
-  content: '';
-  height: 8px;
-  left: 0;
+.sticker-page .sticker-bubble {
   position: absolute;
-  top: 0.5em;
-  width: 8px;
+  z-index: 4;
+  width: max-content;
+  padding: 0.75em 1em 0.7em;
+  border-radius: 1.25em;
+  background: var(--sticker-bubble-fill, var(--sticker-white));
+  color: var(--sticker-ink);
+  filter: drop-shadow(0 0.3em 0.45em var(--sticker-shadow));
+  font-family: var(--sticker-display);
+  font-size: max(14px, 1.6 * var(--u));
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  text-wrap: balance;
 }
 
-.sticker-page .sticker-contact-fine {
-  margin-top: 28px;
-  max-width: 64ch;
+.sticker-page .sticker-bubble--you {
+  --sticker-bubble-fill: var(--sticker-yellow);
 }
 
-/* ------------------------------------------------------------- coaches */
-
-.sticker-page .sticker-coaches {
-  padding: 84px var(--sticker-gutter) 140px;
-  position: relative;
+.sticker-page .sticker-bubble::after {
+  position: absolute;
+  z-index: -1;
+  width: 1.5em;
+  height: 1.3em;
+  background: inherit;
+  content: '';
 }
 
-.sticker-page .sticker-coaches-inner,
-.sticker-page .sticker-pricing-inner,
-.sticker-page .sticker-faq-inner {
-  margin: 0 auto;
-  max-width: var(--sticker-max);
+.sticker-page .sticker-bubble[data-tail='down-left']::after {
+  top: calc(100% - 0.4em);
+  left: 1.3em;
+  clip-path: polygon(0 0, 100% 0, 10% 100%);
 }
 
-.sticker-page .sticker-section-head {
+.sticker-page .sticker-bubble[data-tail='down-right']::after {
+  top: calc(100% - 0.4em);
+  right: 1.3em;
+  clip-path: polygon(0 0, 100% 0, 90% 100%);
+}
+
+.sticker-page .sticker-bubble[data-tail='left']::after {
+  right: calc(100% - 0.4em);
+  bottom: 0.9em;
+  clip-path: polygon(100% 0, 100% 80%, 0 100%);
+}
+
+.sticker-page .sticker-bubble[data-tail='right']::after {
+  bottom: 0.9em;
+  left: calc(100% - 0.4em);
+  clip-path: polygon(0 0, 0 80%, 100% 100%);
+}
+
+.sticker-page .sticker-burst {
+  position: absolute;
+  z-index: 4;
   display: grid;
-  gap: 18px;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--sticker-ink);
+  font-family: var(--sticker-display);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  rotate: -9deg;
 }
 
-.sticker-page .sticker-section-head > p {
-  font-size: 18px;
-  max-width: 40ch;
+.sticker-page .sticker-burst > * {
+  grid-area: 1 / 1;
 }
 
-.sticker-page .sticker-coach-cards {
-  display: grid;
-  gap: 28px;
-  margin-top: 40px;
+.sticker-page .sticker-burst svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--sticker-yellow);
+  filter: drop-shadow(0 4px 6px var(--sticker-shadow));
+  paint-order: stroke;
+  stroke: var(--sticker-white);
+  stroke-linejoin: round;
+  stroke-width: 7;
 }
 
-.sticker-page .sticker-coach-card {
-  border-radius: 34px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 30px 24px 0;
-  position: relative;
+.sticker-page .sticker-burst-words {
+  z-index: 1;
+  padding: 0.4em;
+  text-align: center;
 }
 
-.sticker-page .sticker-coach-card--iris {
+.sticker-page .sticker-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(50px, 4.4 * var(--u));
+  padding: 0 1.55em;
+  border-radius: 999px;
+  background: var(--sticker-yellow);
+  box-shadow: 0 0 0 4px var(--sticker-white), 0 12px 24px var(--sticker-shadow);
+  color: var(--sticker-ink);
+  font-family: var(--sticker-display);
+  font-size: max(19px, 1.65 * var(--u));
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  transition: rotate 0.3s var(--sticker-spring), scale 0.3s var(--sticker-spring);
+}
+
+.sticker-page .sticker-cream .sticker-cta {
   background: var(--sticker-violet);
   color: var(--sticker-white);
 }
 
-.sticker-page .sticker-coach-card--reed {
+.sticker-page .sticker-cta:hover {
+  rotate: -2deg;
+  scale: 1.04;
+}
+
+.sticker-page .sticker-cta:active {
+  scale: 0.97;
+}
+
+.sticker-page .sticker-cta:focus-visible {
+  outline-color: var(--sticker-ink);
+  outline-offset: 7px;
+}
+
+/* ---------------------------------------------------------------- hero */
+
+.sticker-page .sticker-hero {
+  padding-top: calc(64px + 2.2 * var(--u));
+  padding-bottom: calc(2 * var(--u));
+}
+
+.sticker-page .sticker-hero .sticker-row {
+  gap: calc(1.6 * var(--u));
+}
+
+.sticker-page .sticker-ask {
+  margin-top: 0.35em;
+  padding: 4px;
+}
+
+.sticker-page .sticker-words > .sticker-free {
+  font-size: max(14.5px, 1.35 * var(--u));
+}
+
+.sticker-page .sticker-free strong {
+  color: var(--sticker-yellow);
+  font-weight: 700;
+}
+
+.sticker-page .sticker-scene--hero {
+  aspect-ratio: 100 / 108;
+}
+
+.sticker-page .sticker-scene--hero .sticker-disc {
+  top: 26cqw;
+  left: 4cqw;
+  width: 92cqw;
+}
+
+.sticker-page .sticker-scene--hero .sticker-phone {
+  top: 2cqw;
+  left: 25.5cqw;
+  width: 49cqw;
+}
+
+.sticker-page .sticker-tag--reed {
+  top: 2.5cqw;
+  left: 3cqw;
+  rotate: -8deg;
+}
+
+.sticker-page .sticker-tag--iris {
+  top: 6cqw;
+  right: 4cqw;
+  rotate: 7deg;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-hero {
+    padding-bottom: calc(2 * var(--u));
+  }
+
+  .sticker-page .sticker-hero .sticker-row {
+    grid-template-columns: 38fr 50fr;
+    gap: 0;
+  }
+
+  .sticker-page .sticker-scene--hero {
+    aspect-ratio: 100 / 96;
+  }
+
+  .sticker-page .sticker-scene--hero .sticker-disc {
+    top: 20cqw;
+    left: 5cqw;
+    width: 90cqw;
+  }
+
+  .sticker-page .sticker-scene--hero .sticker-phone {
+    top: 2cqw;
+    left: 29.5cqw;
+    width: 41cqw;
+  }
+
+  .sticker-page .sticker-tag--reed {
+    top: 11cqw;
+    left: 2.5cqw;
+  }
+
+  .sticker-page .sticker-tag--iris {
+    top: 12cqw;
+    right: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- voice: rising out of the wave */
+
+.sticker-page .sticker-voice-beat {
+  --sticker-h2: 5.4;
+
+  padding-bottom: 0;
+}
+
+.sticker-page .sticker-scene--voice {
+  aspect-ratio: 100 / 136;
+}
+
+.sticker-page .sticker-scene--voice .sticker-disc {
+  top: 52cqw;
+  left: -5cqw;
+  width: 110cqw;
+}
+
+.sticker-page .sticker-scene--voice .sticker-phone {
+  --callout-overhang: 44px;
+
+  top: 34cqw;
+  left: 18cqw;
+  width: 58cqw;
+}
+
+.sticker-page .sticker-scene--voice .sticker-line {
+  top: 4cqw;
+  left: 61cqw;
+  max-width: 37cqw;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-voice-beat {
+    --sticker-h2: 6.5;
+  }
+
+  .sticker-page .sticker-voice-beat .sticker-row {
+    grid-template-columns: 1fr;
+    gap: calc(1 * var(--u));
+  }
+
+  .sticker-page .sticker-voice-beat .sticker-words {
+    display: contents;
+  }
+
+  .sticker-page .sticker-voice-beat h2 {
+    z-index: 6;
+    white-space: nowrap;
+  }
+
+  .sticker-page .sticker-voice-beat h2 .sticker-accent {
+    display: inline;
+  }
+
+  .sticker-page .sticker-voice-beat .sticker-words > p,
+  .sticker-page .sticker-scene--voice {
+    grid-area: 2 / 1;
+  }
+
+  .sticker-page .sticker-voice-beat .sticker-words > p {
+    z-index: 6;
+    align-self: start;
+    justify-self: end;
+    width: calc(100% - 44.5 * var(--u));
+    margin-top: calc(29 * var(--u));
+    font-size: max(16px, 2 * var(--u));
+  }
+
+  .sticker-page .sticker-scene--voice {
+    aspect-ratio: 100 / 65;
+  }
+
+  .sticker-page .sticker-scene--voice .sticker-disc {
+    top: 18cqw;
+    left: 1cqw;
+    width: 60cqw;
+  }
+
+  .sticker-page .sticker-scene--voice .sticker-phone {
+    top: 15.5cqw;
+    left: 17cqw;
+    width: 27cqw;
+  }
+
+  .sticker-page .sticker-scene--voice .sticker-line {
+    top: 5cqw;
+    left: 46cqw;
+    max-width: 53cqw;
+    font-size: max(20px, 4 * var(--u));
+  }
+}
+
+/* ---------------------------------------------------------------- form: the camera, close up */
+
+.sticker-page .sticker-form-beat {
+  --sticker-h2: 5.6;
+}
+
+.sticker-page .sticker-scene--form {
+  order: -1;
+  aspect-ratio: 100 / 134;
+}
+
+.sticker-page .sticker-scene--form .sticker-disc {
+  top: 30cqw;
+  left: -18cqw;
+  width: 100cqw;
+}
+
+.sticker-page .sticker-scene--form .sticker-phone {
+  top: 1cqw;
+  left: 34cqw;
+  width: 62cqw;
+  rotate: 3deg;
+}
+
+.sticker-page .sticker-scene--form .sticker-line {
+  top: 8cqw;
+  left: 4cqw;
+  max-width: max(34cqw, 116px);
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-form-beat {
+    padding-bottom: 0;
+  }
+
+  .sticker-page .sticker-scene--form {
+    order: 0;
+    aspect-ratio: 100 / 96;
+  }
+
+  .sticker-page .sticker-scene--form .sticker-disc {
+    top: 24cqw;
+    left: -20cqw;
+    width: 110cqw;
+  }
+
+  .sticker-page .sticker-scene--form .sticker-phone {
+    top: 1cqw;
+    left: 27cqw;
+    width: 68cqw;
+    rotate: 4deg;
+  }
+
+  .sticker-page .sticker-scene--form .sticker-line {
+    top: 14cqw;
+    left: 0;
+    max-width: max(31cqw, 116px);
+    font-size: max(14.5px, 2 * var(--u));
+  }
+}
+
+/* ---------------------------------------------------------------- logging and tracking */
+
+.sticker-page .sticker-pair {
+  padding-bottom: 0;
+}
+
+.sticker-page .sticker-pair-row {
+  display: grid;
+  gap: calc(6 * var(--u));
+}
+
+.sticker-page .sticker-scene--logging {
+  aspect-ratio: 100 / 82;
+}
+
+.sticker-page .sticker-scene--logging .sticker-line {
+  top: 13cqw;
+  right: 9cqw;
+  font-size: max(20px, 7.6cqw);
+}
+
+.sticker-page .sticker-sets {
+  position: absolute;
+  inset: 36.5cqw 3cqw auto;
+  z-index: 2;
+  display: grid;
+  gap: 2cqw;
+}
+
+.sticker-page .sticker-set {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20cqw;
+  padding: 0 3.4cqw 0 31cqw;
+  border: 1cqw solid var(--sticker-white);
+  border-radius: 5cqw;
+  background: #2a2a30;
+  box-shadow: 0 1.4cqw 3cqw var(--sticker-shadow);
+  color: rgb(255 255 255 / 0.82);
+  font-family: var(--sticker-display);
+  font-size: 5.5cqw;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.sticker-page .sticker-set-load {
+  white-space: nowrap;
+}
+
+.sticker-page .sticker-set-load span {
+  display: block;
+  opacity: 0.72;
+  font-size: 0.72em;
+  letter-spacing: -0.03em;
+}
+
+.sticker-page .sticker-set-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.42em 0.8em 0.38em;
+  border: 0.5cqw solid rgb(255 255 255 / 0.7);
+  border-radius: 99px;
+  font-size: max(14px, 4.1cqw);
+  line-height: 1.1;
+}
+
+.sticker-page .sticker-set-state svg {
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 4;
+}
+
+.sticker-page .sticker-set--done {
   background: var(--sticker-ink);
   color: var(--sticker-white);
 }
 
-.sticker-page .sticker-coach-copy {
-  display: grid;
-  gap: 10px;
-  position: relative;
-  z-index: 3;
+.sticker-page .sticker-set--done .sticker-set-state {
+  border-color: transparent;
+  background: #8f3df0;
 }
 
-.sticker-page .sticker-coach-card h3 {
-  font-size: clamp(56px, 16vw, 88px);
-  letter-spacing: -0.055em;
-  line-height: 0.9;
+.sticker-page .sticker-set .sticker-perch {
+  top: 0;
 }
 
-.sticker-page .sticker-coach-tagline {
-  color: var(--sticker-yellow);
+.sticker-page .sticker-set:nth-child(1) {
+  z-index: 1;
+  rotate: -2deg;
+}
+
+.sticker-page .sticker-set:nth-child(2) {
+  rotate: 1.4deg;
+}
+
+.sticker-page .sticker-scene--tracking {
+  aspect-ratio: 100 / 112;
+}
+
+.sticker-page .sticker-scene--tracking .sticker-phone {
+  top: 47cqw;
+  left: 18cqw;
+  width: 64cqw;
+}
+
+.sticker-page .sticker-scene--tracking .sticker-burst {
+  top: 0;
+  left: 3cqw;
+  width: 32cqw;
+  font-size: max(14px, 5.2cqw);
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-pair {
+    --sticker-h2: 5.2;
+  }
+
+  .sticker-page .sticker-pair-row {
+    grid-template-columns: 1fr 1fr;
+    gap: calc(4 * var(--u));
+    width: min(100% - 40px, 88 * var(--u));
+    margin: 0 auto;
+  }
+
+  .sticker-page .sticker-pair-half {
+    align-content: start;
+  }
+
+  .sticker-page .sticker-scene--tracking {
+    aspect-ratio: 100 / 88;
+  }
+
+  .sticker-page .sticker-scene--tracking .sticker-phone {
+    top: 45cqw;
+    left: 24cqw;
+    width: 52cqw;
+  }
+}
+
+/* ---------------------------------------------------------------- plan */
+
+.sticker-page .sticker-plan-beat {
+  --sticker-h2: 5.7;
+}
+
+.sticker-page .sticker-scene--plan {
+  aspect-ratio: 100 / 126;
+}
+
+.sticker-page .sticker-scene--plan .sticker-disc {
+  top: 24cqw;
+  left: 14cqw;
+  width: 100cqw;
+}
+
+.sticker-page .sticker-scene--plan .sticker-phone {
+  top: 1cqw;
+  left: 37cqw;
+  width: 59cqw;
+  rotate: 3deg;
+}
+
+.sticker-page .sticker-scene--plan .sticker-line {
+  top: 2cqw;
+  left: 3cqw;
+  max-width: max(36cqw, 116px);
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-plan-beat {
+    --sticker-h2: 6.2;
+  }
+
+  .sticker-page .sticker-scene--plan {
+    aspect-ratio: 100 / 98;
+  }
+
+  .sticker-page .sticker-scene--plan .sticker-disc {
+    top: 10cqw;
+    left: 14cqw;
+    width: 88cqw;
+  }
+
+  .sticker-page .sticker-scene--plan .sticker-phone {
+    top: 3cqw;
+    left: 46cqw;
+    width: 44cqw;
+    rotate: 5deg;
+  }
+
+  .sticker-page .sticker-scene--plan .sticker-line {
+    top: 0;
+    left: 2cqw;
+    max-width: max(27cqw, 116px);
+    font-size: max(14.5px, 1.9 * var(--u));
+  }
+}
+
+/* ---------------------------------------------------------------- texts and calls */
+
+.sticker-page .sticker-scene--contact {
+  aspect-ratio: 100 / 160;
+}
+
+.sticker-page .sticker-scene--contact .sticker-disc {
+  top: 30cqw;
+  left: 14cqw;
+  width: 100cqw;
+}
+
+.sticker-page .sticker-phone--texts {
+  top: 36cqw;
+  left: 2cqw;
+  width: 57cqw;
+  rotate: -2deg;
+}
+
+.sticker-page .sticker-phone--calls {
+  top: 58cqw;
+  left: 55.5cqw;
+  z-index: 1;
+  width: 42cqw;
+  rotate: 4deg;
+}
+
+.sticker-page .sticker-thread {
+  --messages-scale: 1.5;
+}
+
+.sticker-page .sticker-tag--plus {
+  top: 148cqw;
+  left: 7cqw;
+  background: var(--sticker-yellow);
+  box-shadow: 0 0 0 4px var(--sticker-white), 0 10px 18px var(--sticker-shadow);
+  rotate: -4deg;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-contact-beat .sticker-row,
+  .sticker-page .sticker-coaches .sticker-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sticker-page .sticker-contact-beat .sticker-row > *,
+  .sticker-page .sticker-coaches .sticker-row > * {
+    grid-area: 1 / 1;
+  }
+
+  .sticker-page .sticker-contact-beat .sticker-words,
+  .sticker-page .sticker-coaches .sticker-words {
+    align-self: start;
+    justify-items: center;
+    width: calc(36 * var(--u));
+    text-align: center;
+  }
+
+  /* The headline sits on a full violet disc, held between the two phones. */
+  .sticker-page .sticker-contact-beat {
+    --sticker-h2: 5;
+  }
+
+  .sticker-page .sticker-contact-beat .sticker-words {
+    align-self: center;
+    width: calc(38 * var(--u));
+    margin-top: calc(10.5 * var(--u));
+    color: var(--sticker-white);
+    --sticker-accent-ink: var(--sticker-yellow);
+  }
+
+  .sticker-page .sticker-contact-beat .sticker-words > p {
+    max-width: calc(29 * var(--u));
+  }
+
+  .sticker-page .sticker-scene--contact {
+    aspect-ratio: 100 / 63;
+  }
+
+  .sticker-page .sticker-scene--contact .sticker-disc {
+    top: 12.5cqw;
+    left: 25cqw;
+    width: 50cqw;
+    background: var(--sticker-violet);
+  }
+
+  .sticker-page .sticker-phone--texts,
+  .sticker-page .sticker-phone--calls {
+    top: 12.5cqw;
+    left: 1.5cqw;
+    width: 24.5cqw;
+    rotate: -4deg;
+  }
+
+  .sticker-page .sticker-phone--calls {
+    left: 74cqw;
+    rotate: 4deg;
+  }
+
+  .sticker-page .sticker-tag--plus {
+    top: 58cqw;
+    left: 18cqw;
+  }
+}
+
+/* ---------------------------------------------------------------- the coaches */
+
+.sticker-page .sticker-coaches {
+  --sticker-h2: 5.4;
+
+  padding-bottom: 0;
+}
+
+.sticker-page .sticker-scene--coaches {
+  aspect-ratio: 100 / 126;
+}
+
+.sticker-page .sticker-answer {
+  display: contents;
+}
+
+.sticker-page .sticker-question {
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: max(16px, 1.9 * var(--u));
+}
+
+.sticker-page .sticker-question::after {
+  display: none;
+}
+
+.sticker-page .sticker-answer-bubble {
+  bottom: calc(100% - 40.5cqw);
+  left: 3cqw;
+  max-width: 46cqw;
+}
+
+.sticker-page .sticker-answer--reed .sticker-answer-bubble {
+  right: 3cqw;
+  left: auto;
+}
+
+.sticker-page .sticker-answer[data-speaking] .sticker-answer-bubble {
+  z-index: 5;
+}
+
+.sticker-page .sticker-voice {
+  position: absolute;
+  top: 102cqw;
+  left: 25cqw;
+  z-index: 6;
+  min-height: max(46px, 3.6 * var(--u));
+  padding: 0 1.1em 0 0.9em;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(rgb(17 17 20 / 0.2) 0 0) 0 0 / calc(var(--voice-progress, 0) * 100%) 100% no-repeat,
+    var(--sticker-yellow);
+  box-shadow: 0 0 0 4px var(--sticker-white), 0 10px 20px var(--sticker-shadow);
+  color: var(--sticker-ink);
   font-family: var(--sticker-display);
-  font-size: 20px;
+  font-size: max(16px, 1.45 * var(--u));
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  translate: -50% 0;
+  white-space: nowrap;
+  transition: scale 0.3s var(--sticker-spring);
 }
 
-.sticker-page .sticker-coach-copy > p:last-child {
-  max-width: 34ch;
+.sticker-page .sticker-answer--reed .sticker-voice {
+  left: 76cqw;
 }
 
-.sticker-page .sticker-coach-figure {
-  align-self: flex-end;
-  height: auto;
-  margin: 8px -18px 0 0;
-  position: relative;
-  width: min(250px, 66%);
-  z-index: 1;
+.sticker-page .sticker-voice:hover {
+  scale: 1.05;
 }
 
-.sticker-page .sticker-coach-quote {
-  bottom: 150px;
-  font-size: 16px;
-  left: 18px;
-  max-width: 54%;
-  position: absolute;
-  rotate: -3deg;
-  z-index: 2;
+.sticker-page .sticker-voice:focus-visible {
+  outline-color: var(--sticker-ink);
+  outline-offset: 7px;
 }
 
-.sticker-page .sticker-coach-quote::after {
-  left: auto;
-  right: 24px;
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-scene--coaches {
+    aspect-ratio: 100 / 54.5;
+  }
+
+  .sticker-page .sticker-question {
+    top: 21cqw;
+    font-size: max(16px, 2.2 * var(--u));
+  }
+
+  .sticker-page .sticker-answer-bubble {
+    bottom: calc(100% - 42cqw);
+    left: 28.5cqw;
+    max-width: 20.5cqw;
+  }
+
+  .sticker-page .sticker-answer--reed .sticker-answer-bubble {
+    right: 28.5cqw;
+  }
+
+  .sticker-page .sticker-voice {
+    top: 45cqw;
+    left: 38cqw;
+  }
+
+  .sticker-page .sticker-answer--reed .sticker-voice {
+    left: 62cqw;
+  }
 }
 
-.sticker-page .sticker-coaches-fine {
-  margin-top: 28px;
-  max-width: 64ch;
+/* Phones on their side: type is at its floor there, so the words above these
+   two scenes are taller, relative to the picture, than anywhere else. */
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) and (max-height: 480px),
+  (min-aspect-ratio: 1/1) and (min-width: 640px) and (max-width: 760px) {
+  .sticker-page .sticker-hero {
+    padding-top: 68px;
+    padding-bottom: calc(5 * var(--u));
+  }
+
+  .sticker-page .sticker-words > .sticker-free {
+    font-size: 14px;
+    letter-spacing: -0.015em;
+  }
+
+  .sticker-page .sticker-hero-words {
+    gap: 8px;
+  }
+
+  .sticker-page .sticker-scene--coaches {
+    margin-top: calc(6 * var(--u));
+  }
 }
 
-/* ------------------------------------------------------------- pricing */
-
-.sticker-page .sticker-pricing {
-  padding: 84px var(--sticker-gutter) 140px;
-  position: relative;
-}
-
-.sticker-page .sticker-pricing-inner {
-  display: grid;
-  gap: 48px;
-}
-
-.sticker-page .sticker-free {
-  display: grid;
-  gap: 22px;
-  justify-items: start;
-}
-
-.sticker-page .sticker-free-terms {
-  background: var(--sticker-yellow);
-  border-radius: 16px;
-  box-shadow: 0 0 0 4px var(--sticker-white), 0 12px 22px var(--sticker-shadow);
-  color: var(--sticker-ink);
-  font-family: var(--sticker-display);
-  font-size: clamp(20px, 5.4vw, 26px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  margin: 6px 0 4px 4px;
-  padding: 12px 18px 13px;
-  rotate: -2.5deg;
-}
-
-.sticker-page .sticker-free-details,
-.sticker-page .sticker-plus-includes {
-  display: grid;
-  gap: 14px;
-}
-
-.sticker-page .sticker-free-details li,
-.sticker-page .sticker-plus-includes li {
-  align-items: flex-start;
-  display: flex;
-  gap: 12px;
-  max-width: 44ch;
-}
-
-.sticker-page .sticker-free-details svg,
-.sticker-page .sticker-plus-includes svg {
-  border-radius: 50%;
-  flex: none;
-  height: 26px;
-  margin-top: 1px;
-  padding: 5px;
-  stroke-width: 3.5;
-  width: 26px;
-}
-
-.sticker-page .sticker-free-details svg {
-  background: var(--sticker-yellow);
-  color: var(--sticker-ink);
-}
-
-.sticker-page .sticker-free-after {
-  font-family: var(--sticker-display);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-  max-width: 36ch;
-}
+/* ---------------------------------------------------------------- pricing */
 
 .sticker-page .sticker-plus {
-  --sticker-focus: var(--sticker-violet);
-  background: var(--sticker-cream);
-  border-radius: 34px;
-  box-shadow: 0 22px 40px var(--sticker-shadow);
-  color: var(--sticker-ink);
+  position: relative;
   display: grid;
-  gap: 20px;
-  padding: 28px 18px 26px;
+  gap: calc(1.6 * var(--u));
+  width: min(100% - 28px, 36 * var(--u));
+  padding: calc(2.2 * var(--u));
+  border-radius: calc(2.6 * var(--u));
+  background: var(--sticker-white);
+  box-shadow: 0 calc(0.8 * var(--u)) calc(2.6 * var(--u)) rgb(24 10 60 / 0.16);
 }
 
-.sticker-page .sticker-plus > h3 {
-  color: var(--sticker-violet);
-  font-size: clamp(32px, 9vw, 44px);
-  letter-spacing: -0.05em;
-  padding-left: 4px;
+.sticker-page h3 {
+  font-size: calc(2.8 * var(--u));
+}
+
+.sticker-page .sticker-pricing .sticker-burst {
+  top: calc(-3 * var(--u));
+  right: calc(-0.6 * var(--u));
+  width: calc(9.4 * var(--u));
+  font-size: max(16px, 2 * var(--u));
+  rotate: 10deg;
 }
 
 .sticker-page .sticker-plans {
   display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: 1fr 1fr;
+  gap: calc(1 * var(--u));
 }
 
 .sticker-page .sticker-plan {
-  background: var(--sticker-white);
-  border-radius: 24px;
-  box-shadow: 0 6px 16px rgba(24, 10, 60, 0.12);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 16px 18px;
-}
-
-.sticker-page .sticker-plan-rate {
-  align-self: flex-start;
+  padding: calc(1.5 * var(--u)) calc(1.4 * var(--u));
+  border-radius: calc(1.8 * var(--u));
   background: var(--sticker-violet);
-  border-radius: 999px;
   color: var(--sticker-white);
+}
+
+.sticker-page .sticker-price {
   font-family: var(--sticker-display);
-  font-size: 13px;
   font-weight: 600;
-  margin-bottom: 8px;
-  padding: 4px 10px;
-}
-
-.sticker-page .sticker-plan h4 {
-  font-size: 20px;
   letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-.sticker-page .sticker-plan-price {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 6px;
-  margin-top: 2px;
-}
-
-.sticker-page .sticker-plan-figure {
-  font-family: var(--sticker-display);
-  font-size: clamp(36px, 10vw, 54px);
+.sticker-page .sticker-price strong {
+  display: block;
+  color: var(--sticker-yellow);
+  font-size: calc(4 * var(--u));
   font-weight: 800;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.06em;
   line-height: 1;
 }
 
-.sticker-page .sticker-plan-unit {
-  font-family: var(--sticker-display);
-  font-size: 16px;
-  font-weight: 600;
+.sticker-page .sticker-standard {
+  margin-top: 0.7em;
+  font-size: max(14px, 1.1 * var(--u));
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.sticker-page .sticker-plan-billing,
-.sticker-page .sticker-plan-approx {
-  font-size: 15px;
+.sticker-page .sticker-includes {
+  display: grid;
+  gap: 0.45em;
+  font-size: max(15.5px, 1.3 * var(--u));
+  line-height: 1.3;
 }
 
-.sticker-page .sticker-plan-approx {
+.sticker-page .sticker-includes li {
+  display: flex;
+  gap: 0.6em;
+}
+
+.sticker-page .sticker-includes svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
   color: var(--sticker-violet);
-  font-weight: 600;
+  stroke-width: 4;
 }
 
-.sticker-page .sticker-plan-standard {
-  border-top: 2px dotted rgba(17, 17, 20, 0.18);
-  font-size: 13.5px;
-  line-height: 1.4;
-  margin-top: auto;
-  padding-top: 10px;
+.sticker-page .sticker-fine {
+  color: #55555e;
+  font-size: max(14px, 1.05 * var(--u));
+  line-height: 1.35;
 }
 
-.sticker-page .sticker-plan-billing {
-  margin-bottom: 10px;
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-pricing {
+    --sticker-h2: 5.7;
+  }
+
+  .sticker-page .sticker-pricing .sticker-row {
+    grid-template-columns: 40fr 44fr;
+    gap: calc(4 * var(--u));
+  }
+
+  .sticker-page .sticker-plus {
+    width: 100%;
+  }
 }
 
-.sticker-page .sticker-plus-includes {
-  padding: 4px 4px 0;
-}
-
-.sticker-page .sticker-plus-includes svg {
-  background: var(--sticker-violet);
-  color: var(--sticker-white);
-}
-
-.sticker-page .sticker-plus .sticker-fine {
-  opacity: 1;
-  color: #46464f;
-  padding: 0 4px;
-}
-
-.sticker-page .sticker-needs {
-  border: 3px solid rgba(255, 255, 255, 0.35);
-  border-radius: 28px;
-  display: grid;
-  gap: 14px;
-  padding: 24px 22px;
-}
-
-.sticker-page .sticker-needs h3 {
-  font-size: 26px;
-}
-
-.sticker-page .sticker-needs ul {
-  display: grid;
-  gap: 8px;
-}
-
-.sticker-page .sticker-needs li {
-  padding-left: 22px;
-  position: relative;
-}
-
-.sticker-page .sticker-needs li::before {
-  background: var(--sticker-yellow);
-  border-radius: 50%;
-  content: '';
-  height: 9px;
-  left: 2px;
-  position: absolute;
-  top: 0.62em;
-  width: 9px;
-}
-
-/* ------------------------------------------------------------- FAQ */
+/* ---------------------------------------------------------------- FAQ */
 
 .sticker-page .sticker-faq {
-  padding: 84px var(--sticker-gutter) 140px;
-  position: relative;
+  --sticker-h2: 6.4;
 }
 
-.sticker-page .sticker-faq-contact a,
-.sticker-page .sticker-faq-answer a {
-  color: var(--sticker-violet);
-  font-weight: 600;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.sticker-page .sticker-faq-contact {
-  font-size: 16px;
-}
-
-.sticker-page .sticker-faq-groups {
-  display: grid;
-  gap: 40px;
-  margin-top: 44px;
-}
-
-.sticker-page .sticker-faq-group {
-  display: grid;
-  gap: 10px;
-}
-
-.sticker-page .sticker-faq-group h3 {
-  font-size: 26px;
-  margin-bottom: 6px;
-}
-
-.sticker-page .sticker-faq-item {
+.sticker-page .sticker-questions {
+  width: min(100% - 28px, 36 * var(--u));
+  padding: calc(0.6 * var(--u)) 0;
+  border-radius: calc(2.4 * var(--u));
   background: var(--sticker-white);
-  border-radius: 22px;
-  box-shadow: 0 3px 0 rgba(17, 17, 20, 0.07);
+  color: var(--sticker-ink);
+  --sticker-accent-ink: var(--sticker-violet);
 }
 
-.sticker-page .sticker-faq-item summary {
-  align-items: center;
-  border-radius: 22px;
-  cursor: pointer;
+.sticker-page .sticker-questions details + details {
+  border-top: 2px solid var(--sticker-cream);
+}
+
+.sticker-page .sticker-questions summary {
   display: flex;
-  font-family: var(--sticker-display);
-  font-size: 17px;
-  font-weight: 600;
-  gap: 14px;
+  align-items: center;
   justify-content: space-between;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
+  gap: 1em;
+  min-height: max(50px, 3.7 * var(--u));
+  padding: 0.6em calc(1.8 * var(--u));
+  cursor: pointer;
+  font-family: var(--sticker-display);
+  font-size: max(16px, 1.35 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   list-style: none;
-  min-height: 60px;
-  padding: 16px 16px 16px 20px;
 }
 
-.sticker-page .sticker-faq-item summary::-webkit-details-marker {
+.sticker-page .sticker-questions summary::-webkit-details-marker {
   display: none;
 }
 
-.sticker-page .sticker-faq-item summary svg {
-  background: var(--sticker-violet);
-  border-radius: 50%;
-  color: var(--sticker-white);
+.sticker-page .sticker-questions summary:hover {
+  color: var(--sticker-violet);
+}
+
+.sticker-page .sticker-questions summary svg {
   flex: none;
-  height: 32px;
-  padding: 6px;
+  width: 1.4em;
+  height: 1.4em;
+  color: var(--sticker-violet);
   stroke-width: 3;
-  transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
-  width: 32px;
+  transition: rotate 0.3s var(--sticker-spring);
 }
 
-.sticker-page .sticker-faq-item[open] summary svg {
-  background: var(--sticker-yellow);
-  color: var(--sticker-ink);
-  transform: rotate(45deg);
+.sticker-page .sticker-questions details[open] summary svg {
+  rotate: 45deg;
 }
 
-.sticker-page .sticker-faq-answer {
-  display: grid;
-  gap: 10px;
-  padding: 0 20px 20px;
+.sticker-page .sticker-reply {
+  padding: 0 calc(1.8 * var(--u)) calc(1.6 * var(--u));
+  font-size: max(16px, 1.25 * var(--u));
 }
 
-.sticker-page .sticker-faq-answer p {
-  font-size: 16px;
-  line-height: 1.55;
-  max-width: 62ch;
+.sticker-page .sticker-reply a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sticker-violet);
+  font-weight: 700;
 }
 
-/* ------------------------------------------------------------- closing */
+.sticker-page .sticker-faq .sticker-words a {
+  color: var(--sticker-yellow);
+  font-weight: 700;
+}
+
+.sticker-page .sticker-scene--faq {
+  display: none;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-scene--faq {
+    display: block;
+    aspect-ratio: 100 / 62;
+  }
+
+  .sticker-page .sticker-faq .sticker-row {
+    grid-template-columns: 36fr 48fr;
+    align-items: start;
+    gap: calc(4 * var(--u));
+  }
+
+  .sticker-page .sticker-questions {
+    width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------- the last ask */
 
 .sticker-page .sticker-closing {
-  overflow: hidden;
-  padding: 84px var(--sticker-gutter) 0;
-  position: relative;
+  padding-bottom: calc(1.5 * var(--u));
 }
 
-.sticker-page .sticker-closing-inner {
-  display: grid;
-  grid-template-areas: 'copy copy' 'reed iris';
-  grid-template-columns: 1fr 1fr;
-  margin: 0 auto;
-  max-width: var(--sticker-max);
+.sticker-page .sticker-scene--closing {
+  aspect-ratio: 100 / 86;
 }
 
-.sticker-page .sticker-closing-copy {
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-closing {
+    --sticker-h2: 6.8;
+  }
+
+  .sticker-page .sticker-closing .sticker-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sticker-page .sticker-closing .sticker-row > * {
+    grid-area: 1 / 1;
+  }
+
+  .sticker-page .sticker-closing .sticker-words {
+    justify-items: center;
+    width: calc(50 * var(--u));
+    text-align: center;
+  }
+
+  .sticker-page .sticker-scene--closing {
+    aspect-ratio: 100 / 44;
+  }
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.sticker-page .sticker-footer {
   display: grid;
-  gap: 18px;
-  grid-area: copy;
+  gap: 10px;
   justify-items: center;
+  padding: calc(1 * var(--u)) 16px max(24px, 2.4 * var(--u));
+  font-size: max(15px, 1.05 * var(--u));
   text-align: center;
 }
 
-.sticker-page .sticker-closing h2 {
-  font-size: clamp(52px, 14.4vw, 128px);
-  max-width: 6.2em;
+.sticker-page .sticker-footer .sticker-mark {
+  height: 26px;
+  margin-bottom: 4px;
 }
 
-.sticker-page .sticker-closing-lede {
-  font-family: var(--sticker-display);
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.sticker-page .sticker-closing-ask {
-  display: grid;
-  gap: 16px;
-  justify-items: center;
-  margin-top: 10px;
-  width: 100%;
-}
-
-.sticker-page .sticker-closing-cta {
+.sticker-page .sticker-footer ul {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  max-width: 420px;
-  width: 100%;
 }
 
-.sticker-page .sticker-closing-cta .sticker-cta {
-  width: 100%;
-}
-
-.sticker-page .sticker-closing-figure {
-  align-self: end;
-  height: auto;
-  margin-bottom: -32px;
-  margin-top: 28px;
-  width: 100%;
-  max-width: 220px;
-}
-
-.sticker-page .sticker-closing-figure--reed {
-  grid-area: reed;
-  justify-self: end;
-  margin-right: -18px;
-  rotate: -4deg;
-}
-
-.sticker-page .sticker-closing-figure--iris {
-  grid-area: iris;
-  justify-self: start;
-  margin-left: -18px;
-  rotate: 4deg;
-}
-
-/* ------------------------------------------------------------- footer */
-
-.sticker-page .sticker-footer {
-  --sticker-focus: var(--sticker-yellow);
-  background: var(--sticker-ink);
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 15px;
-  padding: 56px var(--sticker-gutter) 36px;
-  position: relative;
-  z-index: 3;
-}
-
-.sticker-page .sticker-footer-inner {
-  display: grid;
-  gap: 40px;
-  margin: 0 auto;
-  max-width: var(--sticker-max);
+.sticker-page .sticker-footer a,
+.sticker-page .sticker-follow {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 0.45em;
 }
 
 .sticker-page .sticker-footer a {
-  align-items: center;
   color: var(--sticker-white);
-  display: inline-flex;
-  min-height: 44px;
-  min-width: 44px;
   text-decoration: none;
 }
 
 .sticker-page .sticker-footer a:hover {
-  color: var(--sticker-yellow);
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-.sticker-page .sticker-footer-brand {
-  display: grid;
-  gap: 8px;
-}
-
-.sticker-page .sticker-wordmark--footer {
-  color: var(--sticker-white);
-  font-size: 44px;
-}
-
-.sticker-page .sticker-footer-nav {
-  display: grid;
-  gap: 28px 16px;
-  grid-template-columns: 1fr 1fr;
-}
-
-.sticker-page .sticker-footer-title {
-  color: var(--sticker-yellow);
+.sticker-page .sticker-footer nav {
   font-family: var(--sticker-display);
-  font-size: 14px;
   font-weight: 600;
-  margin-bottom: 4px;
 }
 
-.sticker-page .sticker-footer-legal {
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  display: grid;
-  gap: 12px;
-  padding-top: 20px;
+.sticker-page .sticker-follow {
+  color: var(--sticker-yellow);
 }
 
-.sticker-page .sticker-footer-legal ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 22px;
-}
-
-.sticker-page .sticker-footer-legal p {
-  font-size: 13px;
-  opacity: 0.8;
-}
-
-/* ------------------------------------------------------------- wider phones and tablets */
-
-@media (min-width: 600px) {
-  .sticker-page {
-    --sticker-gutter: 32px;
-  }
-
-  .sticker-page .sticker-hero-ask {
-    align-items: flex-start;
-  }
-
-  .sticker-page .sticker-hero-art {
-    --sticker-hero-h: 540px;
-    max-width: 560px;
-  }
-
-  .sticker-page .sticker-hero-disc {
-    width: 480px;
-  }
-
-  .sticker-page .sticker-stage {
-    --sticker-phone-w: 250px;
-    --sticker-figure-h: 400px;
-    height: 570px;
+@media (min-aspect-ratio: 1/1) and (min-width: 980px) {
+  .sticker-page .sticker-footer {
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    width: min(100% - 40px, max(860px, 88 * var(--u)));
     margin: 0 auto;
-    max-width: 520px;
-    width: 100%;
+    padding-inline: 0;
   }
 
-  .sticker-page .sticker-stage .sticker-disc {
-    width: 440px;
-  }
-
-  .sticker-page .sticker-channel .sticker-stage.sticker-stage--texts {
-    --sticker-figure-h: 520px;
-  }
-
-  /* Reed's point is short: on the wider phone stage, bring him in to the phone's edge. */
-  .sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-figure {
-    left: 72px;
-  }
-
-  .sticker-page .sticker-contact-more {
-    align-items: start;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .sticker-page .sticker-footer-nav {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .sticker-page .sticker-closing-figure {
-    max-width: 280px;
-  }
-}
-
-/* ------------------------------------------------------------- desktop */
-
-@media (min-width: 900px) {
-  .sticker-page {
-    --sticker-gutter: 40px;
-    font-size: 18px;
-  }
-
-  .sticker-page .sticker-header {
-    top: 16px;
-    padding: 0 24px;
-  }
-
-  .sticker-page .sticker-header-nav {
-    display: flex;
-    gap: 2px;
-  }
-
-  .sticker-page .sticker-header-nav a {
-    align-items: center;
-    border-radius: 999px;
-    color: var(--sticker-ink);
-    display: inline-flex;
-    font-family: var(--sticker-display);
-    font-size: 15px;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0 16px;
-    text-decoration: none;
-  }
-
-  .sticker-page .sticker-header-nav a:hover {
-    background: var(--sticker-cream);
-  }
-
-  /* Hero: copy left, the coaches and a real screen on a cream disc right. */
-  .sticker-page .sticker-hero {
-    padding-top: 132px;
-  }
-
-  .sticker-page .sticker-hero-inner {
-    align-items: center;
-    display: grid;
-    gap: 24px;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    min-height: min(720px, calc(100vh - 140px));
-  }
-
-  .sticker-page .sticker-hero-copy {
-    padding-bottom: 96px;
-  }
-
-  .sticker-page .sticker-hero h1 {
-    font-size: clamp(64px, 6.2vw, 92px);
-    max-width: none;
-  }
-
-  .sticker-page .sticker-hero-summary {
-    font-size: 21px;
-    margin-top: 26px;
-  }
-
-  .sticker-page .sticker-hero-ask {
-    margin-top: 36px;
-  }
-
-  .sticker-page .sticker-hero-art {
-    align-self: end;
-    height: 660px;
-    margin: 0;
-    max-width: none;
-    width: 100%;
-  }
-
-  .sticker-page .sticker-hero-disc {
-    bottom: -120px;
-    left: 54%;
-    width: 640px;
-  }
-
-  .sticker-page .sticker-hero-phone {
-    display: block;
-    position: absolute;
-    right: -8px;
-    rotate: 7deg;
-    top: 24px;
-    width: 250px;
-    z-index: 1;
-  }
-
-  .sticker-page .sticker-hero-coach {
-    bottom: -34px;
-    height: 640px;
-  }
-
-  .sticker-page .sticker-hero-coach--reed {
-    left: -2%;
-  }
-
-  .sticker-page .sticker-hero-coach--iris {
-    left: 27%;
-    right: auto;
-  }
-
-  .sticker-page .sticker-hero-art {
-    --sticker-hero-h: 660px;
-  }
-
-  .sticker-page .sticker-hero-coach--iris .sticker-tag {
-    left: auto;
-    right: 4%;
-  }
-
-  .sticker-page .sticker-hero-coach .sticker-tag {
-    font-size: 22px;
-    top: 24%;
-  }
-
-  /* Beats: two columns, alternating sides. */
-  .sticker-page .sticker-beat {
-    padding: 88px var(--sticker-gutter) 148px;
-  }
-
-  .sticker-page .sticker-beat-inner {
-    align-items: center;
-    column-gap: 72px;
-    grid-template-areas: 'title stage' 'text stage';
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    row-gap: 28px;
-  }
-
-  .sticker-page .sticker-beat--flip .sticker-beat-inner {
-    grid-template-areas: 'stage title' 'stage text';
-  }
-
-  .sticker-page .sticker-beat-title {
-    align-self: end;
-  }
-
-  .sticker-page .sticker-beat-text {
-    align-self: start;
-  }
-
-  .sticker-page .sticker-beat-text > p:first-child {
-    font-size: 20px;
-  }
-
-  .sticker-page .sticker-stage {
-    --sticker-phone-w: 300px;
-    --sticker-figure-h: 520px;
-    height: 690px;
-    max-width: 580px;
-  }
-
-  .sticker-page .sticker-stage .sticker-disc {
-    width: 560px;
-  }
-
-  .sticker-page .sticker-stage {
-    --sticker-phone-right: 40px;
-  }
-
-  .sticker-page .sticker-beat--flip .sticker-stage .sticker-phone {
-    left: 40px;
-  }
-
-  .sticker-page .sticker-stage .sticker-stage-figure {
-    left: -10px;
-  }
-
-  .sticker-page .sticker-beat--flip .sticker-stage .sticker-stage-figure {
-    right: -10px;
-  }
-
-  .sticker-page .sticker-beat--flip .sticker-stage.sticker-stage--form .sticker-stage-figure {
-    left: -10px;
-    right: auto;
-  }
-
-  .sticker-page .sticker-stage .sticker-stage-bubble {
-    font-size: 21px;
-    max-width: 250px;
-    top: 36px;
-  }
-
-  .sticker-page .sticker-stage.sticker-stage--logging .sticker-bubble--said {
-    font-size: 54px;
-    left: -20px;
-    max-width: none;
-    top: 70px;
-  }
-
-  .sticker-page .sticker-stage.sticker-stage--logging .sticker-bubble--echo {
-    bottom: 110px;
-    top: auto;
-    font-size: 21px;
-    left: -10px;
-    max-width: 280px;
-  }
-
-  /* Contact: two channels side by side, then two more as cards. */
-  .sticker-page .sticker-contact {
-    padding-top: 112px;
-  }
-
-  .sticker-page .sticker-contact-head {
-    align-items: end;
-    column-gap: 72px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .sticker-page .sticker-contact-feature {
-    column-gap: 64px;
-    grid-template-columns: 1fr 1fr;
-    margin-top: 64px;
-  }
-
-  .sticker-page .sticker-channel .sticker-stage {
-    --sticker-phone-w: 270px;
-    --sticker-figure-h: 450px;
-    height: 610px;
+  .sticker-page .sticker-footer .sticker-mark {
     margin: 0;
   }
-
-  .sticker-page .sticker-channel .sticker-stage .sticker-disc {
-    width: 480px;
-  }
-
-  .sticker-page .sticker-channel .sticker-stage.sticker-stage--texts {
-    --sticker-figure-h: 560px;
-  }
-
-  .sticker-page .sticker-stage.sticker-stage--calls .sticker-phone {
-    left: 40px;
-  }
-
-  /* The chat card: its phone beside its words; Notifications beside the card. */
-  .sticker-page .sticker-contact-more {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  }
-
-  .sticker-page .sticker-channel-card--chat {
-    align-items: center;
-    column-gap: 32px;
-    grid-template-columns: 220px minmax(0, 1fr);
-    padding: 28px 28px 28px 32px;
-  }
-
-  .sticker-page .sticker-chat-phone {
-    width: 100%;
-  }
-
-  /* Coaches: side by side. */
-  .sticker-page .sticker-coaches,
-  .sticker-page .sticker-pricing,
-  .sticker-page .sticker-faq {
-    padding-bottom: 176px;
-    padding-top: 112px;
-  }
-
-  .sticker-page .sticker-coaches .sticker-section-head {
-    align-items: end;
-    column-gap: 72px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .sticker-page .sticker-coach-cards {
-    grid-template-columns: 1fr 1fr;
-    margin-top: 56px;
-  }
-
-  .sticker-page .sticker-coach-card {
-    min-height: 720px;
-    padding: 40px 40px 0;
-  }
-
-  .sticker-page .sticker-coach-figure {
-    margin-top: auto;
-  }
-
-  .sticker-page .sticker-coach-card--reed {
-    margin-top: 48px;
-  }
-
-  .sticker-page .sticker-coach-figure {
-    margin-right: -24px;
-    width: 330px;
-  }
-
-  .sticker-page .sticker-coach-quote {
-    bottom: 220px;
-    font-size: 19px;
-    left: 32px;
-    max-width: 270px;
-  }
-
-  /* Pricing: the free week left, Delirio Plus right. */
-  .sticker-page .sticker-pricing-inner {
-    align-items: start;
-    column-gap: 72px;
-    grid-template-areas: 'free plus' 'needs plus';
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-rows: auto 1fr;
-  }
-
-  .sticker-page .sticker-free {
-    grid-area: free;
-  }
-
-  .sticker-page .sticker-plus {
-    grid-area: plus;
-    padding: 40px 36px 36px;
-  }
-
-  .sticker-page .sticker-needs {
-    align-self: start;
-    grid-area: needs;
-  }
-
-  .sticker-page .sticker-plan {
-    padding: 24px 22px;
-  }
-
-  /* FAQ: the heading holds still while the questions scroll. */
-  .sticker-page .sticker-faq-inner {
-    align-items: start;
-    column-gap: 72px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  }
-
-  .sticker-page .sticker-faq-head {
-    position: sticky;
-    top: 112px;
-  }
-
-  .sticker-page .sticker-faq-groups {
-    margin-top: 0;
-  }
-
-  .sticker-page .sticker-faq-item summary {
-    font-size: 18px;
-  }
-
-  /* Closing: copy between the two coaches. */
-  .sticker-page .sticker-closing {
-    padding-top: 120px;
-  }
-
-  .sticker-page .sticker-closing-inner {
-    align-items: end;
-    grid-template-areas: 'reed copy iris';
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
-  }
-
-  .sticker-page .sticker-closing h2 {
-    font-size: clamp(72px, 7.4vw, 108px);
-  }
-
-  .sticker-page .sticker-closing-copy {
-    align-self: center;
-    padding-bottom: 120px;
-  }
-
-  .sticker-page .sticker-closing-figure {
-    margin-top: 0;
-    max-width: 330px;
-  }
-
-  .sticker-page .sticker-closing-figure--reed {
-    justify-self: start;
-    margin-right: 0;
-  }
-
-  .sticker-page .sticker-closing-figure--iris {
-    justify-self: end;
-    margin-left: 0;
-  }
-
-  .sticker-page .sticker-footer-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  }
-
-  .sticker-page .sticker-footer-legal {
-    align-items: center;
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr auto;
-  }
 }
 
-/* ------------------------------------------------------------- motion */
+/* ---------------------------------------------------------------- motion
+   Hidden states exist only under `data-sticker-motion`, which the page sets when
+   it knows it can reveal them again. Opacity and individual transforms only. */
 
-@keyframes sticker-slap {
-  0% {
-    transform: translateY(70px) rotate(-10deg) scale(0.9);
-  }
-  100% {
-    transform: none;
-  }
+.sticker-page .sticker-scene .sticker-figure,
+.sticker-page .sticker-scene .sticker-bubble,
+.sticker-page .sticker-scene .sticker-callout,
+.sticker-page .sticker-scene .sticker-tag,
+.sticker-page .sticker-scene .sticker-burst,
+.sticker-page .sticker-set-state {
+  transition: opacity 0.12s linear var(--sticker-wait, 0s), scale 0.45s var(--sticker-spring) var(--sticker-wait, 0s);
 }
 
-@keyframes sticker-slap-right {
-  0% {
-    transform: translateY(70px) rotate(10deg) scale(0.9);
-  }
-  100% {
-    transform: none;
-  }
+.sticker-page .sticker-scene .sticker-phone {
+  transition: rotate 0.8s var(--sticker-spring);
 }
 
-@keyframes sticker-pop {
-  0% {
-    transform: scale(0);
-  }
-  100% {
-    transform: none;
-  }
+.sticker-page .sticker-scene .sticker-bubble {
+  --sticker-wait: 0.15s;
+}
+
+.sticker-page .sticker-scene .sticker-callout,
+.sticker-page .sticker-scene .sticker-tag,
+.sticker-page .sticker-scene .sticker-burst {
+  --sticker-wait: 0.3s;
+}
+
+.sticker-page .sticker-scene .sticker-callout + .sticker-callout {
+  --sticker-wait: 0.42s;
+}
+
+.sticker-page .sticker-set--done .sticker-set-state {
+  --sticker-wait: 0.6s;
+}
+
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-figure,
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-bubble,
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-callout,
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-tag,
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-burst,
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-set--done .sticker-set-state {
+  opacity: 0;
+  scale: 1.35;
+}
+
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-figure--behind {
+  opacity: 1;
+  scale: 0.8;
+}
+
+.sticker-page[data-sticker-motion] .sticker-scene:not([data-sticker-revealed]) .sticker-phone {
+  rotate: -5deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The one page-load moment: the two coaches slap down onto the hero, then their names. */
-  .sticker-page .sticker-hero-coach--reed .sticker-figure {
-    animation: sticker-slap 0.85s cubic-bezier(0.2, 1.3, 0.35, 1) 0.05s both;
+  .sticker-page .sticker-scene--hero .sticker-figure {
+    animation: sticker-step-out 0.7s var(--sticker-spring) 0.1s backwards;
   }
 
-  .sticker-page .sticker-hero-coach--iris .sticker-figure {
-    animation: sticker-slap-right 0.85s cubic-bezier(0.2, 1.3, 0.35, 1) 0.18s both;
+  .sticker-page .sticker-scene--hero .sticker-figure--behind {
+    --sticker-from: 9cqw;
   }
 
-  .sticker-page .sticker-hero-coach .sticker-tag {
-    animation: sticker-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.7s both;
+  .sticker-page .sticker-answer[data-speaking] .sticker-figure {
+    animation: sticker-nod 0.7s ease-in-out infinite alternate;
+    transform-origin: 50% 70%;
+  }
+}
+
+@keyframes sticker-step-out {
+  from {
+    translate: var(--sticker-from, -9cqw) 0;
+  }
+}
+
+@keyframes sticker-nod {
+  from {
+    transform: rotate(-1.5deg);
   }
 
-  .sticker-page .sticker-hero-phone {
-    animation: sticker-slap-right 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) 0.3s both;
+  to {
+    transform: rotate(1.5deg) translateY(-1%);
   }
+}
 
-  /* Below the hero, each stage's stickers settle as it arrives. */
-  .sticker-page[data-sticker-motion] [data-sticker-reveal] .sticker-phone,
-  .sticker-page[data-sticker-motion] [data-sticker-reveal] .sticker-stage-figure,
-  .sticker-page[data-sticker-motion] [data-sticker-reveal] .sticker-coach-figure,
-  .sticker-page[data-sticker-motion] [data-sticker-reveal] .sticker-closing-figure {
-    transition: transform 0.9s cubic-bezier(0.2, 1.3, 0.35, 1), opacity 0.35s ease;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sticker-page .sticker-scene .sticker-figure:hover {
+    scale: 1.03;
   }
+}
 
-  .sticker-page[data-sticker-motion] [data-sticker-reveal] .sticker-bubble,
-  .sticker-page[data-sticker-motion] [data-sticker-reveal] .sticker-tag {
-    transition: transform 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s, opacity 0.2s ease 0.35s;
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .sticker-page .sticker-figure {
+    top: calc(var(--sy) * 1cqw);
+    left: calc(var(--sx) * 1cqw);
+    width: calc(var(--sw) * 1cqw);
+    rotate: var(--sturn);
   }
+}
 
-  .sticker-page[data-sticker-motion] [data-sticker-reveal]:not([data-sticker-revealed]) .sticker-phone {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-
-  .sticker-page[data-sticker-motion] [data-sticker-reveal]:not([data-sticker-revealed]) .sticker-stage-figure,
-  .sticker-page[data-sticker-motion] [data-sticker-reveal]:not([data-sticker-revealed]) .sticker-closing-figure {
-    opacity: 0;
-    transform: translateY(60px) rotate(-12deg) scale(0.88);
-  }
-
-  .sticker-page[data-sticker-motion] [data-sticker-reveal]:not([data-sticker-revealed]) .sticker-coach-figure {
-    opacity: 0;
-    transform: translateY(18%);
-  }
-
-  .sticker-page[data-sticker-motion] [data-sticker-reveal]:not([data-sticker-revealed]) .sticker-bubble,
-  .sticker-page[data-sticker-motion] [data-sticker-reveal]:not([data-sticker-revealed]) .sticker-tag {
-    opacity: 0;
-    transform: scale(0.4);
+@media (prefers-reduced-motion: reduce) {
+  .sticker-page *,
+  .sticker-page *::before,
+  .sticker-page *::after {
+    animation: none;
+    transition: none;
   }
 }

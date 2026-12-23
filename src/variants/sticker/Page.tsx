@@ -1,14 +1,12 @@
-import { Check, Pause, Play, Plus } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import { Check, Plus } from 'lucide-react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   captureCallReed,
-  captureChatIrisLogged,
   captureExerciseHistoryIris,
   captureProgramPushReed,
-  captureWorkoutSetIris,
+  captureRestIris,
   captureWorkoutSetReedCamera,
-  captureWorkoutSetReedReverseFly,
   loopWorkoutSetIris,
 } from '../../assets/kit';
 import {
@@ -16,6 +14,7 @@ import {
   calls,
   coachIntro,
   coachOrder,
+  coachReplies,
   coaches,
   faqContact,
   faqIntro,
@@ -31,79 +30,50 @@ import {
   sections,
   type CapabilityId,
 } from '../../content';
-import { AppStoreLink, headerCtaVisibility, useAskOnScreen, usePastHeroCta } from '../../landing';
-import { bubbles, labels } from './copy';
-import { figures, heads } from './figures';
-import { Accent, Bubble, Figure, LoopPhone, Phone, Wave, useStickerReveal } from './parts';
+import {
+  AppStoreLink,
+  Callout,
+  headerCtaVisibility,
+  MessagesThread,
+  PhoneFrame,
+  useAskOnScreen,
+  usePastHeroCta,
+} from '../../landing';
+import { bubbles, callouts, labels, setCards, thread } from './copy';
+import { figures, ledges } from './figures';
+import { Accent, Bubble, Burst, CoachAnswer, Figure, OnEdge, Scene, sizesFor, useStickerReveal, Wave } from './parts';
 import './sticker.css';
 
-type Ground = 'violet' | 'cream';
+/** "No card needed.", the half of the terms the headline beside it does not say. */
+const NO_CARD = freeWeek.terms.slice(freeWeek.terms.indexOf('. ') + 2);
+const FOLLOW = footerNav.find((group) => group.title === 'Follow')?.links ?? [];
+const NOT_TODAY = coachReplies[0];
 
-/** Sticker `sizes`: phones are told 160px so even a 3x screen takes the 1000px file (about 2.4x at its drawn size). */
-const FIGURE_SIZES = '(max-width: 899px) 160px, 320px';
-
-/**
- * One beat of the store's story: a capability's headline, a stage that shows
- * it, and the capability's own description underneath.
- */
-function Beat({
-  id,
-  accent,
-  ground,
-  flip = false,
-  wave,
-  stage,
-  stageClass,
-}: {
-  id: CapabilityId;
-  accent: number;
-  ground: Ground;
-  flip?: boolean;
-  wave: ReactNode;
-  stage: ReactNode;
-  stageClass: string;
-}) {
-  const capability = getCapability(id);
-  const titleId = `sticker-beat-${id}`;
+/** A capability's headline and its one sentence. */
+function Words({ id, accent }: { id: CapabilityId; accent: number }) {
+  const { headline, description } = getCapability(id);
   return (
-    <div className={`sticker-beat sticker-ground-${ground}${flip ? ' sticker-beat--flip' : ''}`} aria-labelledby={titleId} role="group">
-      <div className="sticker-beat-inner">
-        <h2 className="sticker-beat-title" id={titleId}>
-          <Accent text={capability.headline} words={accent} />
-        </h2>
-        <div className={`sticker-stage ${stageClass}`} data-sticker-reveal="">
-          {stage}
-        </div>
-        <div className="sticker-beat-text">
-          <p>{capability.description}</p>
-        </div>
-      </div>
-      {wave}
+    <div className="sticker-words">
+      <h2 id={`sticker-${id}`}><Accent text={headline} words={accent} /></h2>
+      <p>{description}</p>
     </div>
   );
 }
 
 export default function StickerPage() {
   const root = useRef<HTMLDivElement>(null);
-  const heroCta = useRef<HTMLDivElement>(null);
+  const heroAsk = useRef<HTMLDivElement>(null);
   const closingAsk = useRef<HTMLDivElement>(null);
   const headerBar = useRef<HTMLDivElement>(null);
   useStickerReveal(root);
 
-  // One download ask on screen at a time: the header's shows exactly while
-  // neither the hero's nor the closing section's has any part on screen below
-  // the header bar. Without layout to measure (jsdom), it falls back to 0.6 of
-  // a viewport scrolled, which is where the hero's has gone at every width.
-  const pastHeroFraction = usePastHeroCta(0.6);
-  const askOnScreen = useAskOnScreen(headerBar, heroCta, closingAsk);
-  const showHeaderCta = askOnScreen === null ? pastHeroFraction : !askOnScreen;
+  // The header's link shows exactly while neither in-page one is on screen.
+  // Without layout to measure (jsdom), it falls back to scroll depth.
+  const pastHero = usePastHeroCta(0.6);
+  const askOnScreen = useAskOnScreen(headerBar, heroAsk, closingAsk);
+  const showHeaderCta = askOnScreen === null ? pastHero : !askOnScreen;
 
-  const contact = getCapability('contact');
-  const imessage = getCoachChannel('imessage');
-  const callChannel = getCoachChannel('calls');
-  const chat = getCoachChannel('chat');
-  const notifications = getCoachChannel('notifications');
-  const year = new Date().getFullYear();
+  const [beforeEmail, afterEmail] = faqContact.prompt.split(faqContact.email);
 
   return (
     <div className="sticker-page" ref={root}>
@@ -115,337 +85,243 @@ export default function StickerPage() {
           <nav className="sticker-header-nav" aria-label={labels.headerNav}>
             {primaryNav.map((id) => <a key={id} href={`#${id}`}>{sections[id].label}</a>)}
           </nav>
-          <AppStoreLink className="sticker-header-cta" {...headerCtaVisibility(showHeaderCta)}>
-            {calls.downloadShort}
-          </AppStoreLink>
         </div>
+        <AppStoreLink className="sticker-header-cta" {...headerCtaVisibility(showHeaderCta)}>{calls.downloadShort}</AppStoreLink>
       </header>
 
       <main id="main-content">
-        {/* Beat 1: meet your AI personal trainer. */}
-        <section id="product" className="sticker-hero sticker-ground-violet" aria-labelledby="sticker-hero-title">
-          <div className="sticker-hero-inner">
-            <div className="sticker-hero-copy">
+        <section id="product" className="sticker-section sticker-violet sticker-hero" aria-labelledby="sticker-hero-title">
+          <div className="sticker-row">
+            <div className="sticker-words sticker-hero-words">
               <h1 id="sticker-hero-title"><Accent text={positioning.statement} words={3} /></h1>
-              <p className="sticker-hero-summary">{positioning.summary}</p>
-              <div className="sticker-hero-ask">
-                <div className="sticker-hero-cta" ref={heroCta}>
-                  <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
-                </div>
-                <p className="sticker-hero-free">
-                  <strong>{freeWeek.headline}</strong> {freeWeek.terms}
-                </p>
-              </div>
+              <p>{positioning.summary}</p>
+              <div className="sticker-ask" ref={heroAsk}><AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink></div>
+              <p className="sticker-free"><strong>{freeWeek.headline}</strong> {NO_CARD}</p>
             </div>
-            <div className="sticker-hero-art">
-              <span className="sticker-hero-disc" aria-hidden="true" />
-              <Phone capture={captureWorkoutSetIris} className="sticker-hero-phone" sizes="300px" />
-              <figure className="sticker-hero-coach sticker-hero-coach--reed">
-                <Figure art={figures.heroReed} sizes="(max-width: 599px) 160px, 340px" eager />
-                <figcaption className="sticker-tag">{coaches.reed.name}</figcaption>
-              </figure>
-              <figure className="sticker-hero-coach sticker-hero-coach--iris">
-                <Figure art={figures.heroIris} sizes="(max-width: 599px) 160px, 340px" eager />
-                <figcaption className="sticker-tag">{coaches.iris.name}</figcaption>
-              </figure>
-            </div>
+            <Scene name="hero">
+              <span className="sticker-disc" aria-hidden="true" />
+              <Figure slot={figures.heroReed} />
+              <PhoneFrame
+                screen={loopWorkoutSetIris}
+                sticker
+                eager
+                sizes={sizesFor(51, 21)}
+                pauseLabel={labels.pauseVideo}
+                playLabel={labels.playVideo}
+                className="sticker-phone"
+              />
+              <Figure slot={figures.heroIris} />
+              <span className="sticker-tag sticker-tag--reed">{coaches.reed.name}</span>
+              <span className="sticker-tag sticker-tag--iris">{coaches.iris.name}</span>
+            </Scene>
           </div>
-          <Wave into="cream" shape={0} />
+          <Wave into="cream" />
         </section>
 
-        <section id="how-it-works" className="sticker-beats" aria-label={sections['how-it-works'].label}>
-          {/* Beat 2: talks you through every set. */}
-          <Beat
-            id="voice"
-            accent={2}
-            ground="cream"
-            stageClass="sticker-stage--voice"
-            wave={<Wave into="violet" shape={1} />}
-            stage={(
-              <>
+        <div id="how-it-works">
+          {/* A phone rising out of the wave, Iris leaning over the top of it. */}
+          <section className="sticker-section sticker-cream sticker-voice-beat" aria-labelledby="sticker-voice">
+            <div className="sticker-row">
+              <Words id="voice" accent={2} />
+              <Scene name="voice">
                 <span className="sticker-disc" aria-hidden="true" />
-                <LoopPhone loop={loopWorkoutSetIris} pauseLabel={labels.pauseVideo} playLabel={labels.playVideo}>
-                  {(playing) => (playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />)}
-                </LoopPhone>
-                <Figure art={figures.voiceFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
-                <Bubble coach={bubbles.voice.coach} text={bubbles.voice.text} className="sticker-stage-bubble" />
-              </>
-            )}
-          />
+                <PhoneFrame screen={captureRestIris} sticker sizes={sizesFor(58, 25)} className="sticker-phone">
+                  <OnEdge perch={ledges.voiceIris} boxVw={[58, 25]} />
+                  <Callout x={60} y={22.5} point="left" className="sticker-callout">{callouts.next}</Callout>
+                  <Callout x={50} y={72.5} point="down" className="sticker-callout">{callouts.rest}</Callout>
+                </PhoneFrame>
+                <Bubble coach="iris" tail="left" className="sticker-line">{bubbles.voice}</Bubble>
+                <Figure slot={figures.voiceStopwatch} sceneVw={88} />
+              </Scene>
+            </div>
+            <Wave into="violet" shape={1} />
+          </section>
 
-          {/* Beat 3: checks your form on camera. */}
-          <Beat
-            id="form"
-            accent={2}
-            ground="violet"
-            flip
-            stageClass="sticker-stage--form"
-            wave={<Wave into="cream" shape={2} />}
-            stage={(
-              <>
+          {/* The camera, close up. */}
+          <section className="sticker-section sticker-violet sticker-form-beat" aria-labelledby="sticker-form">
+            <div className="sticker-row sticker-row--flip">
+              <Words id="form" accent={2} />
+              <Scene name="form">
                 <span className="sticker-disc" aria-hidden="true" />
-                <Phone capture={captureWorkoutSetReedReverseFly} />
-                <Figure art={figures.formFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
-                <Bubble coach={bubbles.form.coach} text={bubbles.form.text} className="sticker-stage-bubble" />
-              </>
-            )}
-          />
+                <PhoneFrame screen={captureWorkoutSetReedCamera} sticker sizes={sizesFor(63, 38)} className="sticker-phone">
+                  <Callout x={72.5} y={23} point="right" className="sticker-callout">{callouts.camera}</Callout>
+                </PhoneFrame>
+                <Figure slot={figures.formReed} />
+                <Bubble coach="reed" tail="down-right" className="sticker-line">{bubbles.form}</Bubble>
+              </Scene>
+            </div>
+            <Wave into="cream" shape={2} />
+          </section>
 
-          {/* Beat 4: say it, it's logged. */}
-          <Beat
-            id="logging"
-            accent={2}
-            ground="cream"
-            stageClass="sticker-stage--logging"
-            wave={<Wave into="violet" shape={0} flip />}
-            stage={(
-              <>
-                <span className="sticker-disc" aria-hidden="true" />
-                <Phone capture={captureWorkoutSetReedCamera} />
-                <Bubble text={bubbles.logSaid.text} className="sticker-stage-bubble sticker-bubble--said" />
-                <Bubble
-                  coach={bubbles.logEcho.coach}
-                  head={heads.logEcho}
-                  text={bubbles.logEcho.text}
-                  className="sticker-stage-bubble sticker-bubble--echo"
-                />
-              </>
-            )}
-          />
-
-          {/* Beat 5: tracks every lift and record. */}
-          <Beat
-            id="tracking"
-            accent={1}
-            ground="violet"
-            flip
-            stageClass="sticker-stage--tracking"
-            wave={<Wave into="cream" shape={1} flip />}
-            stage={(
-              <>
-                <span className="sticker-disc" aria-hidden="true" />
-                <Phone capture={captureExerciseHistoryIris} />
-                <Figure art={figures.trackingFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
-                <Bubble coach={bubbles.tracking.coach} text={bubbles.tracking.text} className="sticker-stage-bubble" />
-              </>
-            )}
-          />
-
-          {/* Beat 6: adjusts your plan as you go. */}
-          <Beat
-            id="plan"
-            accent={3}
-            ground="cream"
-            stageClass="sticker-stage--plan"
-            wave={<Wave into="violet" shape={2} />}
-            stage={(
-              <>
-                <span className="sticker-disc" aria-hidden="true" />
-                <Phone capture={captureProgramPushReed} />
-                <Figure art={figures.planFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
-                <Bubble coach={bubbles.plan.coach} text={bubbles.plan.text} className="sticker-stage-bubble" />
-              </>
-            )}
-          />
-
-          {/* Beats 7 and 8: texts you in iMessage, even calls you. */}
-          <div className="sticker-beat sticker-contact sticker-ground-violet" role="group" aria-labelledby="sticker-beat-contact">
-            <div className="sticker-contact-inner">
-              <div className="sticker-contact-head">
-                <h2 className="sticker-beat-title" id="sticker-beat-contact">
-                  <Accent text={contact.headline} words={3} />
-                </h2>
-                <p className="sticker-contact-summary">{contact.description}</p>
+          {/* Say it, and there it is: the cards beside the history they add up to. */}
+          <section className="sticker-section sticker-cream sticker-pair" aria-labelledby="sticker-logging">
+            <div className="sticker-pair-row">
+              <div className="sticker-pair-half">
+                <Words id="logging" accent={2} />
+                <Scene name="logging">
+                  <Bubble tail="down-right" className="sticker-line">{bubbles.logged}</Bubble>
+                  <ul className="sticker-sets">
+                    {setCards.map(({ set, load, done }) => (
+                      <li key={set} className={done ? 'sticker-set sticker-set--done' : 'sticker-set'}>
+                        {done && <OnEdge perch={ledges.loggingReed} boxVw={[94, 38]} />}
+                        <span className="sticker-set-load"><span>{set}</span> {load}</span>
+                        <span className="sticker-set-state">{done ? labels.logged : labels.log}{done && <Check aria-hidden="true" />}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Scene>
               </div>
-
-              <div className="sticker-contact-feature">
-                <div className="sticker-channel sticker-channel--imessage">
-                  <div className="sticker-stage sticker-stage--texts" data-sticker-reveal="">
-                    <span className="sticker-disc" aria-hidden="true" />
-                    <Figure art={figures.textsFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
-                    <span className="sticker-tag sticker-tag--plus">{pricing.planName}</span>
-                  </div>
-                  <h3>{imessage.name}</h3>
-                  <p>{imessage.description}</p>
-                </div>
-
-                <div className="sticker-channel sticker-channel--calls">
-                  <div className="sticker-stage sticker-stage--calls" data-sticker-reveal="">
-                    <span className="sticker-disc" aria-hidden="true" />
-                    <Phone capture={captureCallReed} />
-                    <Figure art={figures.callsFigure} sizes={FIGURE_SIZES} className="sticker-stage-figure" />
-                  </div>
-                  <h3>{callChannel.name}</h3>
-                  <p>{callChannel.description}</p>
-                </div>
-              </div>
-
-              <div className="sticker-contact-more">
-                {/* The chat, shown in the app. */}
-                <div className="sticker-channel-card sticker-channel-card--chat">
-                  <Phone capture={captureChatIrisLogged} className="sticker-chat-phone" sizes="(max-width: 899px) 200px, 220px" />
-                  <div className="sticker-channel-card-text">
-                    <h3>{chat.name}</h3>
-                    <p>{chat.description}</p>
-                  </div>
-                </div>
-                <div className="sticker-channel-card">
-                  <h3>{notifications.name}</h3>
-                  <p>{notifications.description}</p>
-                </div>
+              <div className="sticker-pair-half" role="group" aria-labelledby="sticker-tracking">
+                <Words id="tracking" accent={2} />
+                <Scene name="tracking">
+                  <PhoneFrame screen={captureExerciseHistoryIris} sticker sizes={sizesFor(64, 22)} className="sticker-phone">
+                    <Callout x={70} y={26.5} point="up" className="sticker-callout">{callouts.target}</Callout>
+                  </PhoneFrame>
+                  <Figure slot={figures.trackingIris} sceneVw={42} />
+                  <Figure slot={figures.trackingTrophy} sceneVw={42} />
+                  <Burst lines={labels.record} />
+                </Scene>
               </div>
             </div>
-            <Wave into="cream" shape={0} />
-          </div>
-        </section>
+            <Wave into="violet" />
+          </section>
 
-        <section id="coaches" className="sticker-coaches sticker-ground-cream" aria-labelledby="sticker-coaches-title">
-          <div className="sticker-coaches-inner">
-            <div className="sticker-section-head">
+          <section className="sticker-section sticker-violet sticker-plan-beat" aria-labelledby="sticker-plan">
+            <div className="sticker-row">
+              <Words id="plan" accent={2} />
+              <Scene name="plan">
+                <span className="sticker-disc" aria-hidden="true" />
+                <PhoneFrame screen={captureProgramPushReed} sticker sizes={sizesFor(58, 22)} className="sticker-phone">
+                  <Callout x={34} y={16.5} point="up" className="sticker-callout">{callouts.days}</Callout>
+                  <Callout x={72} y={53.5} point="right" className="sticker-callout">{callouts.sets}</Callout>
+                </PhoneFrame>
+                <Figure slot={figures.planReed} />
+                <Bubble coach="reed" tail="down-right" className="sticker-line">{bubbles.plan}</Bubble>
+              </Scene>
+            </div>
+            <Wave into="cream" shape={1} />
+          </section>
+
+          <section className="sticker-section sticker-cream sticker-contact-beat" aria-labelledby="sticker-contact">
+            <div className="sticker-row">
+              <Words id="contact" accent={3} />
+              <Scene name="contact">
+                <span className="sticker-disc" aria-hidden="true" />
+                <PhoneFrame
+                  screen={<MessagesThread coach="iris" lines={thread} stamp={labels.stamp} animate startAt={3} className="sticker-thread" />}
+                  sticker
+                  sizes={sizesFor(60, 21)}
+                  className="sticker-phone sticker-phone--texts"
+                >
+                  <OnEdge perch={ledges.textsIris} boxVw={[57, 22]} />
+                </PhoneFrame>
+                <PhoneFrame screen={captureCallReed} sticker sizes={sizesFor(42, 22)} className="sticker-phone sticker-phone--calls">
+                  <OnEdge perch={ledges.callsReed} boxVw={[42, 22]} />
+                </PhoneFrame>
+                <span className="sticker-tag sticker-tag--plus">{getCoachChannel('imessage').plusTag}</span>
+              </Scene>
+            </div>
+            <Wave into="violet" shape={2} />
+          </section>
+        </div>
+
+        <section id="coaches" className="sticker-section sticker-violet sticker-coaches" aria-labelledby="sticker-coaches-title">
+          <div className="sticker-row">
+            <div className="sticker-words">
               <h2 id="sticker-coaches-title"><Accent text={coachIntro.headline} words={3} /></h2>
               <p>{coachIntro.description}</p>
             </div>
-            <div className="sticker-coach-cards">
-              {coachOrder.map((id) => {
-                const coach = coaches[id];
-                const art = id === 'iris' ? figures.coachIris : figures.coachReed;
-                return (
-                  <div className={`sticker-coach-card sticker-coach-card--${id}`} key={id} data-sticker-reveal="">
-                    <div className="sticker-coach-copy">
-                      <h3>{coach.name}</h3>
-                      <p className="sticker-coach-tagline">{coach.tagline}</p>
-                      <p>{coach.description}</p>
-                    </div>
-                    <Bubble coach={id} text={coach.quote} className="sticker-coach-quote" />
-                    <Figure art={art} sizes="(max-width: 599px) 200px, 340px" className="sticker-coach-figure" />
-                  </div>
-                );
-              })}
-            </div>
+            <Scene name="coaches">
+              <Bubble tail="right" className="sticker-question">{NOT_TODAY.you}</Bubble>
+              {coachOrder.map((id) => (
+                <CoachAnswer key={id} coach={id} reply={NOT_TODAY.replies[id]} slot={id === 'iris' ? figures.coachIris : figures.coachReed} />
+              ))}
+            </Scene>
           </div>
-          <Wave into="violet" shape={1} />
+          <Wave into="cream" />
         </section>
 
-        <section id="pricing" className="sticker-pricing sticker-ground-violet" aria-labelledby="sticker-pricing-title">
-          <div className="sticker-pricing-inner">
-            <div className="sticker-free">
-              <h2 id="sticker-pricing-title"><Accent text={freeWeek.headline} words={2} /></h2>
-              <p className="sticker-free-terms">{freeWeek.terms}</p>
-              <p className="sticker-free-after">{freeWeek.how}</p>
+        <section id="pricing" className="sticker-section sticker-cream sticker-pricing" aria-labelledby="sticker-pricing-title">
+          <div className="sticker-row">
+            <div className="sticker-words">
+              <h2 id="sticker-pricing-title"><Accent text={freeWeek.headline} words={3} /></h2>
+              <p>{freeWeek.how}</p>
             </div>
-
             <div className="sticker-plus">
+              <Burst lines={labels.free} />
               <h3>{pricing.planName}</h3>
               <div className="sticker-plans">
                 {pricing.planOrder.map((period) => {
                   const plan = pricing.plans[period];
                   return (
-                    <div className={`sticker-plan sticker-plan--${period}`} key={period}>
-                      <p className="sticker-plan-rate">{pricing.rateName}</p>
-                      <h4>{plan.name}</h4>
-                      <p className="sticker-plan-price">
-                        <span className="sticker-plan-figure">{plan.price}</span>
-                        <span className="sticker-plan-unit">{plan.priceSentence.slice(plan.price.length)}</span>
+                    <div className="sticker-plan" key={period}>
+                      <p className="sticker-price">
+                        <strong>{plan.price}</strong> <span>{plan.priceSentence.slice(plan.price.length + 1)}</span>
                       </p>
-                      <p className="sticker-plan-billing">{plan.billing}</p>
-                      {plan.approxMonthly && <p className="sticker-plan-approx">{plan.approxMonthly}</p>}
-                      <p className="sticker-plan-standard">{plan.standardRateSentence}</p>
+                      <p className="sticker-standard">{plan.standardRateSentence}</p>
                     </div>
                   );
                 })}
               </div>
-              <ul className="sticker-plus-includes">
-                {pricing.includes.map((item) => (
-                  <li key={item}><Check aria-hidden="true" /><span>{item}</span></li>
-                ))}
+              <ul className="sticker-includes">
+                {pricing.includes.map((item) => <li key={item}><Check aria-hidden="true" /><span>{item}</span></li>)}
               </ul>
               <p className="sticker-fine">{pricing.smallPrint}</p>
+            </div>
+          </div>
+          <Wave into="violet" shape={1} />
+        </section>
+
+        <section id="faq" className="sticker-section sticker-violet sticker-faq" aria-labelledby="sticker-faq-title">
+          <div className="sticker-row">
+            <div className="sticker-words">
+              <h2 id="sticker-faq-title"><Accent text={faqIntro.headline} words={1} /></h2>
+              <p>{beforeEmail}<a href={`mailto:${faqContact.email}`}>{faqContact.email}</a>{afterEmail}</p>
+              <Scene name="faq"><Figure slot={figures.faqDuo} sceneVw={36} /></Scene>
+            </div>
+            <div className="sticker-questions">
+              {faqItems.map((item) => (
+                <details key={item.id}>
+                  <summary><span>{item.question}</span><Plus aria-hidden="true" /></summary>
+                  <div className="sticker-reply">
+                    <p>{item.answer}</p>
+                    {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
+                  </div>
+                </details>
+              ))}
             </div>
           </div>
           <Wave into="cream" shape={2} />
         </section>
 
-        <section id="faq" className="sticker-faq sticker-ground-cream" aria-labelledby="sticker-faq-title">
-          <div className="sticker-faq-inner">
-            <div className="sticker-section-head sticker-faq-head">
-              <h2 id="sticker-faq-title"><Accent text={faqIntro.headline} words={1} /></h2>
-              <p className="sticker-faq-contact">
-                {faqContact.prompt.split(faqContact.email)[0]}
-                <a href={`mailto:${faqContact.email}`}>{faqContact.email}</a>
-                {faqContact.prompt.split(faqContact.email)[1]}
-              </p>
-            </div>
-            <div className="sticker-faq-groups">
-              <div className="sticker-faq-group">
-                {faqItems.map((item) => (
-                  <details className="sticker-faq-item" key={item.id}>
-                    <summary>
-                      <span>{item.question}</span>
-                      <Plus aria-hidden="true" />
-                    </summary>
-                    <div className="sticker-faq-answer">
-                      <p>{item.answer}</p>
-                      {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </div>
-          <Wave into="violet" shape={0} flip />
-        </section>
-
-        <section className="sticker-closing sticker-ground-violet" aria-labelledby="sticker-closing-title" data-sticker-reveal="">
-          <div className="sticker-closing-inner">
-            <Figure art={figures.closingReed} sizes={FIGURE_SIZES} className="sticker-closing-figure sticker-closing-figure--reed" />
-            <div className="sticker-closing-copy">
+        <section className="sticker-section sticker-cream sticker-closing" aria-labelledby="sticker-closing-title">
+          <div className="sticker-row">
+            <div className="sticker-words">
               <h2 id="sticker-closing-title"><Accent text={positioning.closingLine} words={2} /></h2>
-              <p className="sticker-closing-lede">{positioning.closingSupport}</p>
-              <div className="sticker-closing-ask">
-                <div className="sticker-closing-cta" ref={closingAsk}>
-                  <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
-                </div>
-                <p className="sticker-hero-free">
-                  <strong>{freeWeek.headline}</strong> {freeWeek.terms}
-                </p>
-              </div>
+              <p>{positioning.closingSupport}</p>
+              <div className="sticker-ask" ref={closingAsk}><AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink></div>
             </div>
-            <Figure art={figures.closingIris} sizes={FIGURE_SIZES} className="sticker-closing-figure sticker-closing-figure--iris" />
+            <Scene name="closing">
+              <Figure slot={figures.closingReed} sceneVw={88} />
+              <Figure slot={figures.closingIris} sceneVw={88} />
+            </Scene>
           </div>
+          <Wave into="violet" />
         </section>
       </main>
 
-      <footer className="sticker-footer">
-        <div className="sticker-footer-inner">
-          <div className="sticker-footer-brand">
-            <p className="sticker-wordmark sticker-wordmark--footer"><span className="sticker-mark" role="img" aria-label={brand.name} /></p>
-            <p>{positioning.statement}</p>
-            <p><a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a></p>
-          </div>
-          <nav className="sticker-footer-nav" aria-label={labels.footerNav}>
-            {footerNav.map((group) => (
-              <div className="sticker-footer-group" key={group.title}>
-                <p className="sticker-footer-title">{group.title}</p>
-                <ul>
-                  {group.links.map((link) => {
-                    const external = /^https?:/.test(link.href);
-                    return (
-                      <li key={`${group.title}-${link.label}`}>
-                        <a href={link.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{link.label}</a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </nav>
-          <div className="sticker-footer-legal">
-            <ul>
-              {legalNav.map(({ label, href }) => <li key={href}><Link to={href}>{label}</Link></li>)}
-            </ul>
-            <p>© {year} {brand.name}. {labels.rights}</p>
-          </div>
-        </div>
+      <footer className="sticker-footer sticker-violet">
+        <span className="sticker-mark" role="img" aria-label={brand.name} />
+        <nav aria-label={labels.follow}>
+          <ul>
+            <li className="sticker-follow" aria-hidden="true">{labels.follow}</li>
+            {FOLLOW.map(({ label, href }) => <li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+          </ul>
+        </nav>
+        <ul>
+          {legalNav.map(({ label, href }) => <li key={href}><Link to={href}>{label}</Link></li>)}
+        </ul>
+        <p>© {new Date().getFullYear()} {brand.name}</p>
       </footer>
     </div>
   );
