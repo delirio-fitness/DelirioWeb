@@ -34,10 +34,6 @@ import img_reed_pointing_1000 from './coaches/reed-pointing-1000.webp';
 import img_reed_pointing_2000 from './coaches/reed-pointing-2000.webp';
 import img_reed_pointing_sticker_1000 from './coaches/reed-pointing-sticker-1000.webp';
 import img_reed_pointing_sticker_2000 from './coaches/reed-pointing-sticker-2000.webp';
-import img_reed_fist_bump_1000 from './coaches/reed-fist-bump-1000.webp';
-import img_reed_fist_bump_2000 from './coaches/reed-fist-bump-2000.webp';
-import img_reed_fist_bump_sticker_1000 from './coaches/reed-fist-bump-sticker-1000.webp';
-import img_reed_fist_bump_sticker_2000 from './coaches/reed-fist-bump-sticker-2000.webp';
 import img_reed_clipboard_1000 from './coaches/reed-clipboard-1000.webp';
 import img_reed_clipboard_2000 from './coaches/reed-clipboard-2000.webp';
 import img_reed_clipboard_sticker_1000 from './coaches/reed-clipboard-sticker-1000.webp';
@@ -82,10 +78,6 @@ import img_iris_checking_phone_1000 from './coaches/iris-checking-phone-1000.web
 import img_iris_checking_phone_2000 from './coaches/iris-checking-phone-2000.webp';
 import img_iris_checking_phone_sticker_1000 from './coaches/iris-checking-phone-sticker-1000.webp';
 import img_iris_checking_phone_sticker_2000 from './coaches/iris-checking-phone-sticker-2000.webp';
-import img_iris_celebrating_1000 from './coaches/iris-celebrating-1000.webp';
-import img_iris_celebrating_2000 from './coaches/iris-celebrating-2000.webp';
-import img_iris_celebrating_sticker_1000 from './coaches/iris-celebrating-sticker-1000.webp';
-import img_iris_celebrating_sticker_2000 from './coaches/iris-celebrating-sticker-2000.webp';
 import img_iris_waist_up_1000 from './coaches/iris-waist-up-1000.webp';
 import img_iris_waist_up_2000 from './coaches/iris-waist-up-2000.webp';
 import img_iris_waist_up_sticker_1000 from './coaches/iris-waist-up-sticker-1000.webp';
@@ -428,16 +420,6 @@ export const reedPointing: CoachArt = {
   sticker: { sm: { src: img_reed_pointing_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_pointing_sticker_2000, width: 972, height: 2000 } },
 };
 
-export const reedFistBump: CoachArt = {
-  coach: 'reed',
-  framing: 'full-body',
-  catalogId: 'coach-reed_full-body-pose-6_v2',
-  alt: "Reed holding out a fist for a fist bump, with a small closed smile, in his gym kit.",
-  sm: { src: img_reed_fist_bump_1000, width: 486, height: 1000 },
-  lg: { src: img_reed_fist_bump_2000, width: 972, height: 2000 },
-  sticker: { sm: { src: img_reed_fist_bump_sticker_1000, width: 486, height: 1000 }, lg: { src: img_reed_fist_bump_sticker_2000, width: 972, height: 2000 } },
-};
-
 export const reedClipboard: CoachArt = {
   coach: 'reed',
   framing: 'full-body',
@@ -548,16 +530,6 @@ export const irisCheckingPhone: CoachArt = {
   sticker: { sm: { src: img_iris_checking_phone_sticker_1000, width: 486, height: 1000 }, lg: { src: img_iris_checking_phone_sticker_2000, width: 972, height: 2000 } },
 };
 
-export const irisCelebrating: CoachArt = {
-  coach: 'iris',
-  framing: 'full-body',
-  catalogId: 'coach-iris_full-body-pose-6_v1',
-  alt: "Iris cheering with both fists raised and a big smile, in her gym kit.",
-  sm: { src: img_iris_celebrating_1000, width: 486, height: 1000 },
-  lg: { src: img_iris_celebrating_2000, width: 972, height: 2000 },
-  sticker: { sm: { src: img_iris_celebrating_sticker_1000, width: 486, height: 1000 }, lg: { src: img_iris_celebrating_sticker_2000, width: 972, height: 2000 } },
-};
-
 export const irisWaistUp: CoachArt = {
   coach: 'iris',
   framing: 'waist-up',
@@ -570,7 +542,7 @@ export const irisWaistUp: CoachArt = {
 
 
 /** Every full-body and waist-up figure, in kit order (Reed first). */
-export const coachFigures: readonly CoachArt[] = [reedStanding, reedArmsFoldedAnkleCrossed, reedArmsFoldedKneeForward, reedArmsFoldedLegsCrossed, reedArmsFolded, reedThreeQuarter, reedStreetBomber, reedOnPhone, reedPointing, reedFistBump, reedClipboard, reedWaistUp, irisStanding, irisThumbsUp, irisHandOnHipAnklesCrossed, irisFlex, irisHandOnHip, irisThreeQuarter, irisStreetCropHoodie, irisCallingOut, irisCheckingPhone, irisCelebrating, irisWaistUp];
+export const coachFigures: readonly CoachArt[] = [reedStanding, reedArmsFoldedAnkleCrossed, reedArmsFoldedKneeForward, reedArmsFoldedLegsCrossed, reedArmsFolded, reedThreeQuarter, reedStreetBomber, reedOnPhone, reedPointing, reedClipboard, reedWaistUp, irisStanding, irisThumbsUp, irisHandOnHipAnklesCrossed, irisFlex, irisHandOnHip, irisThreeQuarter, irisStreetCropHoodie, irisCallingOut, irisCheckingPhone, irisWaistUp];
 
 
 // ---------------------------------------------------------------- coaches: on an edge

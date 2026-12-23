@@ -76,8 +76,6 @@ COACHES = [
      "Reed smiling broadly with a phone held to his ear, in his gym kit."),
     ("reedPointing", "reed", "coach-reed_full-body-pose-5_v1", "full-body",
      "Reed with a slight smile, pointing at something just beside him, in his gym kit."),
-    ("reedFistBump", "reed", "coach-reed_full-body-pose-6_v2", "full-body",
-     "Reed holding out a fist for a fist bump, with a small closed smile, in his gym kit."),
     ("reedClipboard", "reed", "coach-reed_full-body-pose-7_v1", "full-body",
      "Reed holding up a violet clipboard with a checklist and pointing at it with a pencil, in his gym kit."),
     ("reedWaistUp", "reed", "coach-reed_waist-up-default_v3", "waist-up",
@@ -101,8 +99,6 @@ COACHES = [
      "Iris calling out with one hand raised beside her open, smiling mouth and the other on her hip, in her gym kit."),
     ("irisCheckingPhone", "iris", "coach-iris_full-body-pose-5_v1", "full-body",
      "Iris looking down with a small smile at a phone held in both hands at her waist, in her gym kit."),
-    ("irisCelebrating", "iris", "coach-iris_full-body-pose-6_v1", "full-body",
-     "Iris cheering with both fists raised and a big smile, in her gym kit."),
     ("irisWaistUp", "iris", "coach-iris_waist-up-default_v3", "waist-up",
      "Iris from the thighs up, facing the camera with a faint smile, in a black sports bra."),
 ]

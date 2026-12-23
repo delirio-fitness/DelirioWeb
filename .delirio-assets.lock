@@ -207,29 +207,6 @@
         }
       ]
     },
-    "coach-iris_full-body-pose-6_v1": {
-      "version": 1,
-      "checksum": "sha256:66203c6860ad40726bdd1fa86fff5723c737c89ce3ad53b6a07107455553ec48",
-      "fetched": "2026-12-02",
-      "copies": [
-        {
-          "path": "src/assets/kit/coaches/iris-celebrating-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
-        },
-        {
-          "path": "src/assets/kit/coaches/iris-celebrating-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
-        },
-        {
-          "path": "src/assets/kit/coaches/iris-celebrating-sticker-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
-        },
-        {
-          "path": "src/assets/kit/coaches/iris-celebrating-sticker-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
-        }
-      ]
-    },
     "coach-iris_full-body-raw_v3": {
       "version": 3,
       "checksum": "sha256:f27e812f280b57fa62cba575f11eefcf7b9431ef2e227ad28ac976c429763d6f",
@@ -566,29 +543,6 @@
         },
         {
           "path": "src/assets/kit/coaches/reed-pointing-sticker-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
-        }
-      ]
-    },
-    "coach-reed_full-body-pose-6_v2": {
-      "version": 2,
-      "checksum": "sha256:64c5d8855179007288244aa1ad01a1e5ebfed7fafe94b82406ae6b001c8f64f3",
-      "fetched": "2026-12-23",
-      "copies": [
-        {
-          "path": "src/assets/kit/coaches/reed-fist-bump-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000"
-        },
-        {
-          "path": "src/assets/kit/coaches/reed-fist-bump-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000"
-        },
-        {
-          "path": "src/assets/kit/coaches/reed-fist-bump-sticker-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 1000 --sticker"
-        },
-        {
-          "path": "src/assets/kit/coaches/reed-fist-bump-sticker-2000.webp",
           "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880 --height 2000 --sticker"
         }
       ]

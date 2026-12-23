@@ -24,7 +24,7 @@ instead. If something you need is missing, say so; do not draw or generate it.
 
 | Family | Exports | Files | Sizes |
 |---|---|---|---|
-| Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedOnPhone`, `reedPointing`, `reedFistBump`, `reedClipboard`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisCallingOut`, `irisCheckingPhone`, `irisCelebrating`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–51 KB small, 78–139 KB large |
+| Coach figures | `reedStanding`, `reedArmsFoldedAnkleCrossed`, `reedArmsFoldedKneeForward`, `reedArmsFoldedLegsCrossed`, `reedArmsFolded`, `reedThreeQuarter`, `reedStreetBomber`, `reedOnPhone`, `reedPointing`, `reedClipboard`, `reedWaistUp`, `irisStanding`, `irisThumbsUp`, `irisHandOnHipAnklesCrossed`, `irisFlex`, `irisHandOnHip`, `irisThreeQuarter`, `irisStreetCropHoodie`, `irisCallingOut`, `irisCheckingPhone`, `irisWaistUp`; all in `coachFigures` | `coaches/` | full body 486x1000 and 972x2000; waist-up 641x1000 and 1283x2000; each plain and `.sticker` — 33–51 KB small, 78–139 KB large |
 | Figures on an edge | `reedLedgeWatching`, `reedLedgeWriting`, `irisLedgeCallout`, `irisLedgePhone`; all in `ledgeFigures` | `coaches/` | seated 389x750 and 778x1500; leaning 700 or 783 wide and twice that; each plain and `.sticker` |
 | Both coaches | `duoHighFive` | `coaches/` | 900x1000 and 1800x2000, plain and `.sticker` |
 | Props | `propKettlebell`, `propDumbbell`, `propTrophy`, `propStopwatch`, `propWaterBottle`, `propTowel`; all in `props` | `props/` | about 300 and 600 px tall, plain and `.sticker` |
@@ -40,11 +40,11 @@ should ship more than a handful of it.
 ## Coach art
 
 All from the catalog's current set: the v3 full-body renders (2026-09-07), the gesture poses
-added in December 2026 (`reedOnPhone`, `reedPointing`, `reedFistBump`, `reedClipboard`, `irisCallingOut`,
-`irisCheckingPhone`, `irisCelebrating`), the edge figures, duo and props of the same month, and the v2 heads (re-derived onto the v3 body face). Sizes: the small file is for phones, the large for a desktop hero
+added in December 2026 (`reedOnPhone`, `reedPointing`, `reedClipboard`, `irisCallingOut`,
+`irisCheckingPhone`), the edge figures, duo and props of the same month, and the v2 heads (re-derived onto the v3 body face). Sizes: the small file is for phones, the large for a desktop hero
 up to about 900 CSS px tall at 2x.
 
-- **One box for every full-body file.** All twenty-one full-body figures, both coaches, sit on the same
+- **One box for every full-body file.** All nineteen full-body figures, both coaches, sit on the same
   1400x2880-master-pixel box, so at the same CSS height every pose is at the same scale and stands on
   the same baseline; Reed and Iris side by side at equal heights are correctly proportioned. The box
   includes room for the sticker outline and shadow, so a figure fills about 92% of its file's height.
@@ -109,11 +109,11 @@ parts lose their edge there.
     sixth of the figure's width past his sleeve. Put what he points at close beside him on that side.
   - `reedOnPhone` holds the phone to the ear on the viewer's left, and the raised elbow makes it wider
     on that side than the default.
-  - `reedFistBump` holds the fist on the viewer's left; the clipboard in `reedClipboard` is on the right.
-  - `irisCelebrating` is the widest pose (both fists up); `irisCheckingPhone` the narrowest, and she
+  - The clipboard in `reedClipboard` is on the viewer's right.
+  - `irisCheckingPhone` is the narrowest pose, and she
     looks at the phone, not the viewer, so it is wrong where she should address the visitor.
-  - The three Iris poses are slightly fuller through the hips and upper thighs than `irisStanding`
-    (5–9%, the same build as `irisHandOnHip`), with heavier eyeliner. Fine on their own; noticeable
+  - `irisCallingOut` and `irisCheckingPhone` are slightly fuller through the hips and upper thighs than `irisStanding`
+    (6–9%, about the same build as `irisHandOnHip`), with heavier eyeliner. Fine on their own; noticeable
     beside `irisStanding` at the same height.
 - **Heads next to bodies**: consistent faces, but a head file carries roughly three times the facial
   resolution of a body, so a big head beside a small body looks sharper than it.
@@ -191,7 +191,7 @@ CRF 26) and VP9 (CRF 36), 30 fps; the poster is the first frame.
   contact sheet; its tables are the source of truth for names, alt text and choices. It needs the
   catalog masters fetched to a scratch directory (no `--lock`) and the DelirioApp checkout. Only the
   coach art needs the masters: `--only bezel,captures,loop,voices,manifest,sheet` runs without them. `--only coaches
-  --names reedFistBump,propTowel` rebuilds just those files.
+  --names reedClipboard,propTowel` rebuilds just those files.
 - `scripts/assets/coach_art.py` makes one coach file. To make a sticker at another size, run it with
   the box from the lockfile: `uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880
   --height 1400 --sticker`, then `delirio-assets pin <id> --file OUT --derived-by "<that command with
