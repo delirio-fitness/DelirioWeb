@@ -293,23 +293,23 @@
     "coach-iris_waist-up-default_v3": {
       "version": 3,
       "checksum": "sha256:68d0b774054c97b34b11dcfd7e6204f0cbfd1823413bbd8cc445615460903c4c",
-      "fetched": "2026-12-02",
+      "fetched": "2026-12-23",
       "copies": [
         {
           "path": "src/assets/kit/coaches/iris-waist-up-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 1000"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 1000"
         },
         {
           "path": "src/assets/kit/coaches/iris-waist-up-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 2000"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 2000"
         },
         {
           "path": "src/assets/kit/coaches/iris-waist-up-sticker-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 1000 --sticker --bleed-bottom --close 0.03"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 1000 --sticker --bleed-bottom --close 0.03"
         },
         {
           "path": "src/assets/kit/coaches/iris-waist-up-sticker-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 2000 --sticker --bleed-bottom --close 0.03"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 2000 --sticker --bleed-bottom --close 0.03"
         }
       ]
     },
@@ -656,23 +656,23 @@
     "coach-reed_waist-up-default_v3": {
       "version": 3,
       "checksum": "sha256:f07d031597e1b701277d42b8791ea13b43631d645c6e660e92afa5b7e1aa78a3",
-      "fetched": "2026-12-02",
+      "fetched": "2026-12-23",
       "copies": [
         {
           "path": "src/assets/kit/coaches/reed-waist-up-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 1000"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 1000"
         },
         {
           "path": "src/assets/kit/coaches/reed-waist-up-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 2000"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 2000"
         },
         {
           "path": "src/assets/kit/coaches/reed-waist-up-sticker-1000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 1000 --sticker --bleed-bottom --close 0.03"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 1000 --sticker --bleed-bottom --close 0.03"
         },
         {
           "path": "src/assets/kit/coaches/reed-waist-up-sticker-2000.webp",
-          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box -82,91,1748,2725 --height 2000 --sticker --bleed-bottom --close 0.03"
+          "derived_by": "uv run scripts/assets/coach_art.py MASTER OUT --box=-82,91,1748,2725 --height 2000 --sticker --bleed-bottom --close 0.03"
         }
       ]
     },

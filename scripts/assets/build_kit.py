@@ -266,7 +266,7 @@ def sticker_line(height: int, times: int) -> list[str]:
 
 
 def art_jobs(path: str, cid: str, box: str, heights: tuple[int, int], line: list[str]):
-    # `--box=` because these boxes start with a minus sign, which argparse reads as a flag.
+    # `--box=` in every job: a box that starts with a minus sign reads as a flag to argparse before Python 3.14.
     return [(cid, f"src/assets/kit/{path}{'-sticker' if sticker else ''}-{h}.webp",
              [f"--box={box}", "--height", str(h)] + (["--sticker"] + line if sticker else []))
             for h in heights for sticker in (False, True)]
@@ -281,7 +281,7 @@ def coach_jobs(masters: Path):
         for h in BODY_HEIGHTS:
             for sticker in (False, True):
                 out = f"src/assets/kit/coaches/{stem}{'-sticker' if sticker else ''}-{h}.webp"
-                args = ["--box", box, "--height", str(h)] + (["--sticker"] + extra if sticker else [])
+                args = [f"--box={box}", "--height", str(h)] + (["--sticker"] + extra if sticker else [])
                 jobs.append((cid, out, args))
     for name, _, cid, framing, box, heights, _, _, _ in LEDGES:
         lean = framing == "ledge-lean"
@@ -294,7 +294,7 @@ def coach_jobs(masters: Path):
     for name, coach, cid, _, _ in HEADS:
         stem = kebab(name)
         for h in HEAD_HEIGHTS:
-            jobs.append((cid, f"src/assets/kit/heads/{stem}-{h}.webp", ["--box", HEAD_BOX, "--height", str(h)]))
+            jobs.append((cid, f"src/assets/kit/heads/{stem}-{h}.webp", [f"--box={HEAD_BOX}", "--height", str(h)]))
     return jobs
 
 

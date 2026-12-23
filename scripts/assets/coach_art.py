@@ -4,7 +4,7 @@
 # ///
 """Derive a web-sized WebP of a catalog coach master, plain or as a die-cut sticker.
 
-    uv run scripts/assets/coach_art.py MASTER.png OUT.webp --box X,Y,W,H --height H [--sticker] [--bleed-bottom]
+    uv run scripts/assets/coach_art.py MASTER.png OUT.webp --box=X,Y,W,H --height H [--sticker] [--bleed-bottom]
 
 The exact invocation (with MASTER and OUT as placeholders) is what goes in
 `delirio-assets pin ... --derived-by`, so a file can be re-derived when the master

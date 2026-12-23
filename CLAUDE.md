@@ -95,10 +95,11 @@ the tab, and publishes it as `window.delirioLandingVariant`; `LandingFrame` puts
 `content_category: landing_<id>`. A design whose chunk fails to load renders the default rather than a
 blank page. Every fallback goes through `DEFAULT_LANDING_VARIANT`, never a literal.
 
-**Every retired id gets the default**, in a link or remembered by a tab: `a`, `b`, `c`, `classic`,
-`screen`, `thread`, `duo`, `sheet`, and anything else not listed. `experiment.test.ts` and
-`Landing.test.tsx` hold that list. **`docs/retired-designs.md`** says what the last four were, what is
-worth reusing from each, and how to view one or bring it back; read it before starting a new design.
+**Every retired id gets the default**, in a link (whatever design the tab remembers) or remembered by a
+tab: `a`, `b`, `c`, `classic`, `screen`, `thread`, `duo`, `sheet`, and anything else not listed.
+`experiment.test.ts` and `Landing.test.tsx` hold that list. **`docs/retired-designs.md`** says what the
+last four were, what is worth reusing from each, and how to view one or bring it back; read it before
+starting a new design.
 
 `experiment.ts` records that no ad had pointed here and no `landing_*` figure existed in Events
 Manager when the ids were last reassigned. Once a design has carried real traffic, give a new design a

@@ -11,7 +11,7 @@ Before making a product-facing decision, read [`delirio-product-beliefs.md`](./d
 
 ## Delirio visual constitution
 
-> **Updated 2026-12-01.** The landing page was redesigned as three complete designs under `src/variants/`, each with its own palette, type, and device framing: `sticker` (the default: violet, cream and yellow, Poppins display type, matching the App Store page), `screen` (dark, Archivo Black and Inter, led by app screens), and `thread` (cream and violet, Figtree, the product told as a week of messages). The shared brand colour is the app icon's violet, `#6A3CCD`. The rules every design follows are in `src/variants/README.md` and are enforced by `src/variants/rules.test.ts` and the landing contract (`src/landing/contract.tsx`); `CLAUDE.md` is the authority on the site. Bullets below that set a site-wide theme (dark-first, Exo 2, soft green, one device frame, the Apple badge, voice sessions) were written for the July 2026 page and are marked; where one conflicts with the design you are working on, the design and its README win.
+> **Updated 2026-12-23.** The landing page is one design under `src/variants/`: `sticker` (violet, cream and yellow, Poppins display type, matching the App Store page). Four others were tried and retired; `docs/retired-designs.md` says what is worth reusing from them. The shared brand colour is the app icon's violet, `#6A3CCD`. The rules every design follows are in `src/variants/README.md` and are enforced by `src/variants/rules.test.ts` and the landing contract (`src/landing/contract.tsx`); `CLAUDE.md` is the authority on the site. Bullets below that set a site-wide theme (dark-first, Exo 2, soft green, one device frame, the Apple badge, voice sessions) were written for the July 2026 page and are marked; where one conflicts with the design you are working on, the design and its README win.
 
 - Design for a GLP-1-first product. The lead visual persona is a time-constrained professional woman using or transitioning through GLP-1 medication, while representation must include other genders, ages, bodies, and GLP-1 phases. Prioritize strength, capability, continuity, and sustainable training over weight-loss spectacle, clinical aesthetics, or generic gym intensity.
 - *(July 2026; superseded by the redesign, see above.)* Design dark-first. Use near-black neutral surfaces instead of absolute black everywhere, with brighter elevated surfaces to communicate depth. This still describes the `screen` design.
@@ -27,7 +27,7 @@ Before making a product-facing decision, read [`delirio-product-beliefs.md`](./d
 
 ## Current visual anchors
 
-As of 2026-12-01; `CLAUDE.md` and `src/variants/README.md` are the authority.
+As of 2026-12-23; `CLAUDE.md` and `src/variants/README.md` are the authority.
 
 - Each design lives entirely in `src/variants/<id>/`: its page, its stylesheet scoped under `.<id>-page` with an `<id>-` prefix on every class, keyframes and font family, its fonts, and its tests. A design changes nothing outside its directory and makes no third-party request.
 - Each design draws its own header, hero, closing section, FAQ and footer. Its header download link stays hidden while the hero's or the closing section's is on screen, so exactly one download link shows at any scroll position.

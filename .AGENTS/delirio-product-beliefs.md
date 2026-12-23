@@ -7,7 +7,7 @@ This is the compact operational constitution. The complete research, content mod
 
 This document distills the durable decisions from the July 2026 DelirioWeb implementation, the audience-language brief, the audience map, competitor research, and the product-design conversation. It is the shared source of truth for `ui-guru` and `ux-guru`. Experiments may change. The principles below should only change when new product evidence or an explicit product decision supersedes them.
 
-> **Updated 2026-12-01.** Explicit product decisions since July have superseded parts of this document, and those parts are marked where they occur. In short: the website no longer runs a coach picker, a voice or text demo, or the "Shape What’s Next" questionnaire, and asks visitors nothing; the landing page was redesigned as three complete designs under `src/variants/` (default `sticker`), so the July visual rules are no longer current; product facts and copy now live in `src/content/` and are bounded by `docs/claims-ledger.md`. `CLAUDE.md` at the repository root is the authority on how the site works today.
+> **Updated 2026-12-01.** Explicit product decisions since July have superseded parts of this document, and those parts are marked where they occur. In short: the website no longer runs a coach picker, a voice or text demo, or the "Shape What’s Next" questionnaire, and asks visitors nothing; the landing page was redesigned (one design today, `sticker`, under `src/variants/`), so the July visual rules are no longer current; product facts and copy now live in `src/content/` and are bounded by `docs/claims-ledger.md`. `CLAUDE.md` at the repository root is the authority on how the site works today.
 
 ## Product model
 
@@ -162,7 +162,7 @@ The July 2026 version of this section described the header badge, Hero V3, and t
 
 ## Visual beliefs
 
-*Updated 2026-12-01.* The July 2026 visual rules (a dark-first brand, Exo 2 type, a soft-green accent, one shared matte iPhone frame, the Apple badge at fixed header and footer sizes, dormant hero scoreboards) described the page the redesign replaced and are no longer current. Today each of the three landing designs has its own palette, type and device framing, kept in its own directory under `src/variants/`; the shared brand colour is the app icon's violet, `#6A3CCD`; the site shows no Apple badge; and components are kept only when something uses them. The principles that still hold:
+*Updated 2026-12-01.* The July 2026 visual rules (a dark-first brand, Exo 2 type, a soft-green accent, one shared matte iPhone frame, the Apple badge at fixed header and footer sizes, dormant hero scoreboards) described the page the redesign replaced and are no longer current. Today the landing design, `sticker`, has its own palette, type and device framing, kept in its own directory under `src/variants/`; the shared brand colour is the app icon's violet, `#6A3CCD`; the site shows no Apple badge; and components are kept only when something uses them. The principles that still hold:
 
 - Reed and Iris each have a coach colour (Reed blue, Iris purple in the current designs). Status, success, failure, safety, and selection must never depend on those colours alone.
 - Hero media and product screenshots must support the message rather than become generic athletic decoration.

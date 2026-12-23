@@ -193,7 +193,7 @@ CRF 26) and VP9 (CRF 36), 30 fps; the poster is the first frame.
   coach art needs the masters: `--only bezel,captures,loop,voices,manifest,sheet` runs without them. `--only coaches
   --names reedClipboard,propTowel` rebuilds just those files.
 - `scripts/assets/coach_art.py` makes one coach file. To make a sticker at another size, run it with
-  the box from the lockfile: `uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880
+  the box from the lockfile: `uv run scripts/assets/coach_art.py MASTER OUT --box=92,12,1400,2880
   --height 1400 --sticker`, then `delirio-assets pin <id> --file OUT --derived-by "<that command with
   MASTER OUT>"`.
 - Every coach file is pinned in `.delirio-assets.lock`, so

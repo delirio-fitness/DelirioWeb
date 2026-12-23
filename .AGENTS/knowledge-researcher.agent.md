@@ -226,7 +226,7 @@ Research must preserve these product pillars unless the user explicitly changes 
 - Existing FAQ subject matter and candid product boundaries.
 - Honest production pricing and App Store promotion.
 - No form, input, or question on the site, for the privacy reasons in `CLAUDE.md`.
-- Spacious, simple presentation. (The July 2026 pillars also required an in-browser coach selection, live Voice Sessions, and a dark-first look; the owner removed the first two from the site, and the December 2026 redesign has three designs with their own looks, the default a light violet-and-cream one.)
+- Spacious, simple presentation. (The July 2026 pillars also required an in-browser coach selection, live Voice Sessions, and a dark-first look; the owner removed the first two from the site, and the December 2026 redesign is a light violet, cream and yellow one.)
 
 Use [Hims](https://www.hims.com/) only as one structural inspiration for simplicity and spacing. Never assume its choices are effective merely because the company uses them; look for independent evidence and Delirio-specific fit.
 

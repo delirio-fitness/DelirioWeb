@@ -80,15 +80,16 @@ function persistVariant(variant: LandingVariant): void {
 /**
  * Resolves the cell for this visit. An explicit `?v=` wins and is remembered for
  * the tab, so a visitor who reads the privacy policy and comes back to `/` stays
- * in the cell the ad sent them to instead of falling back to the default.
+ * in the cell the ad sent them to instead of falling back to the default. One
+ * that names no design (retired, misspelt, empty) means the default, whatever
+ * the tab remembers, and that is remembered in the same way.
  */
 export function resolveLandingVariant(search?: string): LandingVariant {
   const requested = new URLSearchParams(search ?? (typeof window === 'undefined' ? '' : window.location.search)).get(LANDING_VARIANT_QUERY_PARAM);
-  if (isLandingVariant(requested)) {
-    persistVariant(requested);
-    return requested;
-  }
-  return readStoredVariant() ?? DEFAULT_LANDING_VARIANT;
+  if (requested === null) return readStoredVariant() ?? DEFAULT_LANDING_VARIANT;
+  const variant = isLandingVariant(requested) ? requested : DEFAULT_LANDING_VARIANT;
+  persistVariant(variant);
+  return variant;
 }
 
 export function publishLandingVariant(variant: LandingVariant): void {
@@ -129,7 +130,7 @@ export function landingPendingHeadMarkup(documentVariant: LandingVariant = DEFAU
     attr: LANDING_PENDING_ATTRIBUTE,
     timeout: PENDING_TIMEOUT_MS,
   });
-  const script = `(function(c){try{var v=new URLSearchParams(location.search).get(c.param);if(c.ids.indexOf(v)<0){v=null;try{v=sessionStorage.getItem(c.key)}catch(e){}if(c.ids.indexOf(v)<0)v=c.fallback}if(v===c.doc)return;var r=document.documentElement;r.setAttribute(c.attr,'');setTimeout(function(){r.removeAttribute(c.attr)},c.timeout)}catch(e){}})(${config});`;
+  const script = `(function(c){try{var v=new URLSearchParams(location.search).get(c.param);if(v===null)try{v=sessionStorage.getItem(c.key)}catch(e){}if(c.ids.indexOf(v)<0)v=c.fallback;if(v===c.doc)return;var r=document.documentElement;r.setAttribute(c.attr,'');setTimeout(function(){r.removeAttribute(c.attr)},c.timeout)}catch(e){}})(${config});`;
   return `<style>html[${LANDING_PENDING_ATTRIBUTE}] #root{visibility:hidden}</style>\n<script>${script}</script>`;
 }
 

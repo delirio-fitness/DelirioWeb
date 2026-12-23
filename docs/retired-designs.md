@@ -90,7 +90,9 @@ git checkout origin/archive/duo-and-sheet -- src/variants/sheet src/landing/Voic
 git checkout 004314db -- src/variants/screen      # or src/variants/thread
 ```
 
-Then register it as in `CLAUDE.md`, **To add a design**.
+Then register it as in `CLAUDE.md`, **To add a design**, and take its id out of the two `RETIRED` lists
+(`experiment.test.ts`, `Landing.test.tsx`). Rehearsed for `duo` and `sheet` on 2026-12-23: tests, build and
+`test:seo` passed.
 
 - `duo` needs nothing else.
 - `sheet` needs the older `VoiceButton`, which could show its own content; check for later changes to

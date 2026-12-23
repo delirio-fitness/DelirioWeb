@@ -70,6 +70,13 @@ describe('landing variant assignment', () => {
     expect(resolveLandingVariant(`?v=${retired}`)).toBe(DEFAULT_LANDING_VARIANT);
   });
 
+  it.each([...RETIRED, 'nonsense', ''])('sends ?v=%s to the default even in a tab that remembers another design', (id) => {
+    window.sessionStorage.setItem('delirio:landing-variant', OTHER);
+    expect(resolveLandingVariant(`?v=${id}`)).toBe(DEFAULT_LANDING_VARIANT);
+    // And the page stays put once the query string is gone.
+    expect(resolveLandingVariant('')).toBe(DEFAULT_LANDING_VARIANT);
+  });
+
   it.each(RETIRED)('gives the default to a tab that remembers the retired %s', (retired) => {
     window.sessionStorage.setItem('delirio:landing-variant', retired);
     expect(resolveLandingVariant('')).toBe(DEFAULT_LANDING_VARIANT);

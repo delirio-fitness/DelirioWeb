@@ -11,7 +11,7 @@ Before changing a journey, read [`delirio-product-beliefs.md`](./delirio-product
 
 ## Delirio experience constitution
 
-> **Updated 2026-12-01.** Since this constitution was written (July 2026) the owner removed the website's coach picker, its live voice and text demo, and the "Shape What’s Next" questionnaire, and the landing page was redesigned as three complete designs under `src/variants/` (default `sticker`), each tested against the shared landing contract (`src/landing/contract.tsx`). The site now explains the product and hands off to the App Store, and asks the visitor nothing. Passages written for the removed features are marked where they occur. `CLAUDE.md` at the repository root is the authority on how the site works.
+> **Updated 2026-12-01.** Since this constitution was written (July 2026) the owner removed the website's coach picker, its live voice and text demo, and the "Shape What’s Next" questionnaire, and the landing page was redesigned (one design today, `sticker`, under `src/variants/`), tested against the shared landing contract (`src/landing/contract.tsx`). The site now explains the product and hands off to the App Store, and asks the visitor nothing. Passages written for the removed features are marked where they occur. `CLAUDE.md` at the repository root is the authority on how the site works.
 
 The landing experience has one narrative job: move a skeptical visitor from **understanding** to **feeling the coach relationship** to **trusting it** to **downloading it**.
 
