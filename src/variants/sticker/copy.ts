@@ -2,49 +2,67 @@
  * Every string the sticker design authors itself, in one place for review.
  *
  * Product claims, prices and facts are NOT here: they come from `src/content`.
- * What is here is small: labels and illustrative lines in the coaches' voices
- * for speech bubbles. (Every image's alt text is the kit's own; the page needs
- * no composition alt of its own, since each sticker and capture is a separate
- * image with its own description.) Those lines illustrate a
- * moment; they never claim a result, a price, a credential, or a personal
- * experience, and they say nothing medical or about nutrition or medication.
+ * What is here is small: the labels that name things on the app's screens, and
+ * lines the coaches could really say. Each must agree with the screen it sits on.
  */
 
-/** Lines spoken in speech bubbles. Each names who says it, for screen readers. */
 export const bubbles = {
-  /** Iris, mid-set, over the real split squat loop. The store frame's own line. */
-  voice: { coach: 'iris', text: 'Two more. Drive through your front heel.' },
-  /** Reed, watching the camera on the bent-over reverse fly beside him. */
-  form: { coach: 'reed', text: 'Keep your back flat. Lead with the elbows.' },
-  /**
-   * The lifter, out loud, beside the back squat
-   * capture, which shows that set: 135 lb for 10 reps.
-   */
-  logSaid: { text: '135 for 10.' },
-  /** Reed saying the numbers back, which is what the app does. */
-  logEcho: { coach: 'reed', text: '135 for 10. Logged.' },
-  /**
-   * Iris on the next session, matching the history capture: "Stay at 65 lb", and
-   * next time 11, 10 and 9 after 10, 9 and 8, one more rep on each set.
-   */
-  tracking: { coach: 'iris', text: 'Same weight as last time. Go for one more rep.' },
-  /** Reed explaining the plan beside him: a push-pull-legs split with a rest day, as a cycle. */
-  plan: { coach: 'reed', text: 'Push, pull, legs, rest. Then round again.' },
+  /** Iris between sets, on the rest screen: next is set 3, 20 lb each for 9. */
+  voice: 'Breathe. One more set. You’ve got nine in you.',
+  /** Reed, watching a back squat on camera. The store frame's own line. */
+  form: 'Chest up. Sit back a little more.',
+  /** The lifter, out loud. */
+  logged: '135 for 10.',
+  /** Reed on a push, pull, legs, rest cycle. */
+  plan: 'Push, pull, legs, rest. Yes, rest.',
 } as const;
 
+/** Arrow labels: two to four words naming what the arrow touches. */
+export const callouts = {
+  /** The rest screen's "Next" card. */
+  next: 'What’s next',
+  /** The same screen's countdown. */
+  rest: 'When to rest',
+  /** The camera tile. */
+  camera: 'You, on camera',
+  /** Bench history: 10, 9 and 8 last time; 11, 10 and 9 next time. */
+  target: 'One more rep',
+  /** The Program tab's row of days. */
+  days: 'Day by day',
+  /** An exercise's row: 3 × 12, 1 min rest. */
+  sets: 'Sets, reps, rest',
+} as const;
+
+/** The set cards, as the app words them. Set 1 is the one just said out loud. */
+export const setCards = [
+  { set: 'Set 1', load: '135 lb × 10', done: true },
+  { set: 'Set 2', load: '135 lb × 10', done: false },
+] as const;
+
+/** Written to be true; the app's home screen shows the same 24 minutes. */
+export const thread = [
+  { from: 'coach', text: 'Full Body B is up next. You in?' },
+  { from: 'you', text: 'its raining and my couch is SO comfortable' },
+  { from: 'coach', text: 'The couch will still be there in 24 minutes.' },
+  { from: 'you', text: 'ugh fine' },
+  { from: 'coach', text: 'That’s the spirit. Kind of.' },
+] as const;
+
 export const labels = {
-  /** Prefix for a speech bubble, read by screen readers only: "Iris says:". */
+  /** Prefixes for speech bubbles, read by screen readers only: "Iris says:". */
   says: 'says:',
-  /** Prefix for the visitor's own spoken line, screen readers only. */
   youSay: 'You say:',
-  /** The video's control. */
   pauseVideo: 'Pause video',
   playVideo: 'Play video',
-  /** The landmark labels. */
   headerNav: 'Sections',
-  footerNav: 'Footer',
-  /** Home link on the wordmark. */
   home: 'Delirio home',
-  /** Copyright line in the footer, after the year and the brand name. */
-  rights: 'All rights reserved.',
+  /** On set cards. */
+  logged: 'Logged',
+  log: 'Log',
+  /** Starbursts: the bench history's top set, and the free week. */
+  record: ['New', 'record', '65 lb'],
+  free: ['7 days', 'free'],
+  follow: 'Follow',
+  /** Above the first message. */
+  stamp: 'Today 7:02 AM',
 } as const;

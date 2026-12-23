@@ -18,6 +18,8 @@ export interface MessagesThreadProps {
   stamp?: string;
   /** Lets the bubbles arrive one by one, the coach typing first, when the thread scrolls into view. */
   animate?: boolean;
+  /** With `animate`, how many lines are there before it starts, so the phone is never blank to someone scrolling past. */
+  startAt?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -36,9 +38,9 @@ const HEADS = { reed: reedHeadNeutral, iris: irisHeadNeutral };
  * Screen readers get a list of messages with each speaker named; everything else
  * (status bar, contact, compose bar) is decoration, and there is no input.
  */
-export function MessagesThread({ coach, lines, stamp, animate = false, className = '', style }: MessagesThreadProps) {
+export function MessagesThread({ coach, lines, stamp, animate = false, startAt = 0, className = '', style }: MessagesThreadProps) {
   const root = useRef<HTMLDivElement>(null);
-  const { shown, typing } = useArrival(root, lines, animate);
+  const { shown, typing } = useArrival(root, lines, animate, startAt);
   const { name } = coaches[coach];
   const head = HEADS[coach];
 
@@ -140,7 +142,7 @@ function StatusBar() {
  * get the whole conversation. The lines are taken back only once the thread is
  * known to be off screen. They keep their space throughout, so nothing moves.
  */
-function useArrival(root: RefObject<HTMLElement>, lines: readonly MessageLine[], enabled: boolean) {
+function useArrival(root: RefObject<HTMLElement>, lines: readonly MessageLine[], enabled: boolean, startAt: number) {
   const [stage, setStage] = useState({ shown: Infinity, typing: false });
   // Kept in a ref: a new array with the same words must not restart it.
   const script = useRef(lines);
@@ -182,13 +184,13 @@ function useArrival(root: RefObject<HTMLElement>, lines: readonly MessageLine[],
           return;
         }
         waiting = true;
-        setStage({ shown: 0, typing: false });
+        setStage({ shown: startAt, typing: false });
         return;
       }
       const enough = entry.intersectionRatio >= 0.4 || entry.intersectionRect.height >= window.innerHeight * 0.5;
       if (!enough) return;
       observer.disconnect();
-      arrive(0);
+      arrive(startAt);
     }, { threshold: [0, 0.2, 0.4, 0.6] });
     observer.observe(element);
     return () => {
@@ -196,7 +198,7 @@ function useArrival(root: RefObject<HTMLElement>, lines: readonly MessageLine[],
       window.clearTimeout(timer);
       setStage({ shown: Infinity, typing: false });
     };
-  }, [root, enabled]);
+  }, [root, enabled, startAt]);
 
   return stage;
 }

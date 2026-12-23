@@ -36,7 +36,7 @@ const BEZEL_STYLE = box(0, 0, phoneBezel.width, phoneBezel.height);
 const { pad } = phoneBezel.sticker;
 const STICKER_STYLE = box(-pad, -pad, phoneBezel.width + 2 * pad, phoneBezel.height + 2 * pad);
 const FILL_STYLE: CSSProperties = { width: '100%', height: '100%' };
-const HIDDEN_STYLE: CSSProperties = { ...FILL_STYLE, display: 'none' };
+const HIDDEN_STYLE: CSSProperties = { ...FILL_STYLE, visibility: 'hidden' };
 
 const DEFAULT_SIZES = '(max-width: 599px) 62vw, 340px';
 
@@ -94,8 +94,8 @@ export function PhoneFrame({
     content = (
       <>
         <img src={screen.poster.src} width={screen.width} height={screen.height} style={FILL_STYLE} alt={alt ?? screen.alt} loading={loading} decoding="async" />
-        {/* Sources arrive only near the viewport; until a frame is decoded the poster shows through. Not
-            displayed before then: with JavaScript off, a browser puts its own grey player over the poster. */}
+        {/* Sources arrive only near the viewport; until a frame is decoded the poster shows through. Hidden
+            until then, or a browser with scripting off draws its own dark controls over the poster. */}
         <video ref={video} style={loaded ? FILL_STYLE : HIDDEN_STYLE} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} onPlay={onPlay} onPause={onPause}>
           {loaded && <source src={screen.webm} type="video/webm" />}
           {loaded && <source src={screen.mp4} type="video/mp4" />}
