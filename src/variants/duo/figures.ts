@@ -120,8 +120,8 @@ export const phones: Record<PhoneSlot, Record<CoachId, Place & { screen: AppCapt
     reed: { screen: captureWorkoutSetReedCamera, x: 69, y: 3, w: 51 },
   },
   logging: {
-    iris: { screen: captureWorkoutCallLoggedIris, x: 75, y: -28, w: 47, r: 3 },
-    reed: { screen: captureWorkoutCallVoiceLogReed, x: 75, y: -28, w: 47 },
+    iris: { screen: captureWorkoutCallLoggedIris, x: 76.5, y: -26, w: 46, r: 3 },
+    reed: { screen: captureWorkoutCallVoiceLogReed, x: 76.5, y: -26, w: 46 },
   },
 };
 

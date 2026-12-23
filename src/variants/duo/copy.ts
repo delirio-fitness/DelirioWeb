@@ -36,8 +36,8 @@ export const headlines = {
     reed: 'Turn the camera on. I’ll check your form.',
   },
   logging: {
-    iris: 'Just say it. I’ll write it all down.',
-    reed: 'Say the set. I’ll put it in the log.',
+    iris: 'Say it out loud. I’ll write it down.',
+    reed: 'Say what you lifted. I’ll log it.',
   },
   contact: {
     iris: 'I’ll text you. Sometimes I even call.',

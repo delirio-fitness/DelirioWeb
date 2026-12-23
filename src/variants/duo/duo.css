@@ -407,8 +407,9 @@
   padding: clamp(8px, 2vw, 24px) var(--gutter) 0;
 }
 
+/* As wide as its column, unless that would push the download link off a short, wide window. */
 .duo-page .duo-hero .duo-h1 {
-  font-size: calc(100cqw / 5.1);
+  font-size: min(100cqw / 5.1, 14svh);
   line-height: 0.94;
 }
 
@@ -621,15 +622,15 @@
 .duo-page .duo-card {
   position: absolute;
   z-index: 3;
-  left: 3cqw;
+  left: 2cqw;
   top: 38cqw;
-  width: 55cqw;
+  width: 50cqw;
 }
 
 .duo-page .duo-spoken {
   width: 100%;
-  padding: 25cqw 0.5em 0.4em;
-  font-size: 7.4cqw;
+  padding: 25cqw 0.5em 0.45em;
+  font-size: 6.9cqw;
   line-height: 1;
   white-space: nowrap;
 }
@@ -777,6 +778,10 @@
   margin-top: 0.6em;
   padding: 0;
   list-style: none;
+}
+
+.duo-page .duo-prices p {
+  text-wrap: balance;
 }
 
 .duo-page .duo-price {
