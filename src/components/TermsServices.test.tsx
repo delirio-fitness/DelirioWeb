@@ -9,6 +9,6 @@ describe('TermsServices', () => {
     expect(screen.getByText(/The standard rate is \$29\.99 per month or \$179\.99 per year\./)).toBeInTheDocument();
     expect(screen.getByText(/founding rate: \$4\.99 per month or \$29\.99 per year\./)).toBeInTheDocument();
     expect(screen.getByText(/renews at the same rate for as long as your subscription stays active/)).toBeInTheDocument();
-    expect(screen.getByText('Last updated: September 5, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Last updated: December 23, 2026')).toBeInTheDocument();
   });
 });
