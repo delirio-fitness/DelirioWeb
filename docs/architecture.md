@@ -12,7 +12,7 @@ Where things live. The rules that govern them, and how a request reaches a rende
 | `src/pages/Landing.tsx` | `/`: resolves the design and renders it inside `LandingFrame`. |
 | `src/variants/<id>/` | One complete landing design each. Rules in `src/variants/README.md`. |
 | `src/variants/registry.ts` | Design id → page component; the default eager, the rest lazy chunks. |
-| `src/landing/` | What designs share: `AppStoreLink`, header-CTA hooks, `LandingFrame`, the contract suite. |
+| `src/landing/` | What designs share: `AppStoreLink`, header-CTA hooks, `PhoneFrame`, `MessagesThread`, `Callout`, `VoiceButton`, `LandingFrame`, the contract suite. |
 | `src/content/` | Every product fact and word of copy, as typed data. |
 | `src/config/experiment.ts` | Design ids, the default, assignment, and the prerender's head script. |
 | `src/config/product.ts` | The four price constants and `APP_STORE_URL`. |
@@ -32,6 +32,7 @@ Where things live. The rules that govern them, and how a request reaches a rende
 | `netlify/functions/conversion.mts` | The Conversions API reporter; the only server code. |
 | `scripts/prerender.mjs` | Writes the route documents and one document per landing design. |
 | `scripts/test-seo.mjs` | Checks the built documents and `_redirects`. |
+| `scripts/test-layout.mjs` | `npm run test:layout`: opens every design at 24 sizes in a browser and fails on clipped, covered or untappable things. |
 | `scripts/assets/` | Derive the kit, favicons and social card from catalog masters. |
 | `firestore.rules` | Rules for the whole Delirio Firebase project; deployed separately. |
 
@@ -41,4 +42,5 @@ Jest runs in JSDOM with SWC (`jest.config.cjs`); shared setup is `src/test/setup
 stylesheets and media files are mapped to mocks; `config/product` is not, so prices in tests are real.
 Each design's `Page.test.tsx` runs the landing contract (`src/landing/contract.tsx`), and
 `src/variants/rules.test.ts` reads every design's source. Layout, scrolling, motion and real media
-still need a browser.
+still need a browser: `npm run test:layout` covers what can be measured (its header lists the rules
+and the two opt-out attributes), and someone still has to look.

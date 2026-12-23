@@ -1,0 +1,176 @@
+/* Two stacked plates, outline then fill. For left/right each plate is a rounded
+   tag cut to a point with clip-path; for up/down it is a rounded box plus a tail. */
+
+.callout {
+  --callout-taper: 0.85em;
+  --callout-edge: var(--callout-outline-width, 0.17em);
+  /* The room beside a centred frame, less 8px, or the overhang asked for: whichever is smaller. */
+  --callout-spill: min(var(--callout-overhang, 0px), max(0px, (100vw - 100cqw) / 2 - 8px));
+
+  position: absolute;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: max-content;
+  margin: 0;
+  color: var(--callout-ink, #111114);
+  font-size: max(13px, var(--callout-size, clamp(13px, 5.4cqw, 24px)));
+  font-weight: 800;
+  line-height: 1.12;
+  text-align: center;
+  filter: drop-shadow(0 0.2em 0.35em var(--callout-shadow, rgb(24 10 60 / 0.34)));
+}
+
+.callout-text {
+  display: block;
+  text-wrap: balance;
+}
+
+.callout::before,
+.callout::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.callout::before {
+  z-index: -2;
+  background: var(--callout-outline, #fff);
+}
+
+.callout::after {
+  inset: 0;
+  background: var(--callout-fill, #ffd640);
+}
+
+/* ---------------------------------------------------------------- left, right */
+
+.callout[data-callout='right'],
+.callout[data-callout='left'] {
+  top: var(--callout-y);
+  min-width: min-content;
+  padding: 0.62em 0.75em;
+  transform: translateY(-50%);
+}
+
+.callout[data-callout='right'] {
+  right: calc(100% - var(--callout-x));
+  max-width: calc(var(--callout-x) + var(--callout-spill) - var(--callout-edge));
+  padding-right: calc(var(--callout-taper) + 0.35em);
+}
+
+.callout[data-callout='left'] {
+  left: var(--callout-x);
+  max-width: calc(100% - var(--callout-x) + var(--callout-spill) - var(--callout-edge));
+  padding-left: calc(var(--callout-taper) + 0.35em);
+}
+
+.callout[data-callout='right']::after {
+  border-radius: 0.5em 0 0 0.5em;
+  clip-path: polygon(0 0, calc(100% - var(--callout-taper)) 0, 100% 50%, calc(100% - var(--callout-taper)) 100%, 0 100%);
+}
+
+.callout[data-callout='left']::after {
+  border-radius: 0 0.5em 0.5em 0;
+  clip-path: polygon(100% 0, var(--callout-taper) 0, 0 50%, var(--callout-taper) 100%, 100% 100%);
+}
+
+/* The outline's point reaches further than its sides, so the slanted edges stay as thick as the straight ones. */
+.callout[data-callout='right']::before {
+  inset: calc(-1 * var(--callout-edge)) calc(-1.6 * var(--callout-edge)) calc(-1 * var(--callout-edge)) calc(-1 * var(--callout-edge));
+  border-radius: 0.62em 0 0 0.62em;
+  clip-path: polygon(0 0, calc(100% - var(--callout-taper) - var(--callout-edge)) 0, 100% 50%, calc(100% - var(--callout-taper) - var(--callout-edge)) 100%, 0 100%);
+}
+
+.callout[data-callout='left']::before {
+  inset: calc(-1 * var(--callout-edge)) calc(-1 * var(--callout-edge)) calc(-1 * var(--callout-edge)) calc(-1.6 * var(--callout-edge));
+  border-radius: 0 0.62em 0.62em 0;
+  clip-path: polygon(100% 0, calc(var(--callout-taper) + var(--callout-edge)) 0, 0 50%, calc(var(--callout-taper) + var(--callout-edge)) 100%, 100% 100%);
+}
+
+.callout[data-callout='right'] .callout-tail,
+.callout[data-callout='left'] .callout-tail {
+  display: none;
+}
+
+/* ------------------------------------------------------------------- up, down */
+
+/* Shifted left by the same percentage of its own width as the point is across the
+   frame: flush left at 0, centred at 50, flush right at 100, so always inside, outline too. */
+.callout[data-callout='up'],
+.callout[data-callout='down'] {
+  left: calc(var(--callout-edge) + (100% - 2 * var(--callout-edge)) * var(--callout-across));
+  max-width: calc(100% - 2 * var(--callout-edge));
+  padding: 0.55em 0.85em;
+}
+
+.callout[data-callout='up'] {
+  top: calc(var(--callout-y) + 0.6em);
+  transform: translateX(calc(-1 * var(--callout-x)));
+}
+
+.callout[data-callout='down'] {
+  top: calc(var(--callout-y) - 0.6em);
+  transform: translate(calc(-1 * var(--callout-x)), -100%);
+}
+
+.callout[data-callout='up']::after,
+.callout[data-callout='down']::after {
+  border-radius: 0.55em;
+}
+
+.callout[data-callout='up']::before,
+.callout[data-callout='down']::before {
+  inset: calc(-1 * var(--callout-edge));
+  border-radius: calc(0.55em + var(--callout-edge));
+}
+
+.callout-tail {
+  position: absolute;
+  left: clamp(1.1em, var(--callout-x), 100% - 1.1em);
+  width: 0;
+  height: 0;
+}
+
+.callout-tail::before,
+.callout-tail::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.callout-tail::before {
+  z-index: -2;
+  background: var(--callout-outline, #fff);
+}
+
+.callout-tail::after {
+  background: var(--callout-fill, #ffd640);
+}
+
+.callout[data-callout='up'] .callout-tail {
+  top: 0;
+}
+
+.callout[data-callout='down'] .callout-tail {
+  top: 100%;
+}
+
+.callout[data-callout='up'] .callout-tail::after {
+  inset: -0.6em -0.6em -0.1em;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.callout[data-callout='up'] .callout-tail::before {
+  inset: calc(-0.6em - 1.5 * var(--callout-edge)) calc(-0.6em - 1.4 * var(--callout-edge)) -0.1em;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.callout[data-callout='down'] .callout-tail::after {
+  inset: -0.1em -0.6em -0.6em;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.callout[data-callout='down'] .callout-tail::before {
+  inset: -0.1em calc(-0.6em - 1.4 * var(--callout-edge)) calc(-0.6em - 1.5 * var(--callout-edge));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}

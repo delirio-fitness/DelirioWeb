@@ -1,7 +1,8 @@
 # Redesign asset kit
 
 Optimised, already-derived art for the site redesign: current coach art (plain and as die-cut
-stickers), real app captures, and a short silent product loop. **Import from `./index.ts` and
+stickers), real app captures, a short silent product loop, the phone frame, and the coaches'
+recorded lines. **Import from `./index.ts` and
 nothing else** — every export carries its file at two sizes, intrinsic width and height, alt text,
 and the coach it shows. `contact-sheet.webp` shows everything.
 
@@ -11,11 +12,9 @@ import { irisThumbsUp, captureWorkoutSetIris, loopWorkoutSetIris, srcSet } from 
 <img src={irisThumbsUp.sticker.lg.src} srcSet={srcSet(irisThumbsUp.sticker)} sizes="(max-width: 600px) 45vw, 420px"
      width={irisThumbsUp.sticker.lg.width} height={irisThumbsUp.sticker.lg.height} alt={irisThumbsUp.alt} />
 
-<video autoPlay muted loop playsInline poster={loopWorkoutSetIris.poster.src}
-       width={loopWorkoutSetIris.width} height={loopWorkoutSetIris.height} aria-label={loopWorkoutSetIris.alt}>
-  <source src={loopWorkoutSetIris.webm} type="video/webm" />
-  <source src={loopWorkoutSetIris.mp4} type="video/mp4" />
-</video>
+// A capture or the loop, in the real iPhone bezel (src/landing).
+<PhoneFrame screen={captureWorkoutSetIris} sizes="280px" />
+<PhoneFrame screen={loopWorkoutSetIris} sticker />
 ```
 
 Do not import the coach masters, the old `src/images/` art, or anything from the App Store frames
@@ -29,6 +28,8 @@ instead. If something you need is missing, say so; do not draw or generate it.
 | Coach heads | `reedHeadNeutral`, `reedHeadHappy`, `reedHeadListening`, `reedHeadOnPhone`, and the same four for Iris; all in `coachHeads` | `heads/` | 256 and 640 square — 7–10 KB / 19–31 KB |
 | App captures | 31 December app screens, including six chat threads and the coach picker; all in `appCaptures` | `captures/` | 400 and 800 wide (x870 / x1740) — 7–34 KB / 15–75 KB |
 | Product loop | `loopWorkoutSetIris` | `video/` | 600x1304, 9.7 s, silent: mp4 391 KB, webm 319 KB, poster 28 KB |
+| Phone frame | `phoneBezel`; use it through `PhoneFrame` | `frame/` | 540 and 1350 wide (12 / 37 KB); with the sticker outline, 636 and 1590 (22 / 72 KB) |
+| Coach voices | `voiceReed`, `voiceIris`, `coachVoices`; use them through `VoiceButton` | `voice/` | mp3, 6.5 s and 5.6 s — 52 / 45 KB |
 
 Every image is WebP (alpha where the art has it). The whole kit is about 9.5 MB on disk; no page
 should ship more than a handful of it.
@@ -89,19 +90,21 @@ for using them. In short: captures from 2026-12-02 of a 2.6.0 (build 27) Debug b
 the app's seeded data was rewritten, all **dark mode** — the app is dark-only. Every number is
 plausible and agrees across screens, so a pin or caption may point at a weight where that is the
 natural thing to say. `source: 'simulator'` files have a real 9:41 status bar; `source: 'preview'`
-files are SwiftUI preview renders with no status bar. Frame them in CSS.
+files are SwiftUI preview renders, and the build draws the app repo's own 9:41 bar into them. Show
+them in `PhoneFrame`: every one has been checked under its Dynamic Island and nothing collides. The
+one to avoid where the top of the screen matters is `captureExerciseHistoryIris`, a sheet whose
+dimmed background (a week strip) runs under the clock and battery.
 
 - They are not catalog assets: nothing will tell you when a screen goes out of date. **Some bake in
   dates** — results ("Wednesday, December 2"), check-in review ("Dec 2, 2026"), the profile's week
   strip, "Nov 28" and the chart dates in the bench history — and these age first.
 - **The chat captures are preview renders of sample conversations** written as fixtures
   (`captureChat*`, `captureWorkoutCallVoiceLogReed`, `captureCheckInNoteReed`): the app's real chat
-  screen, not a member's messages. Show one as what the chat looks like, with a caption that says
-  the conversation is a sample. The two Iris in-call captures are simulator captures whose coach
-  lines are the live staging coach's, on a debug profile.
+  screen, not a member's messages. Never call one real. The two Iris in-call captures are simulator
+  captures whose coach lines are the live staging coach's, on a debug profile.
 - The two Reed workout captures with the camera on show a fixture image in the camera tile (a
   different person, not a real camera feed), as the store's "checks your form on camera" frame does.
-  Wherever one is shown, say beside it that the camera view is a sample image.
+  Never call it a real member or a real set.
 - **Keep off pages**: `captureResultsRecords` (a "Form Score" whose basis is unconfirmed) and
   `captureCheckInNoteReed` (a workout done on another day than planned, which reads as
   rescheduling). `captureProfileIris` shows the edge of a form score under its tab bar; keep it off
@@ -112,7 +115,30 @@ files are SwiftUI preview renders with no status bar. Frame them in CSS.
   the other pairs that disagree.
 - **iMessage has no capture**: the November thread (`screenshot_imessage-coach-thread_v1`, a coach
   discussing a user's shoulder) was removed in the 2026-12-01 claims audit and not replaced. Show
-  iMessage in words.
+  iMessage with `MessagesThread` (src/landing), whose lines are claims like any other copy.
+
+## Phone frame
+
+The iPhone 17 Pro bezel DelirioApp frames its own snapshots with
+(`scripts/bezels/iphone-17-pro.png`), one file for every screen. `PhoneFrame` lays the screen under
+it by percentages of the frame, from the geometry in `phoneBezel`: the cutout, a clip radius that
+keeps a screen's corners inside the body's curve, and a black plate behind the screen so rounding
+never shows a hairline of the page. `scripts/assets/bezel.py` checks that geometry against the art
+every time it runs.
+
+The sticker version has the store frames' white outline and soft shadow baked in, following the real
+silhouette, side buttons included. It is drawn on a canvas 120 px larger on every side (in bezel
+pixels, about 9% of the phone's width) and `PhoneFrame` hangs the extra outside its own box, so
+turning `sticker` on moves nothing. The outline itself is about 1.6% of the width.
+
+## Coach voices
+
+The lines the app's coach picker plays (`voicelines/coachSelection/` in DelirioApp), as mono 64 kbit/s
+MP3, with both brought to the same loudness (-17 LUFS) by plain gain. `transcript` is every word of
+the recording, **which is more than `coaches[id].quote`**: the app and the site print only the second
+half, and each coach says hello first ("Hey, I'm Iris.", "I'm Reed. I like to keep it simple."). Beside
+a play button, show the transcript. A test holds the two together; if the app re-records a line,
+re-transcribe it in `build_kit.py`.
 
 ## Product loop
 
@@ -128,7 +154,8 @@ CRF 26) and VP9 (CRF 36), 30 fps; the poster is the first frame.
 
 - `scripts/assets/build_kit.py` rebuilds every file, this manifest, `captures/README.md` and the
   contact sheet; its tables are the source of truth for names, alt text and choices. It needs the
-  catalog masters fetched to a scratch directory (no `--lock`) and the DelirioApp checkout.
+  catalog masters fetched to a scratch directory (no `--lock`) and the DelirioApp checkout. Only the
+  coach art needs the masters: `--only bezel,captures,loop,voices,manifest,sheet` runs without them.
 - `scripts/assets/coach_art.py` makes one coach file. To make a sticker at another size, run it with
   the box from the lockfile: `uv run scripts/assets/coach_art.py MASTER OUT --box 92,12,1400,2880
   --height 1400 --sticker`, then `delirio-assets pin <id> --file OUT --derived-by "<that command with
