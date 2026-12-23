@@ -1,8 +1,7 @@
 import {
   duoHighFive,
-  irisCelebrating,
+  irisFlex,
   irisHandOnHip,
-  irisHandOnHipAnklesCrossed,
   irisLedgeCallout,
   irisLedgePhone,
   irisThumbsUp,
@@ -11,7 +10,6 @@ import {
   reedArmsFolded,
   reedArmsFoldedLegsCrossed,
   reedClipboard,
-  reedFistBump,
   reedLedgeWatching,
   reedLedgeWriting,
   reedPointing,
@@ -75,23 +73,23 @@ export const figures = {
     stack: { x: -6, y: 30, w: 47 },
     split: { x: -5, y: 32, w: 58 },
   },
-  /** Standing on top of the phone. */
+  /** On the top step of her own progress. Her soles are at 94% of the file's height: `y` puts them on the step. */
   trackingIris: {
-    art: irisCelebrating,
-    stack: { x: 47, y: 0, w: 25 },
-    split: { x: 49, y: 0, w: 24 },
+    art: irisFlex,
+    stack: { x: 45.5, y: 0, w: 41 },
+    split: { x: 46, y: 0, w: 37 },
   },
-  /** Beside her, on the same edge. */
+  /** Beside her, on the same step. */
   trackingTrophy: {
     art: propTrophy,
-    stack: { x: 27, y: 29.6, w: 19 },
-    split: { x: 30, y: 28.4, w: 18 },
+    stack: { x: 76, y: 57.6, w: 23 },
+    split: { x: 77, y: 52.6, w: 21 },
   },
-  /** Ticking off the plan on the phone beside him. */
+  /** The phone leans on him: his clipboard hand has it by the edge. */
   planReed: {
     art: reedClipboard,
-    stack: { x: -8, y: 26, w: 48 },
-    split: { x: 0, y: 14.5, w: 41 },
+    stack: { x: -5, y: 26, w: 48 },
+    split: { x: 6, y: 13.5, w: 41 },
   },
   /** The two answers, cut at the thigh by the wave. */
   coachIris: {
@@ -104,22 +102,11 @@ export const figures = {
     stack: { x: 49, y: 37, w: 54 },
     split: { x: 68, y: 0, w: 31 },
   },
-  /** Under the FAQ's headline, where landscape has the room. Portrait leaves them out. */
-  faqDuo: {
+  /** The page's last picture. The hands meet at 49% across and 8% down the file, where the burst goes. */
+  closingDuo: {
     art: duoHighFive,
-    stack: { x: 0, y: 0, w: 0 },
-    split: { x: 2, y: 0, w: 56 },
-  },
-  /** On either side of the last ask, feet on the wave. */
-  closingReed: {
-    art: reedFistBump,
-    stack: { x: 9, y: 0, w: 42 },
-    split: { x: 0, y: 0, w: 22 },
-  },
-  closingIris: {
-    art: irisHandOnHipAnklesCrossed,
-    stack: { x: 49, y: 1, w: 42 },
-    split: { x: 78, y: 0.5, w: 22 },
+    stack: { x: 6, y: 6, w: 88 },
+    split: { x: 2, y: 4, w: 96 },
   },
 } as const satisfies Record<string, Slot>;
 

@@ -39,6 +39,9 @@ export const setCards = [
   { set: 'Set 2', load: '135 lb × 10', done: false },
 ] as const;
 
+/** The bench history's three top sets, as the steps Iris has climbed. The chart on the phone shows the same. */
+export const steps = ['55 lb', '60 lb', '65 lb'] as const;
+
 /** Written to be true; the app's home screen shows the same 24 minutes. */
 export const thread = [
   { from: 'coach', text: 'Full Body B is up next. You in?' },
@@ -59,8 +62,8 @@ export const labels = {
   /** On set cards. */
   logged: 'Logged',
   log: 'Log',
-  /** Starbursts: the bench history's top set, and the free week. */
-  record: ['New', 'record', '65 lb'],
+  /** Starbursts: on the bench history's top set, and on the free week. */
+  record: ['New', 'record'],
   free: ['7 days', 'free'],
   follow: 'Follow',
   /** Above the first message. */

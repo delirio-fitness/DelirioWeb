@@ -39,7 +39,7 @@ import {
   useAskOnScreen,
   usePastHeroCta,
 } from '../../landing';
-import { bubbles, callouts, labels, setCards, thread } from './copy';
+import { bubbles, callouts, labels, setCards, steps, thread } from './copy';
 import { figures, ledges } from './figures';
 import { Accent, Bubble, Burst, CoachAnswer, Figure, OnEdge, Scene, sizesFor, useStickerReveal, Wave } from './parts';
 import './sticker.css';
@@ -48,6 +48,8 @@ import './sticker.css';
 const NO_CARD = freeWeek.terms.slice(freeWeek.terms.indexOf('. ') + 2);
 const FOLLOW = footerNav.find((group) => group.title === 'Follow')?.links ?? [];
 const NOT_TODAY = coachReplies[0];
+/** One list in portrait, two cards side by side in landscape. */
+const FAQ_HALVES = [faqItems.slice(0, Math.ceil(faqItems.length / 2)), faqItems.slice(Math.ceil(faqItems.length / 2))];
 
 /** A capability's headline and its one sentence. */
 function Words({ id, accent }: { id: CapabilityId; accent: number }) {
@@ -174,9 +176,12 @@ export default function StickerPage() {
               <div className="sticker-pair-half" role="group" aria-labelledby="sticker-tracking">
                 <Words id="tracking" accent={2} />
                 <Scene name="tracking">
-                  <PhoneFrame screen={captureExerciseHistoryIris} sticker sizes={sizesFor(64, 22)} className="sticker-phone">
+                  <PhoneFrame screen={captureExerciseHistoryIris} sticker sizes={sizesFor(52, 21)} className="sticker-phone">
                     <Callout x={70} y={26.5} point="up" className="sticker-callout">{callouts.target}</Callout>
                   </PhoneFrame>
+                  <ol className="sticker-steps">
+                    {steps.map((step) => <li key={step}>{step}</li>)}
+                  </ol>
                   <Figure slot={figures.trackingIris} sceneVw={42} />
                   <Figure slot={figures.trackingTrophy} sceneVw={42} />
                   <Burst lines={labels.record} />
@@ -277,21 +282,24 @@ export default function StickerPage() {
             <div className="sticker-words">
               <h2 id="sticker-faq-title"><Accent text={faqIntro.headline} words={1} /></h2>
               <p>{beforeEmail}<a href={`mailto:${faqContact.email}`}>{faqContact.email}</a>{afterEmail}</p>
-              <Scene name="faq"><Figure slot={figures.faqDuo} sceneVw={36} /></Scene>
             </div>
             <div className="sticker-questions">
-              {faqItems.map((item) => (
-                <details key={item.id}>
-                  <summary><span>{item.question}</span><Plus aria-hidden="true" /></summary>
-                  <div className="sticker-reply">
-                    <p>{item.answer}</p>
-                    {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
-                  </div>
-                </details>
+              {FAQ_HALVES.map((items) => (
+                <div className="sticker-questions-half" key={items[0].id}>
+                  {items.map((item) => (
+                    <details key={item.id}>
+                      <summary><span>{item.question}</span><Plus aria-hidden="true" /></summary>
+                      <div className="sticker-reply">
+                        <p>{item.answer}</p>
+                        {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
+                      </div>
+                    </details>
+                  ))}
+                </div>
               ))}
             </div>
           </div>
-          <Wave into="cream" shape={2} />
+          <Wave into="cream" />
         </section>
 
         <section className="sticker-section sticker-cream sticker-closing" aria-labelledby="sticker-closing-title">
@@ -302,11 +310,11 @@ export default function StickerPage() {
               <div className="sticker-ask" ref={closingAsk}><AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink></div>
             </div>
             <Scene name="closing">
-              <Figure slot={figures.closingReed} sceneVw={88} />
-              <Figure slot={figures.closingIris} sceneVw={88} />
+              <Burst className="sticker-slap" />
+              <Figure slot={figures.closingDuo} sceneVw={38} />
             </Scene>
           </div>
-          <Wave into="violet" />
+          <Wave into="violet" shape={2} />
         </section>
       </main>
 
