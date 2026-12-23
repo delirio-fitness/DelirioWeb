@@ -8,7 +8,7 @@
  */
 export const freeWeek = {
   headline: 'Your first week is on us.',
-  terms: 'Free for 7 days. No payment collected.',
+  terms: 'Free for 7 days. No card needed.',
   /** How it starts and ends, in one line. */
   how: 'It starts when you finish your first workout, and then it simply ends. Nothing to cancel.',
 } as const;
