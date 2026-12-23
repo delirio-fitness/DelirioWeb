@@ -28,7 +28,7 @@ const strings = collectStrings(
 
 describe('content layer', () => {
   it('has copy to check', () => {
-    expect(strings.length).toBeGreaterThan(100);
+    expect(strings.length).toBeGreaterThan(80);
   });
 
   /**
@@ -49,15 +49,13 @@ describe('content layer', () => {
     ['medical or treatment claims', /\b(cures?|heals?|prescrib(es|ing)|diagnos(es|ing))\b|treats? (your )?(injur|pain|condition|symptom)/i],
   ])('never mentions %s', (_label, pattern) => {
     const hits = strings.filter(([, text]) => pattern.test(text));
-    // "not a medical diagnosis" / "not an injury assessment" are the boundary itself.
-    const allowed = hits.filter(([, text]) => !/not (an injury assessment or )?a medical diagnosis|does not diagnose|not medical or nutrition treatment/i.test(text));
-    expect(allowed).toEqual([]);
+    expect(hits).toEqual([]);
   });
 
-  /** Reed and Iris are coaches. "Trainer" belongs to the category label and to human trainers. */
+  /** Reed and Iris are coaches. "Trainer" belongs to the category label. */
   it('never calls a coach a trainer', () => {
     const hits = strings.filter(([, text]) => /\btrainers?\b/i.test(text)
-      && !/ai personal trainer|human trainer|your trainer|replace a personal trainer/i.test(text));
+      && !/ai personal trainer/i.test(text));
     expect(hits).toEqual([]);
   });
 
@@ -94,8 +92,10 @@ describe('content layer', () => {
   });
 
   it('keeps iMessage a Delirio Plus channel', () => {
-    const imessage = content.coachChannels.find(({ id }) => id === 'imessage');
-    expect(imessage?.availability).toBe('plus');
+    expect(content.coachChannels.filter(({ plusTag }) => plusTag).map(({ id, plusTag }) => [id, plusTag]))
+      .toEqual([['imessage', 'With Delirio Plus']]);
+    const texting = content.faqItems.find(({ id }) => id === 'texting');
+    expect(texting?.answer).toMatch(/with Delirio Plus you can text them on iMessage/);
   });
 
   it('keeps every section anchor the redirects point at', () => {
@@ -103,11 +103,45 @@ describe('content layer', () => {
   });
 
   it('gives every FAQ item a unique id and a question', () => {
-    const ids = content.allFaqItems.map(({ id }) => id);
+    const ids = content.faqItems.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const item of content.allFaqItems) {
+    for (const item of content.faqItems) {
       expect(item.question).toMatch(/\?$/);
       expect(item.answer.length).toBeGreaterThan(0);
     }
+  });
+
+  it('keeps the health boundary and the privacy substance in the FAQ', () => {
+    const answer = (id: string) => content.faqItems.find((item) => item.id === id)?.answer ?? '';
+    expect(answer('glp1')).toMatch(/doesn’t give advice about the medication itself/);
+    expect(answer('glp1')).toMatch(/prescriber/);
+    expect(answer('glp1')).toMatch(/not medical or nutrition treatment/);
+    expect(answer('privacy')).toMatch(/do not sell your personal information for money/);
+    expect(answer('privacy')).toMatch(/Meta.*“sale” or “sharing.”.*opt out/);
+    expect(content.faqItems.find(({ id }) => id === 'privacy')?.link?.href).toBe('/privacy-policy');
+    expect(answer('after-free-week')).toContain(content.pricing.standardRate);
+  });
+
+  /** The site was cut on 2026-12-22 because nobody read it. These keep it cut. */
+  describe('stays short', () => {
+    const words = (text: string) => text.split(/\s+/).length;
+    const tooLong = <T,>(items: readonly T[], fits: (item: T) => boolean) => items.filter((item) => !fits(item));
+
+    it('has at most ten FAQ items', () => {
+      expect(content.faqItems.length).toBeLessThanOrEqual(10);
+    });
+
+    // Privacy is the exception: its substance is the policy's and is not to be trimmed.
+    it('answers every question but privacy in under 320 characters', () => {
+      expect(tooLong(content.faqItems, ({ id, answer }) => id === 'privacy' || answer.length < 320)).toEqual([]);
+    });
+
+    it('describes each capability in at most 90 characters', () => {
+      expect(tooLong(content.capabilities, ({ description }) => description.length <= 90)).toEqual([]);
+    });
+
+    it('describes each contact channel in at most eight words', () => {
+      expect(tooLong(content.coachChannels, ({ description }) => words(description) <= 8)).toEqual([]);
+    });
   });
 });

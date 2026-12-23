@@ -26,7 +26,10 @@ design they arrived on for the rest of the tab, and any id not in that list (inc
    source at all: fonts are `woff2` files in the directory, and outbound links (social accounts) come
    from `src/content`. (Clarity and GA4 already run site-wide; a design adds nothing.)
 4. **Imports come from four places only**:
-   - `src/content` — every word, price and fact the page states. Prices are never typed out.
+   - `src/content` — every word, price and fact the page states. Prices are never typed out. A design's
+     own strings are labels and lines the coaches say, and those have to be true of the app: **no
+     "example" or "sample" caption, condition or availability note goes beside them** (the owner's
+     decision, 2026-12-22).
    - `src/landing` — `AppStoreLink` (the only way to the store) and the shared hooks below.
    - `src/assets/kit` — the asset kit's manifest: coach figures (plain and sticker), heads, real app
      captures and the product loop, each with its dimensions and alt text. Its README lists what
@@ -102,9 +105,10 @@ or editable element; the word "quiz"; a missing `#product`, `#how-it-works`, `#c
 `#faq` or `<main id="main-content">`; a skip link that is not the first focusable element; anything but
 one `h1` and unbroken heading levels; a header download link that is not hidden by all three props
 until the hero is scrolled past; a button or link in `#coaches`; a missing founding or standard price,
-or any dollar figure not derived from the price constants; a structured-data FAQ question or answer not
+or any dollar figure not derived from the price constants; an FAQ question or answer not
 in the document without interaction (use `<details>`, not click-to-mount); SMS, WhatsApp, pose
-estimation, "free trial" or switching coaches; an image without alt text or an explicit decorative
+estimation, "free trial" or switching coaches; a condition, availability note or "example" caption
+outside the FAQ; an image without alt text or an explicit decorative
 marking; any `jest-axe` violation; a root element without `<id>-page`. Add your own tests beside it.
 
 ## Previewing

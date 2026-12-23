@@ -46,33 +46,40 @@ be verified on a Netlify-served deploy; `docs/deployment.md` has the checks.
 ## Product facts come from `src/content`, and nowhere else
 
 Every word, price and fact a page states about the product lives in `src/content/` as typed data —
-positioning, capabilities, coaches, contact channels, the free week, pricing, requirements, FAQ,
-navigation, button labels. Pages render it and never restate it. The FAQPage structured data in
-`src/config/seo.ts` is generated from the same FAQ items.
+positioning, capabilities, coaches, contact channels, the free week, pricing, FAQ, navigation, button
+labels. Pages render it and never restate it. The FAQPage structured data in `src/config/seo.ts` is
+generated from the same FAQ items, all of them.
+
+**It is short on purpose** (the owner's review, 2026-12-22): one headline and at most one short sentence
+per section, one flat FAQ of at most ten, one line of small print under the price.
+`src/content/content.test.ts` holds the lengths. Before adding a sentence, check that the picture does
+not already say it.
 
 **Prices are never typed out.** `src/config/product.ts` holds the four constants (founding and
 standard, monthly and yearly), which must match App Store Connect; `src/content/pricing.ts` derives
 every figure and sentence from them. Jest does not mock `config/product`, so a test that asserts a
 price asserts the real one.
 
-Two decisions the owner made on 2026-12-01:
+Decisions the owner made on 2026-12-01 and 2026-12-22:
 
 - **The standard rate is stated in a plain sentence beside the founding price** ("The standard rate is
   $29.99 a month."). No strikethrough, no percent-off or "save" figure, no date or deadline.
 - **The site addresses a United States audience.**
+- **No disclaimers, conditions, availability notes, or "example"/"sample" captions** (2026-12-22) — not
+  under a speech bubble, a capture, a conversation or a feature. The claim itself must be true instead.
+  What a person would really ask (what it runs on, the camera, GLP-1, privacy) is answered in the FAQ.
+  The contract's `no-disclaimers` fails a page that prints one outside it.
 
 What the product does and does not do, and so what the site may not claim, is in
 `docs/claims-ledger.md`. `src/content/content.test.ts` fails on a banned claim anywhere in the content
 layer; the contract's `retired-claims` and `prices` rules fail a design that writes one around it.
 
-**App captures and scripted conversations are claims too.** A capture on the page must not show injury
-or pain talk, rescheduling, streaks, or anything else the product does not do, and no caption may call
-fixture data or a sample camera image "real". The chat captures are preview renders of sample
-conversations: a page shows one as what the chat looks like and says beside it that the conversation is
-a sample. A scripted line or conversation is marked as an example
-where it appears: `sticker` says under every beat that its
-speech bubbles are example lines written for the page. The redesign's first draft broke all of these and no test catches them, so look at
-every capture at full size before using it.
+**App captures and scripted conversations are claims too, and nothing beside them excuses a false one.**
+A capture, bubble or conversation on the page must not show injury or pain talk, rescheduling, streaks, a
+coach being switched, or anything else the product does not do, and every line a coach says must be one
+the app's coach could say. They carry no "example" or "sample" caption; equally, no copy may call fixture
+data, a preview conversation or a sample camera image "real", a member's, or a quote. The redesign's first
+draft broke these and no test catches it, so look at every capture at full size before using it.
 
 The FAQ, pricing and legal pages describe voice coaching, calls and texting. That is the *app*, and it
 is correct — do not "fix" it because the website itself runs no coaching.

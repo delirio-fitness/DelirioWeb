@@ -14,9 +14,12 @@ pricing change.
   "private by design" or "never share", or a medical or treatment claim; calls a coach a "trainer";
   or quotes a price not derived from `src/config/product.ts`.
 - The landing contract (`src/landing/contract.tsx`) fails a design whose own text mentions SMS,
-  WhatsApp, pose estimation, a "free trial" or switching coaches (`retired-claims`), shows a dollar
+  WhatsApp, pose estimation, a "free trial" or switching coaches (`retired-claims`), prints a condition,
+  availability note or "example" caption outside the FAQ (`no-disclaimers`), shows a dollar
   figure not derived from the price constants or omits a founding or standard price (`prices`), or
-  does not render the structured-data FAQ verbatim (`faq-in-document`).
+  does not render the FAQ verbatim (`faq-in-document`).
+- **A claim is not excused by a note beside it.** The owner retired disclaimers and "example" captions on
+  2026-12-22, so this ledger lists what must simply not be claimed, not what needs a caveat.
 - Nothing automated checks images. App captures and scripted conversations are reviewed by eye; see
   `CLAUDE.md`, **Product facts come from `src/content`**.
 
@@ -24,13 +27,13 @@ pricing change.
 
 | Topic | The site may say | It must not say | Copy |
 |---|---|---|---|
-| Price | Delirio Plus at the founding rate, with the standard rate in a plain sentence beside it; prices in US dollars | A strikethrough, percent-off or "save" figure; a date or deadline on the founding rate; a price typed out anywhere but `config/product.ts` | `pricing.ts` |
+| Price | Delirio Plus at the founding rate, with the standard rate in a plain sentence beside it; that it renews at the same price until cancelled | A strikethrough, percent-off or "save" figure; a date or deadline on the founding rate; a price typed out anywhere but `config/product.ts` | `pricing.ts` |
 | Free week | Seven free days that start at the first finished workout; no payment method; nothing to cancel; it simply ends | "Free trial" (app-store sense), that a card is needed, that it converts to a paid plan, "one per person" | `freeWeek.ts` |
-| Texting | iMessage, for Delirio Plus members only | SMS or WhatsApp; texting during the free week | `coachContact.ts` |
-| Calls | Your coach can call you and you can call your coach, in the app; free week and Delirio Plus; can be turned off | When or why the coach rings | `coachContact.ts` |
-| Form feedback | The coach comments on your form from short video clips when the camera is on; fitness guidance | Pose estimation, rep counting, a form score to trust as a measurement, injury assessment | `capabilities.ts` |
-| Coaches | Two AI coaches, Reed and Iris, chosen during setup | That you can switch coach later; that a coach is a person, certified, or a "trainer" | `coaches.ts`, `faq.ts` |
-| Plan | A plan built by the coach, changed in the chat or by hand; a cycle, not a calendar | Rescheduling; changes made on a call or during a workout | `capabilities.ts`, `positioning.ts` |
+| Texting | iMessage, tagged "With Delirio Plus" | SMS or WhatsApp; iMessage as part of the free week | `coachContact.ts`, `faq.ts` |
+| Calls | Your coach can call you and you can call your coach, in the app | When or why the coach rings | `coachContact.ts` |
+| Form feedback | The coach watches your form while you train, when you turn the camera on | Pose estimation, rep counting, a form score to trust as a measurement, injury assessment | `capabilities.ts` |
+| Coaches | Two AI coaches, Reed and Iris, chosen during setup | That you can switch coach later (nor is it raised); that a coach is a person, certified, or a "trainer" | `coaches.ts`, `faq.ts` |
+| Plan | A plan built by the coach, changed by asking in the chat; a cycle, so a missed day waits | Rescheduling; changes made on a call or during a workout | `capabilities.ts`, `faq.ts` |
 | Features | The six capabilities, in the App Store's order | Streaks, nutrition tracking, a health dashboard, widgets, a watch app, Android, ad-hoc "quick" workouts | `capabilities.ts`, `requirements.ts` |
 | Health | Strength training alongside GLP-1 medication, with medication and symptom questions sent to the prescriber | Medical, treatment, injury-diagnosis or medication claims; anything a GLP-1 will or won't do | `faq.ts` |
 | Privacy | Only what the published privacy policy says, linked | "Private by design", "we never share your data" | `faq.ts` |

@@ -17,7 +17,7 @@ export const bubbles = {
   /** Reed, watching the camera on the bent-over reverse fly beside him. */
   form: { coach: 'reed', text: 'Keep your back flat. Lead with the elbows.' },
   /**
-   * The lifter, out loud: the content layer's own example, beside the back squat
+   * The lifter, out loud, beside the back squat
    * capture, which shows that set: 135 lb for 10 reps.
    */
   logSaid: { text: '135 for 10.' },
@@ -45,14 +45,6 @@ export const labels = {
   footerNav: 'Footer',
   /** Home link on the wordmark. */
   home: 'Delirio home',
-  /** Under a capture whose camera tile holds the preview's fixture photo. */
-  sampleCamera: 'In the app screen shown here, the camera view is a sample image.',
-  /** Under the chat capture, a preview render of a fixture conversation. */
-  sampleChat: 'The app’s chat, showing a sample conversation, not a member’s messages.',
-  /** Under every beat that carries a speech bubble: the lines in them are written, not quoted. */
-  exampleBubble: 'Speech bubbles show example lines, written for this page.',
-  /** Subheading in the pricing section above requirements. */
-  whatYouNeed: 'What you need',
   /** Copyright line in the footer, after the year and the brand name. */
   rights: 'All rights reserved.',
 } as const;

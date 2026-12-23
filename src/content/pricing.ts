@@ -73,23 +73,20 @@ export const pricing = {
   plans: { monthly, annual },
   planOrder: ['monthly', 'annual'] as const,
 
-  /** "Delirio Plus is $4.99 a month or $29.99 a year at the founding rate." */
-  summary: `Delirio Plus is ${monthly.priceSentence} or ${annual.priceSentence} at the founding rate.`,
   /** "The standard rate is $29.99 a month or $179.99 a year." */
   standardRate: `The standard rate is ${monthly.standardPrice} a ${monthly.unit} or ${annual.standardPrice} a ${annual.unit}.`,
-  /** What the founding rate is, without a deadline. Mirrors the Terms. */
-  foundingRateNote:
-    'Once you subscribe at the founding rate, your subscription renews at that same price for as long as it stays active. It does not step up to the standard rate.',
 
-  /** What Delirio Plus includes, in the app paywall's own words. */
+  /** What Delirio Plus includes, condensed from the app's paywall. */
   includes: [
-    'A training plan from your coach, changed whenever you ask in the chat.',
-    'Live workouts coached by voice, with form feedback when your camera is on.',
-    'Phone calls with your coach, and reminders before your workouts.',
-    'Text your coach between workouts on iMessage.',
+    'A plan that changes when you ask',
+    'Voice coaching, and form checks on camera',
+    'Calls with your coach, and workout reminders',
+    'Texts with your coach on iMessage',
   ],
 
-  currency: 'Prices are in US dollars. The App Store shows the price in your local currency.',
-  purchase: 'You subscribe inside the app, through Apple. The subscription renews automatically until you cancel.',
-  cancellation: 'Cancel any time in your Apple Account settings. There is no contract and no cancellation fee.',
+  /**
+   * All the small print there is. "The same price": the founding rate does not
+   * step up to the standard rate while the subscription stays active (Terms).
+   */
+  smallPrint: 'Renews at the same price until you cancel, any time, in your Apple Account settings.',
 } as const;

@@ -30,7 +30,7 @@ import {
   LIST_MONTHLY_PRICE_USD,
   LIST_YEARLY_PRICE_USD,
 } from '../config/product';
-import { allFaqItems, formatUsd, pricing, structuredDataFaqItems, type SectionId } from '../content';
+import { faqItems, formatUsd, pricing, type SectionId } from '../content';
 import { LandingFrame } from './LandingFrame';
 
 expect.extend(toHaveNoViolations);
@@ -49,6 +49,7 @@ type LandingContractRule =
   | 'prices'
   | 'faq-in-document'
   | 'retired-claims'
+  | 'no-disclaimers'
   | 'images'
   | 'axe'
   | 'root-class';
@@ -63,6 +64,23 @@ const RETIRED_CLAIMS: readonly [string, RegExp][] = [
   ['pose estimation', /pose estimation/i],
   ['free trial', /free trial/i],
   ['switch coaches', /switch coaches/i],
+];
+
+/**
+ * Small print and captions the owner retired on 2026-12-22: conditions, availability
+ * notes, "this is an example" captions. A page prints none of them; what is worth
+ * asking about is in the FAQ, whose answers this check leaves out. The claim or
+ * picture beside them has to be true instead.
+ */
+const RETIRED_DISCLAIMERS: readonly [string, RegExp][] = [
+  ['a device requirement', /\bios \d+|\bandroid\b/i],
+  ['a connection or permission condition', /internet connection|microphone access/i],
+  ['an example or sample caption', /\b(?:example|sample|scripted|illustrative)\s+(?:\w+\s+)?(?:lines?|conversations?|messages?|images?|photos?|chats?|threads?|texts?|exchanges?)\b|written for this page|not a (?:real )?member[’']s/i],
+  ['a camera condition', /camera (?:stays|is) off unless|not an injury assessment/i],
+  ['where a plan change or a log works', /not on a call or during a workout|works during a workout/i],
+  ['who gets a channel', /during the free week|for delirio plus members|for everyone\./i],
+  ['that a coach cannot be changed', /no setting to switch|switch(?:ing)? coach/i],
+  ['a currency note', /prices are in us dollars|local currency/i],
 ];
 
 /** Every dollar figure the page may show: the four price constants and the annual plan's monthly equivalent. */
@@ -366,10 +384,10 @@ export function describeLandingContract(id: LandingVariant, Page: ComponentType)
       expect(figures.filter((figure) => !ALLOWED_PRICES.has(figure))).toEqual([]);
     });
 
-    rule('faq-in-document', 'renders every structured-data FAQ question and answer verbatim, without interaction', async () => {
+    rule('faq-in-document', 'renders every FAQ question and answer verbatim, without interaction', async () => {
       const { container } = await renderPage();
-      expect(structuredDataFaqItems.length).toBeGreaterThan(0);
-      const missing = structuredDataFaqItems.flatMap(({ id: faqId, question, answer }) => [
+      expect(faqItems.length).toBeGreaterThan(0);
+      const missing = faqItems.flatMap(({ id: faqId, question, answer }) => [
         ...(hasElementWithText(container, question) ? [] : [`${faqId}: question`]),
         ...(hasElementWithText(container, answer) ? [] : [`${faqId}: answer`]),
       ]);
@@ -378,14 +396,24 @@ export function describeLandingContract(id: LandingVariant, Page: ComponentType)
 
     rule('retired-claims', 'mentions no SMS, WhatsApp, pose estimation, free trial, or switching coaches', async () => {
       const { container } = await renderPage();
-      // The FAQ asks "Can I switch coaches later?" in order to answer no. Its
-      // questions come verbatim from src/content, which polices its own claims;
-      // what is checked here is everything the design wrote around them.
-      let text = readableText(container);
-      for (const { question } of allFaqItems) text = text.split(normalise(question)).join(' ');
+      const text = readableText(container);
       for (const [label, pattern] of RETIRED_CLAIMS) {
         expect({ label, found: pattern.test(text) }).toEqual({ label, found: false });
       }
+    });
+
+    rule('no-disclaimers', 'prints no condition, availability note, or "example" caption outside the FAQ', async () => {
+      const { container } = await renderPage();
+      let text = normalise(container.textContent);
+      for (const { answer } of faqItems) text = text.split(normalise(answer)).join(' ');
+      for (const [label, pattern] of RETIRED_DISCLAIMERS) {
+        expect({ label, found: pattern.exec(text)?.[0] ?? null }).toEqual({ label, found: null });
+      }
+      // A bare tag ("Example") beside a bubble or a capture is the same caption.
+      const tags = Array.from(container.querySelectorAll('*'))
+        .map((element) => normalise(element.textContent))
+        .filter((content) => /^(?:an? )?(?:example|sample)s?[.:]?$/i.test(content));
+      expect(tags).toEqual([]);
     });
 
     rule('images', 'gives every image alt text or marks it decorative', async () => {

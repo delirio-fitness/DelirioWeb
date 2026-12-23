@@ -1,4 +1,4 @@
-import { structuredDataFaqItems } from '../content/faq';
+import { faqItems } from '../content/faq';
 import { freeWeek } from '../content/freeWeek';
 import { positioning } from '../content/positioning';
 
@@ -44,15 +44,15 @@ const websiteSchema = {
 };
 
 /**
- * FAQPage structured data, generated from the FAQ items marked `structuredData`
- * in `src/content/faq.ts`, which is also what the page renders. Nothing is
- * typed out twice, so the two cannot drift; `seo.test.ts` renders the landing
- * page and checks every question and answer here is on it verbatim.
+ * FAQPage structured data, generated from the FAQ in
+ * `src/content/faq.ts`, every item, which is also what the page renders. Nothing
+ * is typed out twice, so the two cannot drift; the landing contract checks every
+ * question and answer is on each design's page verbatim.
  */
 export const faqPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: structuredDataFaqItems.map((item) => ({
+  mainEntity: faqItems.map((item) => ({
     '@type': 'Question',
     name: item.question,
     acceptedAnswer: {

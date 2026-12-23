@@ -18,9 +18,7 @@ export interface Coach {
   name: string;
   /** Three words, from the app's coach picker. */
   tagline: string;
-  /** The picker's one-line description. */
-  summary: string;
-  /** A slightly longer, plain description of how this coach works with you. */
+  /** One short sentence on how this coach works with you. */
   description: string;
   /** What the coach says in their own voice on the picker. */
   quote: string;
@@ -35,9 +33,7 @@ export const coaches: Record<CoachId, Coach> = {
     id: 'reed',
     name: 'Reed',
     tagline: 'Steady. Direct. Dependable.',
-    summary: 'Your workout buddy. Practical, consistent, no drama.',
-    description:
-      'Reed thinks you can do more than you expect. He will push back on a limit once, then respect your call, and he keeps things simple and consistent.',
+    description: 'Reed pushes back once, then respects your call.',
     quote: 'Show up, do the work, and I’ll make sure you’re doing it right.',
     avatar: reedAvatar,
     avatarAlt: 'Reed, a Delirio AI coach',
@@ -46,9 +42,7 @@ export const coaches: Record<CoachId, Coach> = {
     id: 'iris',
     name: 'Iris',
     tagline: 'Warm. Patient. No judgement.',
-    summary: 'Empathetic encourager. Warm, patient, celebrates every win.',
-    description:
-      'Iris pays attention to how training feels and keeps it sustainable. If you need an easier day, she works with you on it, and she celebrates every win.',
+    description: 'Iris goes by how training feels, and celebrates every win.',
     quote: 'I pay attention to how things feel. If something’s off, I want to know.',
     avatar: irisAvatar,
     avatarAlt: 'Iris, a Delirio AI coach',
@@ -60,13 +54,41 @@ export const coachOrder: readonly CoachId[] = ['iris', 'reed'];
 
 export const coachIntro = {
   headline: 'Meet Iris and Reed.',
-  description:
-    'Two AI coaches with the same app behind them and different ways of talking to you. You choose one when you set up Delirio.',
-  /** The pair, in one line. */
-  pair: 'Iris and Reed are the two AI coaches you choose between.',
-  /** Both coaches are AI and say so. */
-  aiNote: 'Reed and Iris are AI coaches, and they will tell you so if you ask.',
-  /** How choosing works, stated plainly. */
-  choosing:
-    'You choose your coach during setup, after hearing each of them. The app has no setting to switch coach afterwards.',
+  description: 'They’re both AI, they’re nothing alike, and you pick one when you set up.',
 } as const;
+
+export interface CoachReply {
+  id: string;
+  /** What you tell your coach. */
+  you: string;
+  /** How each of them answers it. */
+  replies: Record<CoachId, string>;
+}
+
+/** The same thing said to both coaches: the difference between them, shown rather than explained. */
+export const coachReplies: readonly CoachReply[] = [
+  {
+    id: 'not-today',
+    you: 'I really don’t feel like it today.',
+    replies: {
+      iris: 'That’s okay. Give me ten minutes, then decide.',
+      reed: 'Noted. Shoes on anyway.',
+    },
+  },
+  {
+    id: 'hard-set',
+    you: 'That set was horrible.',
+    replies: {
+      iris: 'And you finished it anyway. Breathe. Be a little proud.',
+      reed: 'Horrible still counts. Rest up, then we go again.',
+    },
+  },
+  {
+    id: 'two-weeks-off',
+    you: 'I haven’t trained in two weeks.',
+    replies: {
+      iris: 'I’m just glad you’re back. Let’s start with one workout.',
+      reed: 'Your plan waited. So did I. Let’s go.',
+    },
+  },
+];

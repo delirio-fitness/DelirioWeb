@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  allFaqItems,
   brand,
   calls,
   capabilities,
   coachIntro,
   coachOrder,
   coaches,
+  faqIntro,
+  faqItems,
   footerNav,
   freeWeek,
   legalNav,
@@ -68,16 +69,17 @@ export default function DuoPage() {
 
         <section id="pricing">
           <h2>{freeWeek.headline}</h2>
-          <p>{freeWeek.terms}</p>
+          <p>{freeWeek.terms} {freeWeek.how}</p>
           <h3>{pricing.planName}</h3>
           {pricing.planOrder.map((period) => (
             <p key={period}>{pricing.plans[period].priceSentence}. {pricing.plans[period].standardRateSentence}</p>
           ))}
+          <p>{pricing.smallPrint}</p>
         </section>
 
         <section id="faq">
-          <h2>{sections.faq.label}</h2>
-          {allFaqItems.map(({ id, question, answer, link }) => (
+          <h2>{faqIntro.headline}</h2>
+          {faqItems.map(({ id, question, answer, link }) => (
             <details key={id}>
               <summary>{question}</summary>
               <p>{answer}</p>

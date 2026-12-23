@@ -5,8 +5,8 @@
 `npm run build` prerenders the home page, the support page and the legal pages. Route metadata is
 defined in `src/config/seo.ts`; the build emits the title, description, robots directive, canonical
 URL, social tags (`/og-image.png`) and applicable JSON-LD. The home page carries Organization,
-WebSite, SoftwareApplication and FAQPage data; the FAQPage is generated from the FAQ items marked
-`structuredData` in `src/content/faq.ts`, and every design's contract test fails if those questions
+WebSite, SoftwareApplication and FAQPage data; the FAQPage is generated from every FAQ item
+in `src/content/faq.ts`, and every design's contract test fails if those questions
 and answers are not on the page verbatim.
 
 The build also writes one document per landing design, `build/landing/<id>.html`. Each carries `/`'s

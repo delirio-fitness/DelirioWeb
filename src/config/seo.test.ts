@@ -1,4 +1,4 @@
-import { structuredDataFaqItems } from '../content';
+import { faqItems } from '../content';
 import { absoluteUrl, faqPageSchema, getSeoDefinition, seoPaths } from './seo';
 
 describe('SEO route definitions', () => {
@@ -26,11 +26,11 @@ describe('SEO route definitions', () => {
     expect(JSON.stringify(home)).not.toMatch(/fitness coach for adaptive|pose estimation|\$30\/month|\$15 per month/i);
   });
 
-  /** The FAQ JSON-LD is generated, not typed: it carries exactly the flagged content items. */
+  /** The FAQ JSON-LD is generated, not typed: it carries exactly the content layer's items. */
   it('builds the FAQ structured data from the content layer', () => {
     expect(getSeoDefinition('/').schema).toContain(faqPageSchema);
     expect(faqPageSchema.mainEntity.map(({ name }) => name))
-      .toEqual(structuredDataFaqItems.map(({ question }) => question));
+      .toEqual(faqItems.map(({ question }) => question));
     expect(JSON.stringify(faqPageSchema)).toContain('$4.99 a month or $29.99 a year');
   });
 });

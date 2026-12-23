@@ -14,25 +14,22 @@ import {
 import {
   brand,
   calls,
-  coachChannels,
-  coachContact,
   coachIntro,
   coachOrder,
   coaches,
-  faqCategories,
   faqContact,
   faqIntro,
+  faqItems,
   footerNav,
   freeWeek,
   getCapability,
+  getCoachChannel,
   legalNav,
   positioning,
   pricing,
   primaryNav,
-  requirements,
   sections,
   type CapabilityId,
-  type CoachChannelId,
 } from '../../content';
 import { AppStoreLink, headerCtaVisibility, useAskOnScreen, usePastHeroCta } from '../../landing';
 import { bubbles, labels } from './copy';
@@ -47,7 +44,7 @@ const FIGURE_SIZES = '(max-width: 899px) 160px, 320px';
 
 /**
  * One beat of the store's story: a capability's headline, a stage that shows
- * it, and the capability's own description and condition underneath.
+ * it, and the capability's own description underneath.
  */
 function Beat({
   id,
@@ -57,7 +54,6 @@ function Beat({
   wave,
   stage,
   stageClass,
-  note,
 }: {
   id: CapabilityId;
   accent: number;
@@ -66,8 +62,6 @@ function Beat({
   wave: ReactNode;
   stage: ReactNode;
   stageClass: string;
-  /** A line about the capture on the stage, printed with the beat's text. */
-  note?: string;
 }) {
   const capability = getCapability(id);
   const titleId = `sticker-beat-${id}`;
@@ -82,20 +76,11 @@ function Beat({
         </div>
         <div className="sticker-beat-text">
           <p>{capability.description}</p>
-          {'condition' in capability && capability.condition && <p className="sticker-fine">{capability.condition}</p>}
-          {/* Every beat's stage carries a scripted speech bubble, so every beat says so. */}
-          <p className="sticker-fine">{[note, labels.exampleBubble].filter(Boolean).join(' ')}</p>
         </div>
       </div>
       {wave}
     </div>
   );
-}
-
-function channel(id: CoachChannelId) {
-  const found = coachChannels.find((item) => item.id === id);
-  if (!found) throw new Error(`Unknown channel: ${id}`);
-  return found;
 }
 
 export default function StickerPage() {
@@ -114,10 +99,10 @@ export default function StickerPage() {
   const showHeaderCta = askOnScreen === null ? pastHeroFraction : !askOnScreen;
 
   const contact = getCapability('contact');
-  const imessage = channel('imessage');
-  const callChannel = channel('calls');
-  const chat = channel('chat');
-  const notifications = channel('notifications');
+  const imessage = getCoachChannel('imessage');
+  const callChannel = getCoachChannel('calls');
+  const chat = getCoachChannel('chat');
+  const notifications = getCoachChannel('notifications');
   const year = new Date().getFullYear();
 
   return (
@@ -151,7 +136,6 @@ export default function StickerPage() {
                   <strong>{freeWeek.headline}</strong> {freeWeek.terms}
                 </p>
               </div>
-              <p className="sticker-hero-req">{requirements.summary}</p>
             </div>
             <div className="sticker-hero-art">
               <span className="sticker-hero-disc" aria-hidden="true" />
@@ -196,7 +180,6 @@ export default function StickerPage() {
             ground="violet"
             flip
             stageClass="sticker-stage--form"
-            note={labels.sampleCamera}
             wave={<Wave into="cream" shape={2} />}
             stage={(
               <>
@@ -214,7 +197,6 @@ export default function StickerPage() {
             accent={2}
             ground="cream"
             stageClass="sticker-stage--logging"
-            note={labels.sampleCamera}
             wave={<Wave into="violet" shape={0} flip />}
             stage={(
               <>
@@ -273,7 +255,7 @@ export default function StickerPage() {
                 <h2 className="sticker-beat-title" id="sticker-beat-contact">
                   <Accent text={contact.headline} words={3} />
                 </h2>
-                <p className="sticker-contact-summary">{coachContact.summary}</p>
+                <p className="sticker-contact-summary">{contact.description}</p>
               </div>
 
               <div className="sticker-contact-feature">
@@ -285,7 +267,6 @@ export default function StickerPage() {
                   </div>
                   <h3>{imessage.name}</h3>
                   <p>{imessage.description}</p>
-                  <p className="sticker-chip">{imessage.availabilityNote}</p>
                 </div>
 
                 <div className="sticker-channel sticker-channel--calls">
@@ -296,28 +277,23 @@ export default function StickerPage() {
                   </div>
                   <h3>{callChannel.name}</h3>
                   <p>{callChannel.description}</p>
-                  <p className="sticker-chip">{callChannel.availabilityNote}</p>
                 </div>
               </div>
 
               <div className="sticker-contact-more">
-                {/* The chat, shown in the app: a preview render of a sample conversation, and the card says so. */}
+                {/* The chat, shown in the app. */}
                 <div className="sticker-channel-card sticker-channel-card--chat">
                   <Phone capture={captureChatIrisLogged} className="sticker-chat-phone" sizes="(max-width: 899px) 200px, 220px" />
                   <div className="sticker-channel-card-text">
                     <h3>{chat.name}</h3>
                     <p>{chat.description}</p>
-                    <p className="sticker-chip">{chat.availabilityNote}</p>
-                    <p className="sticker-fine">{labels.sampleChat}</p>
                   </div>
                 </div>
                 <div className="sticker-channel-card">
                   <h3>{notifications.name}</h3>
                   <p>{notifications.description}</p>
-                  <p className="sticker-chip">{notifications.availabilityNote}</p>
                 </div>
               </div>
-              <p className="sticker-fine sticker-contact-fine">{contact.condition} {coachContact.control}</p>
             </div>
             <Wave into="cream" shape={0} />
           </div>
@@ -346,7 +322,6 @@ export default function StickerPage() {
                 );
               })}
             </div>
-            <p className="sticker-fine sticker-coaches-fine">{coachIntro.choosing} {coachIntro.aiNote}</p>
           </div>
           <Wave into="violet" shape={1} />
         </section>
@@ -356,12 +331,7 @@ export default function StickerPage() {
             <div className="sticker-free">
               <h2 id="sticker-pricing-title"><Accent text={freeWeek.headline} words={2} /></h2>
               <p className="sticker-free-terms">{freeWeek.terms}</p>
-              <ul className="sticker-free-details">
-                {freeWeek.details.map((detail) => (
-                  <li key={detail}><Check aria-hidden="true" /><span>{detail}</span></li>
-                ))}
-              </ul>
-              <p className="sticker-free-after">{freeWeek.afterwards}</p>
+              <p className="sticker-free-after">{freeWeek.how}</p>
             </div>
 
             <div className="sticker-plus">
@@ -389,16 +359,7 @@ export default function StickerPage() {
                   <li key={item}><Check aria-hidden="true" /><span>{item}</span></li>
                 ))}
               </ul>
-              <p className="sticker-fine">{pricing.foundingRateNote}</p>
-              <p className="sticker-fine">{pricing.purchase} {pricing.cancellation} {pricing.currency}</p>
-            </div>
-
-            <div className="sticker-needs">
-              <h3>{labels.whatYouNeed}</h3>
-              <ul>
-                {requirements.items.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-              <p className="sticker-fine">{requirements.notes.join(' ')}</p>
+              <p className="sticker-fine">{pricing.smallPrint}</p>
             </div>
           </div>
           <Wave into="cream" shape={2} />
@@ -407,8 +368,7 @@ export default function StickerPage() {
         <section id="faq" className="sticker-faq sticker-ground-cream" aria-labelledby="sticker-faq-title">
           <div className="sticker-faq-inner">
             <div className="sticker-section-head sticker-faq-head">
-              <h2 id="sticker-faq-title"><Accent text={faqIntro.headline} words={3} /></h2>
-              <p>{faqIntro.description}</p>
+              <h2 id="sticker-faq-title"><Accent text={faqIntro.headline} words={1} /></h2>
               <p className="sticker-faq-contact">
                 {faqContact.prompt.split(faqContact.email)[0]}
                 <a href={`mailto:${faqContact.email}`}>{faqContact.email}</a>
@@ -416,23 +376,20 @@ export default function StickerPage() {
               </p>
             </div>
             <div className="sticker-faq-groups">
-              {faqCategories.map((category) => (
-                <div className="sticker-faq-group" key={category.id}>
-                  <h3>{category.label}</h3>
-                  {category.items.map((item) => (
-                    <details className="sticker-faq-item" key={item.id}>
-                      <summary>
-                        <span>{item.question}</span>
-                        <Plus aria-hidden="true" />
-                      </summary>
-                      <div className="sticker-faq-answer">
-                        <p>{item.answer}</p>
-                        {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              ))}
+              <div className="sticker-faq-group">
+                {faqItems.map((item) => (
+                  <details className="sticker-faq-item" key={item.id}>
+                    <summary>
+                      <span>{item.question}</span>
+                      <Plus aria-hidden="true" />
+                    </summary>
+                    <div className="sticker-faq-answer">
+                      <p>{item.answer}</p>
+                      {item.link && <p><Link to={item.link.href}>{item.link.label}</Link></p>}
+                    </div>
+                  </details>
+                ))}
+              </div>
             </div>
           </div>
           <Wave into="violet" shape={0} flip />
@@ -443,7 +400,7 @@ export default function StickerPage() {
             <Figure art={figures.closingReed} sizes={FIGURE_SIZES} className="sticker-closing-figure sticker-closing-figure--reed" />
             <div className="sticker-closing-copy">
               <h2 id="sticker-closing-title"><Accent text={positioning.closingLine} words={2} /></h2>
-              <p className="sticker-closing-lede">{positioning.headlines.readyWhenYouAre}</p>
+              <p className="sticker-closing-lede">{positioning.closingSupport}</p>
               <div className="sticker-closing-ask">
                 <div className="sticker-closing-cta" ref={closingAsk}>
                   <AppStoreLink className="sticker-cta">{calls.download}</AppStoreLink>
@@ -462,7 +419,7 @@ export default function StickerPage() {
         <div className="sticker-footer-inner">
           <div className="sticker-footer-brand">
             <p className="sticker-wordmark sticker-wordmark--footer"><span className="sticker-mark" role="img" aria-label={brand.name} /></p>
-            <p>{positioning.statement} {positioning.availability}</p>
+            <p>{positioning.statement}</p>
             <p><a href={`mailto:${brand.contactEmail}`}>{brand.contactEmail}</a></p>
           </div>
           <nav className="sticker-footer-nav" aria-label={labels.footerNav}>
