@@ -11,7 +11,7 @@ export default function TermsServices() {
     <LandingLegalShell>
       <>
         <h1>Terms of Service</h1>
-        <p className="legal-updated">Last updated: September 5, 2026</p>
+        <p className="legal-updated">Last updated: December 23, 2026</p>
 
         <h2 id="agreement-to-terms">Agreement to Terms</h2>
         <p>
@@ -33,7 +33,7 @@ export default function TermsServices() {
         <p>Delirio is an AI-powered fitness coaching application that provides:</p>
         <ul>
           <li>Real-time exercise form feedback using your device's camera</li>
-          <li>AI coaching through voice, text, and iMessage</li>
+          <li>AI coaching by voice, in-app chat, and in-app calls, and by iMessage for Delirio Plus subscribers</li>
           <li>Workout tracking and progress analytics</li>
           <li>Personalized exercise guidance and recommendations</li>
         </ul>
@@ -111,7 +111,7 @@ export default function TermsServices() {
         <h3 id="free-trial">Free Trial</h3>
         <p>
           New accounts receive a free trial, currently seven days, granted by Delirio once you finish setting up your
-          account. It is not an App Store introductory offer: no payment method is required, nothing is charged, and
+          account. The seven days start when you finish your first workout. It is not an App Store introductory offer: no payment method is required, nothing is charged, and
           there is nothing to cancel. The trial simply ends, and continued access requires a paid subscription. The
           trial is tied to your Delirio account rather than your Apple Account, and the length in effect is shown in
           the app before you start it. One trial is granted per account.
@@ -155,8 +155,8 @@ export default function TermsServices() {
 
         <h3 id="promotional-offers">Promotional Offers</h3>
         <p>
-          If you redeem a promotional offer code, the standard price applies after the offer period ends unless you
-          cancel the subscription before then.
+          If you redeem a promotional offer code, the price shown when you redeem it applies after the offer period
+          ends unless you cancel the subscription before then.
         </p>
 
         <h2 id="service-changes">Service Changes</h2>
@@ -168,11 +168,11 @@ export default function TermsServices() {
 
         <h2 id="messaging-consent">Messaging Consent</h2>
         <p>
-          By providing your phone number during account creation, you consent to receive messages from us via iMessage
+          By adding your phone number in the app, you consent to receive messages from us via iMessage
           or SMS. These messages may include:
         </p>
         <ul>
-          <li>Coaching conversations with AI trainers</li>
+          <li>Conversations with your AI coach</li>
           <li>Workout reminders and encouragement</li>
           <li>Service-related notifications</li>
         </ul>

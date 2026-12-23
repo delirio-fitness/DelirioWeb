@@ -28,8 +28,10 @@ export default function DataDeletion() {
 
         <h2 id="this-website">This website</h2>
         <p>
-          <strong>The website collects nothing from you.</strong> delirio.fit has no form, no email box, and no
-          questionnaire — it describes the app and links to the App Store.
+          <strong>The website never asks you for anything.</strong> delirio.fit has no form, no email box, and no
+          questionnaire: it describes the app and links to the App Store. It does use analytics and cookies to measure
+          visits, which the Privacy Policy explains under{" "}
+          <a href="/privacy-policy#advertising-attribution-and-tracking">Advertising, Attribution, and Tracking</a>.
           If you joined the waitlist while it existed, we may still hold the record it created; email the address above
           and we will delete it, answers and email address together.
         </p>
